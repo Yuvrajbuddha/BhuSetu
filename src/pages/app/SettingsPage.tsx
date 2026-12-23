@@ -1,0 +1,137 @@
+import React from 'react';
+import { RotateCcw } from 'lucide-react';
+import { useBhuSetu } from '../../context/BhuSetuContext';
+import { StatusText } from '../../components/shared/Primitives';
+
+const PLANNED_INTEGRATIONS = [
+  {
+    name: 'State Land Records (Bhulekh / RoR Adapter)',
+    desc: 'Designed to reconcile live Khasra, Khatauni, and mutation logs once authorized API credentials are provisioned.',
+  },
+  {
+    name: 'Authorized Cadastral GIS Tile Service',
+    desc: 'Supports GeoJSON / WMS village parcel overlays from state spatial data infrastructures alongside OpenStreetMap.',
+  },
+  {
+    name: 'Document Verification Gateway',
+    desc: 'Prepared for secure verification of owner consents, identity proofs, and digitally signed award orders.',
+  },
+  {
+    name: 'Public Treasury Disbursement Ledger',
+    desc: 'Schema ready to record official settlement references and tranche reconciliation without manual re-entry.',
+  },
+];
+
+export const SettingsPage: React.FC = () => {
+  const { currentProfile, preferredBasemap, setPreferredBasemap, resetDemoData } = useBhuSetu();
+
+  return (
+    <div className="space-y-6 max-w-4xl">
+      <div>
+        <h1 className="font-display text-[24px] sm:text-[28px] font-bold tracking-[-0.025em] text-[#0B1524]">
+          Settings & Integration Readiness
+        </h1>
+        <p className="text-[13.5px] text-[#5A6577] mt-0.5">
+          Manage local workspace preferences and inspect the planned adapter architecture.
+        </p>
+      </div>
+
+      {/* Active Profile */}
+      <section className="bg-white border border-[#0B1524]/8 rounded-xl p-6 space-y-4">
+        <h2 className="font-display text-[16px] font-bold text-[#0B1524]">Active Demo Profile</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13.5px]">
+          <div>
+            <p className="text-[12px] text-[#5A6577]">Name</p>
+            <p className="font-medium text-[#0B1524] mt-0.5">{currentProfile.name}</p>
+          </div>
+          <div>
+            <p className="text-[12px] text-[#5A6577]">Role</p>
+            <p className="font-medium text-[#0B1524] mt-0.5">{currentProfile.label}</p>
+          </div>
+          <div>
+            <p className="text-[12px] text-[#5A6577]">Department</p>
+            <p className="font-medium text-[#0B1524] mt-0.5">{currentProfile.department}</p>
+          </div>
+          <div>
+            <p className="text-[12px] text-[#5A6577]">Jurisdiction</p>
+            <p className="font-medium text-[#0B1524] mt-0.5">{currentProfile.jurisdiction}</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Map Basemap Preference */}
+      <section className="bg-white border border-[#0B1524]/8 rounded-xl p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="font-display text-[16px] font-bold text-[#0B1524]">Default GIS Basemap</h2>
+            <p className="text-[13px] text-[#5A6577] mt-0.5">
+              Choose the initial tile layer loaded in the GIS Land Map view.
+            </p>
+          </div>
+          <div className="flex items-center gap-1 p-1 bg-[#F4F2EC] rounded-lg shrink-0">
+            <button
+              type="button"
+              onClick={() => setPreferredBasemap('editorial')}
+              className={`px-3.5 py-1.5 text-[12.5px] font-medium rounded-md transition-colors ${
+                preferredBasemap === 'editorial' ? 'bg-white text-[#0B1524] shadow-sm' : 'text-[#5A6577]'
+              }`}
+            >
+              Street Map
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreferredBasemap('satellite')}
+              className={`px-3.5 py-1.5 text-[12.5px] font-medium rounded-md transition-colors ${
+                preferredBasemap === 'satellite' ? 'bg-white text-[#0B1524] shadow-sm' : 'text-[#5A6577]'
+              }`}
+            >
+              Satellite
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Planned Integrations */}
+      <section className="bg-white border border-[#0B1524]/8 rounded-xl p-6 space-y-4">
+        <div>
+          <h2 className="font-display text-[16px] font-bold text-[#0B1524]">
+            Authorized Government API Readiness
+          </h2>
+          <p className="text-[13px] text-[#5A6577] mt-0.5">
+            No live government APIs are connected in this hackathon prototype. The data models below are designed to
+            bind securely to official endpoints during deployment.
+          </p>
+        </div>
+        <div className="divide-y divide-[#0B1524]/8 border-t border-[#0B1524]/8">
+          {PLANNED_INTEGRATIONS.map((item) => (
+            <div key={item.name} className="py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div className="max-w-xl">
+                <p className="text-[14px] font-semibold text-[#0B1524]">{item.name}</p>
+                <p className="text-[13px] text-[#5A6577] mt-0.5">{item.desc}</p>
+              </div>
+              <StatusText label="Planned Adapter" color="#64748B" className="shrink-0 mt-0.5" />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Reset Demo Data */}
+      <section className="bg-white border border-[#0B1524]/8 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="font-display text-[16px] font-bold text-[#0B1524]">Reset Local Demo Data</h2>
+          <p className="text-[13px] text-[#5A6577] mt-0.5">
+            Restore all parcels, grievances, documents, awards, and notices back to their initial baseline state.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={resetDemoData}
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-medium border border-[#0B1524]/15 rounded-lg text-[#0B1524] hover:bg-[#FAF9F6] whitespace-nowrap shrink-0"
+        >
+          <RotateCcw className="w-4 h-4" />
+          Reset Data
+        </button>
+      </section>
+    </div>
+  );
+};

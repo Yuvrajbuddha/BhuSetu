@@ -1,145 +1,27 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BhSetu - Welcome</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #e0f2fe, #eef2ff);
-            color: #1e293b;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        header {
-            background: #2563eb;
-            color: white;
-            padding: 20px 8%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        header h1 {
-            font-size: 28px;
-        }
-
-        header span {
-            font-size: 14px;
-        }
-
-        main {
-            flex: 1;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            padding: 30px 20px;
-        }
-
-        .card {
-            background: white;
-            padding: 50px 30px;
-            border-radius: 20px;
-            max-width: 650px;
-            width: 100%;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-        }
-
-        .card h2 {
-            font-size: 42px;
-            color: #2563eb;
-            margin-bottom: 20px;
-        }
-
-        .card p {
-            font-size: 18px;
-            line-height: 1.7;
-            margin-bottom: 25px;
-            color: #475569;
-        }
-
-        .btn {
-            display: inline-block;
-            background: #2563eb;
-            color: white;
-            padding: 14px 28px;
-            border-radius: 10px;
-            text-decoration: none;
-            font-size: 16px;
-            border: none;
-            cursor: pointer;
-        }
-
-        .btn:hover {
-            background: #1d4ed8;
-        }
-
-        footer {
-            text-align: center;
-            padding: 20px;
-            color: #64748b;
-            font-size: 14px;
-        }
-
-        @media (max-width: 600px) {
-            .card h2 {
-                font-size: 32px;
-            }
-
-            .card {
-                padding: 35px 20px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <header>
-        <h1>BhSetu</h1>
-        <span>Connecting People</span>
-    </header>
-
-    <main>
-        <div class="card">
-            <h2>Welcome to BhSetu!</h2>
-
-            <p>
-                Your digital journey starts here.
-                BhSetu is a simple web platform designed
-                to connect people through technology.
-            </p>
-
-            <button class="btn" onclick="showMessage()">
-                Get Started
-            </button>
-
-            <p id="message" style="margin-top: 20px;"></p>
-        </div>
-    </main>
-
-    <footer>
-        © 2026 BhSetu. All rights reserved.
-    </footer>
-
-    <script>
-        function showMessage() {
-            document.getElementById("message").textContent =
-                "Welcome to BhSetu! Your website is working.";
-        }
-    </script>
-
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BhuSetu – National Land Acquisition & Management System</title>
+    <meta
+      name="description"
+      content="A unified national platform bringing transparency, GIS parcel mapping, ownership verification, compensation tracking, and accountability to land acquisition in India."
+    />
+    <meta property="og:title" content="BhuSetu – National Land Acquisition & Management System" />
+    <meta
+      property="og:description"
+      content="From land identification and acquisition to compensation, documentation, and project monitoring, BhuSetu connects every stakeholder on one platform."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#FAF9F6] text-[#0B1524] antialiased selection:bg-[#0F6B5C]/15 selection:text-[#0B1524]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
