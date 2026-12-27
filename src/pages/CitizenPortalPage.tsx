@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,6 +11,7 @@ import {
   Home,
   IndianRupee,
   LayoutDashboard,
+  LogOut,
   MessageSquarePlus,
   Route,
   Search,
@@ -18,6 +19,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { useBhuSetu } from '../context/BhuSetuContext';
+import { useAuth } from '../context/AuthContext';
 import { BrandMark, StatusText } from '../components/shared/Primitives';
 import {
   ACQ_STATUS_LABEL,
@@ -42,6 +44,8 @@ const LANG_KEY = 'bhusetu_citizen_lang_v1';
 const LARGE_TEXT_KEY = 'bhusetu_citizen_large_text_v1';
 
 export const CitizenPortalPage: React.FC = () => {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const {
     parcels,
     projects,
@@ -251,21 +255,34 @@ export const CitizenPortalPage: React.FC = () => {
               </button>
             </div>
 
-            <Link
-              to="/app"
-              className="hidden sm:inline-flex items-center gap-1.5 min-h-[38px] px-3 text-[12.5px] font-semibold text-[#0B1524] bg-white border border-[#0B1524]/15 rounded-md hover:bg-[#F5F5F2]"
-            >
-              <LayoutDashboard className="w-3.5 h-3.5" />
-              {t.officerView}
-            </Link>
+            {user && user.role !== 'citizen' && (
+              <Link
+                to="/app"
+                className="hidden sm:inline-flex items-center gap-1.5 min-h-[38px] px-3 text-[12.5px] font-semibold text-[#0B1524] bg-white border border-[#0B1524]/15 rounded-md hover:bg-[#F5F5F2]"
+              >
+                <LayoutDashboard className="w-3.5 h-3.5" />
+                {t.officerView}
+              </Link>
+            )}
             <Link
               to="/"
-              className="inline-flex items-center gap-1 min-h-[38px] px-2.5 text-[12.5px] font-medium text-[#526071] hover:text-[#0B1524]"
+              className="hidden md:inline-flex items-center gap-1 min-h-[38px] px-2.5 text-[12.5px] font-medium text-[#526071] hover:text-[#0B1524]"
               aria-label={t.exitPortal}
             >
               <ArrowLeft className="w-4 h-4" />
               <span className="hidden lg:inline">{t.exitPortal}</span>
             </Link>
+            <button
+              type="button"
+              onClick={async () => {
+                await logout();
+                navigate('/login/citizen', { replace: true });
+              }}
+              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 text-[12.5px] font-semibold text-[#B91C1C] bg-white border border-[#B91C1C]/20 rounded-md hover:bg-[#FEF2F2] transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{lang === 'hi' ? 'लॉग आउट' : 'Sign Out'}</span>
+            </button>
           </div>
         </div>
 

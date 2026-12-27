@@ -207,7 +207,7 @@ export const LandRecordsPage: React.FC = () => {
               <Download className="w-3.5 h-3.5" />
               Export CSV
             </button>
-            {(role === 'admin' || role === 'officer') && (
+            {(role === 'admin' || role === 'state_admin' || role === 'officer') && (
               <button
                 type="button"
                 onClick={() => setAddOpen(true)}
@@ -510,7 +510,7 @@ export const LandRecordsPage: React.FC = () => {
               </div>
             </div>
 
-            {(role === 'admin' || role === 'officer') && (
+            {(role === 'admin' || role === 'state_admin' || role === 'officer') && (
               <div>
                 <label className="block text-[12px] font-medium text-[#5F6B7A] mb-1.5">
                   Update Acquisition Stage

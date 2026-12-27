@@ -108,7 +108,7 @@ export const UsersPage: React.FC = () => {
       />
 
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-        {(['all', 'admin', 'officer', 'agency', 'citizen'] as const).map((r) => (
+        {(['all', 'admin', 'state_admin', 'officer', 'agency', 'citizen'] as const).map((r) => (
           <button
             key={r}
             type="button"
@@ -317,7 +317,8 @@ export const UsersPage: React.FC = () => {
               >
                 <option value="officer">District LAO</option>
                 <option value="agency">Project Agency</option>
-                <option value="admin">Government Admin</option>
+                <option value="state_admin">State Administrator</option>
+                <option value="admin">National Administrator</option>
                 <option value="citizen">Landowner / Citizen</option>
               </select>
             </div>

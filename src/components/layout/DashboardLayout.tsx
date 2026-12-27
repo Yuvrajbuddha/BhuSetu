@@ -25,11 +25,12 @@ import {
   CheckCheck,
   ArrowUpRight,
   User,
+  UserCheck,
 } from 'lucide-react';
 import { BrandMark } from '../shared/Primitives';
 import { ErrorBoundary } from '../shared/ErrorBoundary';
 import { useBhuSetu } from '../../context/BhuSetuContext';
-import { ROLE_PROFILES } from '../../data/demoData';
+import { AUTH_PORTALS, PORTAL_BY_ROLE, useAuth } from '../../context/AuthContext';
 import { UserRole } from '../../types/bhusetu';
 
 interface NavEntry {
@@ -44,9 +45,9 @@ interface NavEntry {
 const COLLAPSE_KEY = 'bhusetu_sidebar_collapsed';
 
 export const DashboardLayout: React.FC = () => {
+  const { user, logout } = useAuth();
   const {
     role,
-    setRole,
     currentProfile,
     notifications,
     grievances,
@@ -57,6 +58,13 @@ export const DashboardLayout: React.FC = () => {
     markNotificationRead,
     markAllNotificationsRead,
   } = useBhuSetu();
+
+  const displayRole = user?.role ?? role;
+  const displayName = user?.name ?? currentProfile.name;
+  const displayDesignation = user?.designation ?? currentProfile.designation;
+  const displayEmail = user?.email ?? currentProfile.email;
+  const displayJurisdiction = user?.jurisdiction ?? currentProfile.jurisdiction;
+  const displayShortRole = PORTAL_BY_ROLE.get(displayRole)?.shortTitle ?? currentProfile.shortLabel;
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<boolean>(() => {
@@ -101,12 +109,12 @@ export const DashboardLayout: React.FC = () => {
   }, []);
 
   const unreadNotifications = useMemo(
-    () => notifications.filter((n) => !n.read && n.targetRoles.includes(role)),
-    [notifications, role]
+    () => notifications.filter((n) => !n.read && (n.targetRoles.includes(displayRole) || (displayRole === 'state_admin' && n.targetRoles.includes('admin')))),
+    [notifications, displayRole]
   );
   const roleNotifications = useMemo(
-    () => notifications.filter((n) => n.targetRoles.includes(role)).slice(0, 5),
-    [notifications, role]
+    () => notifications.filter((n) => n.targetRoles.includes(displayRole) || (displayRole === 'state_admin' && n.targetRoles.includes('admin'))).slice(0, 5),
+    [notifications, displayRole]
   );
   const openGrievanceCount = useMemo(
     () => grievances.filter((g) => g.status !== 'Resolved').length,
@@ -123,42 +131,42 @@ export const DashboardLayout: React.FC = () => {
         label: 'Dashboard',
         to: '/app',
         icon: LayoutDashboard,
-        roles: ['admin', 'officer', 'citizen', 'agency'],
+        roles: ['admin', 'state_admin', 'officer', 'citizen', 'agency'],
         group: 'Overview',
       },
       {
         label: 'Citizen Portal',
         to: '/citizen',
         icon: User,
-        roles: ['admin', 'officer', 'citizen', 'agency'],
+        roles: ['admin', 'state_admin', 'officer', 'citizen'],
         group: 'Overview',
       },
       {
         label: 'GIS Land Map',
         to: '/app/map',
         icon: MapIcon,
-        roles: ['admin', 'officer', 'citizen', 'agency'],
+        roles: ['admin', 'state_admin', 'officer', 'citizen', 'agency'],
         group: 'Overview',
       },
       {
-        label: role === 'citizen' ? 'My Land Records' : 'Land Records',
+        label: displayRole === 'citizen' ? 'My Land Records' : 'Land Records',
         to: '/app/records',
         icon: FileSpreadsheet,
-        roles: ['admin', 'officer', 'citizen', 'agency'],
+        roles: ['admin', 'state_admin', 'officer', 'citizen', 'agency'],
         group: 'Land Operations',
       },
       {
         label: 'Acquisition Projects',
         to: '/app/projects',
         icon: FolderKanban,
-        roles: ['admin', 'officer', 'agency'],
+        roles: ['admin', 'state_admin', 'officer', 'agency'],
         group: 'Land Operations',
       },
       {
         label: 'Ownership Verification',
         to: '/app/verification',
         icon: ShieldCheck,
-        roles: ['admin', 'officer'],
+        roles: ['admin', 'state_admin', 'officer'],
         badge: pendingVerCount || undefined,
         group: 'Land Operations',
       },
@@ -166,21 +174,21 @@ export const DashboardLayout: React.FC = () => {
         label: 'Compensation',
         to: '/app/compensation',
         icon: IndianRupee,
-        roles: ['admin', 'officer', 'citizen'],
+        roles: ['admin', 'state_admin', 'officer', 'citizen'],
         group: 'Land Operations',
       },
       {
         label: 'Documents',
         to: '/app/documents',
         icon: FileText,
-        roles: ['admin', 'officer', 'citizen', 'agency'],
+        roles: ['admin', 'state_admin', 'officer', 'citizen', 'agency'],
         group: 'Land Operations',
       },
       {
         label: 'Grievances',
         to: '/app/grievances',
         icon: MessageSquareWarning,
-        roles: ['admin', 'officer', 'citizen'],
+        roles: ['admin', 'state_admin', 'officer', 'citizen'],
         badge: openGrievanceCount || undefined,
         group: 'Land Operations',
       },
@@ -188,7 +196,7 @@ export const DashboardLayout: React.FC = () => {
         label: 'Notifications',
         to: '/app/notifications',
         icon: Bell,
-        roles: ['admin', 'officer', 'citizen', 'agency'],
+        roles: ['admin', 'state_admin', 'officer', 'citizen', 'agency'],
         badge: unreadNotifications.length || undefined,
         group: 'Governance',
       },
@@ -196,7 +204,7 @@ export const DashboardLayout: React.FC = () => {
         label: 'Reports & Analytics',
         to: '/app/reports',
         icon: BarChart3,
-        roles: ['admin', 'officer', 'agency'],
+        roles: ['admin', 'state_admin', 'officer', 'agency'],
         group: 'Governance',
       },
       {
@@ -207,14 +215,21 @@ export const DashboardLayout: React.FC = () => {
         group: 'Governance',
       },
       {
+        label: 'Profile & Session',
+        to: '/app/profile',
+        icon: UserCheck,
+        roles: ['admin', 'state_admin', 'officer', 'citizen', 'agency'],
+        group: 'Governance',
+      },
+      {
         label: 'Settings',
         to: '/app/settings',
         icon: Settings,
-        roles: ['admin', 'officer', 'citizen', 'agency'],
+        roles: ['admin', 'state_admin', 'officer', 'citizen', 'agency'],
         group: 'Governance',
       },
     ],
-    [role, unreadNotifications.length, openGrievanceCount, pendingVerCount]
+    [displayRole, unreadNotifications.length, openGrievanceCount, pendingVerCount]
   );
 
   const visibleGroups = useMemo(() => {
@@ -222,10 +237,10 @@ export const DashboardLayout: React.FC = () => {
     return order
       .map((group) => ({
         group,
-        items: navItems.filter((item) => item.group === group && item.roles.includes(role)),
+        items: navItems.filter((item) => item.group === group && item.roles.includes(displayRole)),
       }))
       .filter((g) => g.items.length > 0);
-  }, [navItems, role]);
+  }, [navItems, displayRole]);
 
   // Global search results across workspace
   const searchResults = useMemo(() => {
@@ -265,7 +280,7 @@ export const DashboardLayout: React.FC = () => {
     searchResults.grievances.length > 0 ||
     searchResults.docs.length > 0;
 
-  const initials = currentProfile.name
+  const initials = displayName
     .split(' ')
     .slice(0, 2)
     .map((w) => w[0])
@@ -410,9 +425,11 @@ export const DashboardLayout: React.FC = () => {
       {!isCompact && (
         <div className="p-3 border-t border-[#0B1524]/8 shrink-0 bg-[#FCFCFB]">
           <p className="text-[11px] font-semibold text-[#0B1524] truncate">
-            {currentProfile.jurisdiction}
+            {displayJurisdiction}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-0.5">Demo workspace · Local persistence</p>
+          <p className="text-[11px] text-[#64748B] mt-0.5">
+            {user?.authMode === 'demo' ? 'Demo session · Verified token' : 'Authenticated session'}
+          </p>
         </div>
       )}
     </div>
@@ -758,20 +775,11 @@ export const DashboardLayout: React.FC = () => {
                     : 'bg-white border-[#0B1524]/10 hover:border-[#0B1524]/20'
                 }`}
               >
-                {currentProfile.avatarUrl ? (
-                  <img
-                    src={currentProfile.avatarUrl}
-                    alt={currentProfile.name}
-                    referrerPolicy="no-referrer"
-                    className="w-6 h-6 rounded-[4px] object-cover object-top border border-[#0B1524]/10 shrink-0"
-                  />
-                ) : (
-                  <span className="w-6 h-6 rounded-[4px] bg-[#0F6B5C] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                    {initials}
-                  </span>
-                )}
+                <span className="w-6 h-6 rounded-[4px] bg-[#0F6B5C] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                  {initials}
+                </span>
                 <span className="hidden sm:inline text-[12.5px] font-semibold text-[#0B1524] max-w-[130px] truncate">
-                  {currentProfile.shortLabel}
+                  {displayShortRole}
                 </span>
                 <ChevronDown className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
               </button>
@@ -789,31 +797,38 @@ export const DashboardLayout: React.FC = () => {
                     >
                       {/* Current User Identity */}
                       <div className="px-4 py-3.5 border-b border-[#0B1524]/8 bg-[#FCFCFB]">
-                        <p className="text-[13.5px] font-bold text-[#0B1524] truncate">
-                          {currentProfile.name}
-                        </p>
-                        <p className="text-[12px] text-[#5A6577] truncate">{currentProfile.designation}</p>
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-[13.5px] font-bold text-[#0B1524] truncate">
+                            {displayName}
+                          </p>
+                          {user?.authMode === 'demo' && (
+                            <span className="px-1.5 py-0.5 rounded-[4px] bg-[#EFF5F3] text-[#0F6B5C] text-[10px] font-semibold shrink-0">
+                              Demo
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[12px] text-[#5A6577] truncate">{displayDesignation}</p>
                         <p className="font-mono-num text-[11px] text-[#7A8594] truncate mt-0.5">
-                          {currentProfile.email}
+                          {displayEmail}
                         </p>
                       </div>
 
-                      {/* Switch Stakeholder Role */}
+                      {/* Switch Portal (Signs Out Server Session) */}
                       <div className="p-1.5 border-b border-[#0B1524]/8">
                         <p className="px-2.5 py-1.5 text-[11px] font-semibold text-[#7A8594]">
-                          Switch Demo Role
+                          Switch Portal (Sign Out)
                         </p>
-                        {(['admin', 'officer', 'citizen', 'agency'] as UserRole[]).map((rk) => {
-                          const prof = ROLE_PROFILES[rk];
-                          const active = rk === role;
+                        {AUTH_PORTALS.map((portal) => {
+                          const active = portal.role === displayRole;
                           return (
                             <button
-                              key={rk}
+                              key={portal.slug}
                               type="button"
-                              onClick={() => {
-                                setRole(rk, true);
+                              onClick={async () => {
                                 setProfileMenuOpen(false);
-                                navigate(rk === 'citizen' ? '/citizen' : '/app');
+                                if (active) return;
+                                await logout();
+                                navigate(`/login/${portal.slug}`, { replace: true });
                               }}
                               className={`w-full text-left px-2.5 py-2 rounded-md flex items-center justify-between gap-2 transition-colors ${
                                 active ? 'bg-[#EFF5F3]' : 'hover:bg-[#F5F5F2]'
@@ -821,9 +836,11 @@ export const DashboardLayout: React.FC = () => {
                             >
                               <div className="min-w-0">
                                 <p className="text-[12.5px] font-semibold text-[#0B1524] truncate">
-                                  {prof.label}
+                                  {portal.title}
                                 </p>
-                                <p className="text-[11px] text-[#5A6577] truncate">{prof.name}</p>
+                                <p className="text-[11px] text-[#5A6577] truncate font-mono-num">
+                                  /login/{portal.slug}
+                                </p>
                               </div>
                               {active && <Check className="w-3.5 h-3.5 text-[#0F6B5C] shrink-0" />}
                             </button>
@@ -834,6 +851,14 @@ export const DashboardLayout: React.FC = () => {
                       {/* Footer Links */}
                       <div className="p-1.5 space-y-0.5">
                         <Link
+                          to="/app/profile"
+                          onClick={() => setProfileMenuOpen(false)}
+                          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[12.5px] font-medium text-[#334155] hover:bg-[#F5F5F2] hover:text-[#0B1524]"
+                        >
+                          <UserCheck className="w-3.5 h-3.5 text-[#64748B]" />
+                          Profile & Session
+                        </Link>
+                        <Link
                           to="/app/settings"
                           onClick={() => setProfileMenuOpen(false)}
                           className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[12.5px] font-medium text-[#334155] hover:bg-[#F5F5F2] hover:text-[#0B1524]"
@@ -843,14 +868,15 @@ export const DashboardLayout: React.FC = () => {
                         </Link>
                         <button
                           type="button"
-                          onClick={() => {
+                          onClick={async () => {
                             setProfileMenuOpen(false);
-                            navigate('/');
+                            await logout();
+                            navigate('/login', { replace: true });
                           }}
-                          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[12.5px] font-medium text-[#334155] hover:bg-[#F5F5F2] hover:text-[#0B1524]"
+                          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[12.5px] font-medium text-[#B91C1C] hover:bg-[#FEF2F2]"
                         >
-                          <LogOut className="w-3.5 h-3.5 text-[#64748B]" />
-                          Return to Landing Site
+                          <LogOut className="w-3.5 h-3.5" />
+                          Sign Out
                         </button>
                       </div>
                     </motion.div>

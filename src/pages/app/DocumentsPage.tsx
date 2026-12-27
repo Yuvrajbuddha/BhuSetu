@@ -262,7 +262,7 @@ export const DocumentsPage: React.FC = () => {
                     direction={sortDir}
                     onSort={handleSort}
                   />
-                  {(role === 'admin' || role === 'officer') && (
+                  {(role === 'admin' || role === 'state_admin' || role === 'officer') && (
                     <th className="py-2.5 px-4 text-right whitespace-nowrap text-[11.5px] font-semibold tracking-[0.01em] text-[#5F6B7A]">
                       Review
                     </th>
@@ -306,7 +306,7 @@ export const DocumentsPage: React.FC = () => {
                       <td className="py-3 px-4 whitespace-nowrap">
                         <StatusText label={doc.status} color={color} />
                       </td>
-                      {(role === 'admin' || role === 'officer') && (
+                      {(role === 'admin' || role === 'state_admin' || role === 'officer') && (
                         <td className="py-3 px-4 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1.5">
                             <button

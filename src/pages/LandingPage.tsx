@@ -21,6 +21,7 @@ import { InteractiveHeroMap } from '../components/shared/InteractiveHeroMap';
 import { ImageWithFallback } from '../components/shared/ImageWithFallback';
 import { ASSETS, ROLE_PROFILES, WORKFLOW_STEPS } from '../data/demoData';
 import { useBhuSetu } from '../context/BhuSetuContext';
+import { PORTAL_BY_ROLE } from '../context/AuthContext';
 import { UserRole } from '../types/bhusetu';
 
 const OVERVIEW_ITEMS = [
@@ -231,14 +232,24 @@ const TRANSPARENCY_ACCESS: Record<
   { visibility: string[]; actions: string[]; sampleScope: string }
 > = {
   admin: {
-    sampleScope: 'National / State Oversight · All districts & projects',
+    sampleScope: 'National Oversight · All states, districts & projects',
     visibility: [
-      'Cross-district acquisition completion and compensation progress',
+      'Cross-state acquisition completion and compensation progress',
       'Pending executive approvals and high-priority grievance escalations',
       'Complete audit trail of officer updates and stakeholder notices',
       'User directory, role permissions, and integration readiness status',
     ],
-    actions: ['Approve or return proposals', 'Review district analytics', 'Manage user access', 'Export CSV briefs'],
+    actions: ['Approve or return proposals', 'Review national analytics', 'Manage user access', 'Export CSV briefs'],
+  },
+  state_admin: {
+    sampleScope: 'State Secretariat · Multi-district coordination',
+    visibility: [
+      'District-wise acquisition progress and pending bottlenecks',
+      'State award approvals, project milestones, and budget allocation',
+      'Escalated land disputes and grievance SLA monitoring',
+      'Departmental document repository and statutory notices',
+    ],
+    actions: ['Approve state milestones', 'Compare district progress', 'Oversee award approvals', 'Review escalations'],
   },
   officer: {
     sampleScope: 'District Collectorate · Lucknow & Gorakhpur Divisions',
@@ -274,7 +285,7 @@ const TRANSPARENCY_ACCESS: Record<
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
-  const { setRole, pushToast } = useBhuSetu();
+  const { pushToast } = useBhuSetu();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeStepIndex, setActiveStepIndex] = useState(0);
   const [activeTabId, setActiveTabId] = useState('gis');
@@ -290,8 +301,8 @@ export const LandingPage: React.FC = () => {
   const activeTab = SHOWCASE_TABS.find((t) => t.id === activeTabId) || SHOWCASE_TABS[0];
 
   const enterWorkspaceAs = (role: UserRole) => {
-    setRole(role, true);
-    navigate('/app');
+    const portal = PORTAL_BY_ROLE.get(role);
+    navigate(portal ? `/login/${portal.slug}` : '/login');
   };
 
   const handleContactSubmit = (e: React.FormEvent) => {
@@ -732,7 +743,7 @@ export const LandingPage: React.FC = () => {
             <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* Role List */}
               <div className="lg:col-span-4 flex flex-col divide-y divide-white/10 border-t border-b border-white/10">
-                {(['admin', 'officer', 'citizen', 'agency'] as UserRole[]).map((roleKey) => {
+                {(['admin', 'state_admin', 'officer', 'citizen', 'agency'] as UserRole[]).map((roleKey) => {
                   const prof = ROLE_PROFILES[roleKey];
                   const active = selectedRole === roleKey;
                   return (

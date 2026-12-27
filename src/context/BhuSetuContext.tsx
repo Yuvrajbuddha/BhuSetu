@@ -520,7 +520,7 @@ export const BhuSetuProvider: React.FC<{ children: React.ReactNode }> = ({ child
               district: target.district,
               date: today,
               read: false,
-              targetRoles: ['admin', 'officer', 'citizen'],
+              targetRoles: ['admin', 'state_admin', 'officer', 'citizen'],
               relatedParcelCode: target.parcelCode,
             },
             ...prev.notifications,
@@ -541,7 +541,7 @@ export const BhuSetuProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const updateCompensationStage = useCallback(
     (compId: string, stage: PaymentStageStatus, note?: string) => {
-      if (state.role !== 'admin' && state.role !== 'officer') {
+      if (state.role !== 'admin' && state.role !== 'state_admin' && state.role !== 'officer') {
         pushToast(
           'Permission required',
           'Only Government Admin or District LAO demo roles can update payment stages.',
@@ -743,7 +743,7 @@ export const BhuSetuProvider: React.FC<{ children: React.ReactNode }> = ({ child
               district: input.district,
               date: todayStr(),
               read: false,
-              targetRoles: ['admin', 'officer'],
+              targetRoles: ['admin', 'state_admin', 'officer'],
               relatedParcelCode: input.parcelCode,
             },
             ...prev.notifications,
@@ -843,7 +843,7 @@ export const BhuSetuProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const advanceProjectStage = useCallback(
     (projectId: string, targetStageNumber: number, remark?: string): { ok: boolean; error?: string } => {
-      if (state.role !== 'admin' && state.role !== 'officer') {
+      if (state.role !== 'admin' && state.role !== 'state_admin' && state.role !== 'officer') {
         const error = 'Only Government Admin or District LAO demo roles can transition workflow stages.';
         pushToast('Permission required', error, 'warning');
         return { ok: false, error };
@@ -971,7 +971,7 @@ export const BhuSetuProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const requestStageApproval = useCallback(
     (projectId: string, stageNumber: number, note?: string) => {
-      if (state.role !== 'admin' && state.role !== 'officer') {
+      if (state.role !== 'admin' && state.role !== 'state_admin' && state.role !== 'officer') {
         pushToast('Permission required', 'Only Admin or District LAO roles can request approval.', 'warning');
         return;
       }
@@ -1036,7 +1036,7 @@ export const BhuSetuProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const approveProjectStage = useCallback(
     (projectId: string, stageNumber: number, note?: string) => {
-      if (state.role !== 'admin' && state.role !== 'officer') {
+      if (state.role !== 'admin' && state.role !== 'state_admin' && state.role !== 'officer') {
         pushToast('Permission required', 'Only authorized Admin or District LAO roles can approve stages.', 'warning');
         return;
       }
@@ -1132,7 +1132,7 @@ export const BhuSetuProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const returnStageForRevision = useCallback(
     (projectId: string, stageNumber: number, reason: string) => {
-      if (state.role !== 'admin' && state.role !== 'officer') {
+      if (state.role !== 'admin' && state.role !== 'state_admin' && state.role !== 'officer') {
         pushToast('Permission required', 'Only Admin or District LAO roles can return stages.', 'warning');
         return;
       }
@@ -1281,7 +1281,7 @@ export const BhuSetuProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const updateWorkflowStageMeta = useCallback(
     (projectId: string, stageNumber: number, responsibleOfficer: string, dueDate: string) => {
-      if (state.role !== 'admin' && state.role !== 'officer') {
+      if (state.role !== 'admin' && state.role !== 'state_admin' && state.role !== 'officer') {
         pushToast('Permission required', 'Only Admin or District LAO roles can edit officer assignments.', 'warning');
         return;
       }
@@ -1355,7 +1355,7 @@ export const BhuSetuProvider: React.FC<{ children: React.ReactNode }> = ({ child
             district: n.district,
             date: todayStr(),
             read: false,
-            targetRoles: ['admin', 'officer', 'citizen', 'agency'],
+            targetRoles: ['admin', 'state_admin', 'officer', 'citizen', 'agency'],
             relatedParcelCode: n.relatedParcelCode,
           },
           ...prev.notifications,

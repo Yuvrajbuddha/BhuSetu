@@ -1,59 +1,526 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
+  ComposedChart,
   Line,
   LineChart,
+  Pie,
+  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
-import { Download } from 'lucide-react';
-import { useBhuSetu } from '../../context/BhuSetuContext';
-import { PROGRESS_TIMELINE_DATA } from '../../data/demoData';
-import { downloadCSV, formatINRFromLakhs } from '../../utils/format';
-import { ChartTooltip, PageHeader } from '../../components/shared/Primitives';
+import { AlertCircle, Download, RotateCcw, ShieldAlert } from 'lucide-react';
+import {
+  FINANCIAL_YEARS,
+  FinancialYear,
+  MONTHLY_ACQ_WEIGHTS,
+  MONTHLY_GRV_WEIGHTS,
+  MONTH_LABELS_FY,
+  NATIONAL_ACQUISITION_RECORDS,
+  NATIONAL_STATUSES,
+  NATIONAL_STATUS_META,
+  NationalAcqStatus,
+} from '../../data/nationalAnalyticsData';
+import {
+  IndiaAcquisitionMap,
+  StateMapMetric,
+} from '../../components/analytics/IndiaAcquisitionMap';
+import { downloadCSV, formatINRFromCr } from '../../utils/format';
+import {
+  ChartTooltip,
+  EmptyState,
+  PageHeader,
+  StatusText,
+} from '../../components/shared/Primitives';
+import { SortDirection, SortableTh } from '../../components/shared/DataTableParts';
+
+type StateSortKey =
+  | 'state'
+  | 'parcels'
+  | 'areaHa'
+  | 'completionPct'
+  | 'pendingVerif'
+  | 'disbursedCr'
+  | 'pendingCr'
+  | 'delayedProjects'
+  | 'grvClosurePct';
 
 export const ReportsPage: React.FC = () => {
-  const { parcels, grievances, compensations } = useBhuSetu();
+  const [fyFilter, setFyFilter] = useState<'All' | FinancialYear>('FY 2026-27');
+  const [stateFilter, setStateFilter] = useState<string>('All');
+  const [districtFilter, setDistrictFilter] = useState<string>('All');
+  const [projectFilter, setProjectFilter] = useState<string>('All');
+  const [statusFilter, setStatusFilter] = useState<'All' | NationalAcqStatus>('All');
 
-  const districtStats = useMemo(() => {
+  const [compareMode, setCompareMode] = useState<'state' | 'district'>('state');
+  const [sortKey, setSortKey] = useState<StateSortKey>('areaHa');
+  const [sortDir, setSortDir] = useState<SortDirection>('desc');
+
+  // Available cascading dropdown options
+  const stateOptions = useMemo(
+    () => Array.from(new Set(NATIONAL_ACQUISITION_RECORDS.map((r) => r.state))).sort(),
+    []
+  );
+
+  const districtOptions = useMemo(() => {
+    const src =
+      stateFilter === 'All'
+        ? NATIONAL_ACQUISITION_RECORDS
+        : NATIONAL_ACQUISITION_RECORDS.filter((r) => r.state === stateFilter);
+    return Array.from(new Set(src.map((r) => r.district))).sort();
+  }, [stateFilter]);
+
+  const projectOptions = useMemo(() => {
+    const src = NATIONAL_ACQUISITION_RECORDS.filter((r) => {
+      if (stateFilter !== 'All' && r.state !== stateFilter) return false;
+      if (districtFilter !== 'All' && r.district !== districtFilter) return false;
+      return true;
+    });
+    const map = new Map<string, string>();
+    src.forEach((r) => map.set(r.projectCode, r.projectName));
+    return Array.from(map.entries())
+      .map(([code, name]) => ({ code, name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [stateFilter, districtFilter]);
+
+  const handleStateChange = (nextState: string) => {
+    setStateFilter(nextState);
+    setDistrictFilter('All');
+    setProjectFilter('All');
+  };
+
+  const handleDistrictChange = (nextDistrict: string) => {
+    setDistrictFilter(nextDistrict);
+    setProjectFilter('All');
+  };
+
+  const isDefaultFilters =
+    fyFilter === 'FY 2026-27' &&
+    stateFilter === 'All' &&
+    districtFilter === 'All' &&
+    projectFilter === 'All' &&
+    statusFilter === 'All';
+
+  const resetFilters = () => {
+    setFyFilter('FY 2026-27');
+    setStateFilter('All');
+    setDistrictFilter('All');
+    setProjectFilter('All');
+    setStatusFilter('All');
+  };
+
+  // Filtered atomic slice — single source of truth for ALL KPIs, tables, and charts
+  const filteredRecords = useMemo(
+    () =>
+      NATIONAL_ACQUISITION_RECORDS.filter((r) => {
+        if (fyFilter !== 'All' && r.financialYear !== fyFilter) return false;
+        if (stateFilter !== 'All' && r.state !== stateFilter) return false;
+        if (districtFilter !== 'All' && r.district !== districtFilter) return false;
+        if (projectFilter !== 'All' && r.projectCode !== projectFilter) return false;
+        if (statusFilter !== 'All' && r.status !== statusFilter) return false;
+        return true;
+      }),
+    [fyFilter, stateFilter, districtFilter, projectFilter, statusFilter]
+  );
+
+  // Records ignoring ONLY stateFilter so the India map stays interactive & shows all states contextually
+  const mapSourceRecords = useMemo(
+    () =>
+      NATIONAL_ACQUISITION_RECORDS.filter((r) => {
+        if (fyFilter !== 'All' && r.financialYear !== fyFilter) return false;
+        if (statusFilter !== 'All' && r.status !== statusFilter) return false;
+        return true;
+      }),
+    [fyFilter, statusFilter]
+  );
+
+  // Executive KPIs
+  const kpis = useMemo(() => {
+    const totalParcels = filteredRecords.reduce((s, r) => s + r.totalParcels, 0);
+    const verifiedParcels = filteredRecords.reduce((s, r) => s + r.verifiedParcels, 0);
+    const pendingVerification = filteredRecords.reduce((s, r) => s + r.pendingVerification, 0);
+    const areaUnderAcqHa = filteredRecords.reduce((s, r) => s + r.areaUnderAcquisitionHa, 0);
+    const areaAcquiredHa = filteredRecords.reduce((s, r) => s + r.areaAcquiredHa, 0);
+    const compAssessedCr = filteredRecords.reduce((s, r) => s + r.compensationAssessedCr, 0);
+    const compDisbursedCr = filteredRecords.reduce((s, r) => s + r.compensationDisbursedCr, 0);
+    const compPendingCr = filteredRecords.reduce((s, r) => s + r.compensationPendingCr, 0);
+    const projectsCompleted = filteredRecords.reduce((s, r) => s + r.projectsCompleted, 0);
+    const projectsDelayed = filteredRecords.reduce((s, r) => s + r.projectsDelayed, 0);
+    const totalProjectEntries = filteredRecords.length;
+    const grievancesTotal = filteredRecords.reduce((s, r) => s + r.grievancesTotal, 0);
+    const grievancesResolved = filteredRecords.reduce((s, r) => s + r.grievancesResolved, 0);
+    const grievancesOpen = filteredRecords.reduce((s, r) => s + r.grievancesOpen, 0);
+    const avgResolutionDays =
+      filteredRecords.length > 0
+        ? filteredRecords.reduce((s, r) => s + r.avgResolutionDays, 0) / filteredRecords.length
+        : 0;
+
+    return {
+      totalParcels,
+      verifiedPct: totalParcels > 0 ? (verifiedParcels / totalParcels) * 100 : 0,
+      pendingVerification,
+      areaUnderAcqHa,
+      areaAcquiredHa,
+      areaCompletionPct: areaUnderAcqHa > 0 ? (areaAcquiredHa / areaUnderAcqHa) * 100 : 0,
+      compAssessedCr,
+      compDisbursedCr,
+      compPendingCr,
+      disbPct: compAssessedCr > 0 ? (compDisbursedCr / compAssessedCr) * 100 : 0,
+      projectsCompleted,
+      projectsDelayed,
+      totalProjectEntries,
+      grievancesTotal,
+      grievancesResolved,
+      grievancesOpen,
+      grvClosurePct: grievancesTotal > 0 ? (grievancesResolved / grievancesTotal) * 100 : 0,
+      avgResolutionDays,
+    };
+  }, [filteredRecords]);
+
+  // 1. India Map state metrics
+  const stateMapMetrics = useMemo<StateMapMetric[]>(() => {
     const map = new Map<
       string,
-      { district: string; parcels: number; areaHa: number; disbursedCr: number }
+      {
+        state: string;
+        parcels: number;
+        areaHa: number;
+        acquiredHa: number;
+        disbursedCr: number;
+        pendingCr: number;
+        delayedProjects: number;
+      }
     >();
-    parcels.forEach((p) => {
-      const curr = map.get(p.district) || {
-        district: p.district,
+    mapSourceRecords.forEach((r) => {
+      const curr = map.get(r.state) || {
+        state: r.state,
         parcels: 0,
         areaHa: 0,
+        acquiredHa: 0,
         disbursedCr: 0,
+        pendingCr: 0,
+        delayedProjects: 0,
       };
-      curr.parcels += 1;
-      curr.areaHa += p.areaHectares;
-      curr.disbursedCr += p.disbursedAmountLakhs / 100;
-      map.set(p.district, curr);
+      curr.parcels += r.totalParcels;
+      curr.areaHa += r.areaUnderAcquisitionHa;
+      curr.acquiredHa += r.areaAcquiredHa;
+      curr.disbursedCr += r.compensationDisbursedCr;
+      curr.pendingCr += r.compensationPendingCr;
+      curr.delayedProjects += r.projectsDelayed;
+      map.set(r.state, curr);
     });
-    return Array.from(map.values()).map((d) => ({
-      ...d,
-      areaHa: Number(d.areaHa.toFixed(2)),
-      disbursedCr: Number(d.disbursedCr.toFixed(2)),
+    return Array.from(map.values()).map((m) => ({
+      ...m,
+      completionPct: m.areaHa > 0 ? (m.acquiredHa / m.areaHa) * 100 : 0,
     }));
-  }, [parcels]);
+  }, [mapSourceRecords]);
 
-  const exportSummary = () => {
+  // State-wise aggregation table
+  const stateRows = useMemo(() => {
+    const map = new Map<
+      string,
+      {
+        state: string;
+        districts: Set<string>;
+        projects: Set<string>;
+        parcels: number;
+        areaHa: number;
+        acquiredHa: number;
+        pendingVerif: number;
+        disbursedCr: number;
+        pendingCr: number;
+        completedProjects: number;
+        delayedProjects: number;
+        grvTotal: number;
+        grvResolved: number;
+      }
+    >();
+    filteredRecords.forEach((r) => {
+      const curr = map.get(r.state) || {
+        state: r.state,
+        districts: new Set<string>(),
+        projects: new Set<string>(),
+        parcels: 0,
+        areaHa: 0,
+        acquiredHa: 0,
+        pendingVerif: 0,
+        disbursedCr: 0,
+        pendingCr: 0,
+        completedProjects: 0,
+        delayedProjects: 0,
+        grvTotal: 0,
+        grvResolved: 0,
+      };
+      curr.districts.add(r.district);
+      curr.projects.add(r.projectCode);
+      curr.parcels += r.totalParcels;
+      curr.areaHa += r.areaUnderAcquisitionHa;
+      curr.acquiredHa += r.areaAcquiredHa;
+      curr.pendingVerif += r.pendingVerification;
+      curr.disbursedCr += r.compensationDisbursedCr;
+      curr.pendingCr += r.compensationPendingCr;
+      curr.completedProjects += r.projectsCompleted;
+      curr.delayedProjects += r.projectsDelayed;
+      curr.grvTotal += r.grievancesTotal;
+      curr.grvResolved += r.grievancesResolved;
+      map.set(r.state, curr);
+    });
+
+    const rows = Array.from(map.values()).map((r) => ({
+      state: r.state,
+      districtCount: r.districts.size,
+      projectCount: r.projects.size,
+      parcels: r.parcels,
+      areaHa: Number(r.areaHa.toFixed(1)),
+      acquiredHa: Number(r.acquiredHa.toFixed(1)),
+      completionPct: r.areaHa > 0 ? Number(((r.acquiredHa / r.areaHa) * 100).toFixed(1)) : 0,
+      pendingVerif: r.pendingVerif,
+      disbursedCr: Number(r.disbursedCr.toFixed(1)),
+      pendingCr: Number(r.pendingCr.toFixed(1)),
+      completedProjects: r.completedProjects,
+      delayedProjects: r.delayedProjects,
+      grvTotal: r.grvTotal,
+      grvResolved: r.grvResolved,
+      grvClosurePct: r.grvTotal > 0 ? Number(((r.grvResolved / r.grvTotal) * 100).toFixed(1)) : 0,
+    }));
+
+    return rows.sort((a, b) => {
+      const av = a[sortKey];
+      const bv = b[sortKey];
+      const cmp =
+        typeof av === 'number' && typeof bv === 'number'
+          ? av - bv
+          : String(av).localeCompare(String(bv));
+      return sortDir === 'asc' ? cmp : -cmp;
+    });
+  }, [filteredRecords, sortKey, sortDir]);
+
+  // 2. State / District comparison data
+  const comparisonData = useMemo(() => {
+    const map = new Map<
+      string,
+      { label: string; areaHa: number; acquiredHa: number; disbursedCr: number; pendingCr: number }
+    >();
+    filteredRecords.forEach((r) => {
+      const key = compareMode === 'state' ? r.state : r.district;
+      const curr = map.get(key) || {
+        label: key,
+        areaHa: 0,
+        acquiredHa: 0,
+        disbursedCr: 0,
+        pendingCr: 0,
+      };
+      curr.areaHa += r.areaUnderAcquisitionHa;
+      curr.acquiredHa += r.areaAcquiredHa;
+      curr.disbursedCr += r.compensationDisbursedCr;
+      curr.pendingCr += r.compensationPendingCr;
+      map.set(key, curr);
+    });
+    return Array.from(map.values())
+      .map((d) => ({
+        ...d,
+        areaHa: Number(d.areaHa.toFixed(1)),
+        acquiredHa: Number(d.acquiredHa.toFixed(1)),
+        disbursedCr: Number(d.disbursedCr.toFixed(1)),
+        pendingCr: Number(d.pendingCr.toFixed(1)),
+      }))
+      .sort((a, b) => b.areaHa - a.areaHa)
+      .slice(0, 10);
+  }, [filteredRecords, compareMode]);
+
+  // 3. Monthly acquisition progress (distributed strictly from filtered totals)
+  const monthlyAcquisitionData = useMemo(() => {
+    let runningHa = 0;
+    let runningParcels = 0;
+    return MONTH_LABELS_FY.map((month, idx) => {
+      const w = MONTHLY_ACQ_WEIGHTS[idx];
+      const acquiredHa = Number((kpis.areaAcquiredHa * w).toFixed(1));
+      const parcelsVerified = Math.round(
+        (kpis.totalParcels - kpis.pendingVerification) * w
+      );
+      runningHa += acquiredHa;
+      runningParcels += parcelsVerified;
+      return {
+        month,
+        monthlyHa: acquiredHa,
+        cumulativeHa: Number(runningHa.toFixed(1)),
+        cumulativeParcels: runningParcels,
+      };
+    });
+  }, [kpis]);
+
+  // 4. Compensation distribution chart
+  const compensationChartData = useMemo(
+    () =>
+      stateRows.map((r) => ({
+        name: r.state.length > 12 ? r.state.replace('Madhya Pradesh', 'M.P.').replace('Uttar Pradesh', 'U.P.').replace('Tamil Nadu', 'T.N.').replace('Maharashtra', 'Mah.') : r.state,
+        fullName: r.state,
+        disbursedCr: r.disbursedCr,
+        pendingCr: r.pendingCr,
+      })),
+    [stateRows]
+  );
+
+  // 5. Acquisition status distribution
+  const statusDistribution = useMemo(() => {
+    return NATIONAL_STATUSES.map((status) => {
+      const rows = filteredRecords.filter((r) => r.status === status);
+      const parcels = rows.reduce((s, r) => s + r.totalParcels, 0);
+      return {
+        status,
+        count: rows.length,
+        parcels,
+        color: NATIONAL_STATUS_META[status].color,
+      };
+    }).filter((s) => s.count > 0);
+  }, [filteredRecords]);
+
+  // 6. Project completion trends across FY 2024-25 -> FY 2026-27 (respects state/district/project filters)
+  const projectTrendData = useMemo(() => {
+    return FINANCIAL_YEARS.map((fy) => {
+      const slice = NATIONAL_ACQUISITION_RECORDS.filter((r) => {
+        if (r.financialYear !== fy) return false;
+        if (stateFilter !== 'All' && r.state !== stateFilter) return false;
+        if (districtFilter !== 'All' && r.district !== districtFilter) return false;
+        if (projectFilter !== 'All' && r.projectCode !== projectFilter) return false;
+        return true;
+      });
+      return {
+        fy,
+        completed: slice.reduce((s, r) => s + r.projectsCompleted, 0),
+        active: slice.reduce((s, r) => s + r.projectsActive, 0),
+        delayed: slice.reduce((s, r) => s + r.projectsDelayed, 0),
+      };
+    });
+  }, [stateFilter, districtFilter, projectFilter]);
+
+  // 7. Grievance resolution trends (strictly consistent with filtered totals)
+  const grievanceTrendData = useMemo(() => {
+    return MONTH_LABELS_FY.map((month, idx) => {
+      const w = MONTHLY_GRV_WEIGHTS[idx];
+      const filed = Math.max(0, Math.round(kpis.grievancesTotal * w));
+      // Slight ramp upward in resolution efficiency toward Q4
+      const efficiencyAdj = 0.88 + (idx / 11) * 0.2;
+      const resolved = Math.min(
+        filed,
+        Math.round(kpis.grievancesResolved * w * efficiencyAdj)
+      );
+      return {
+        month,
+        filed,
+        resolved,
+        closureRate: filed > 0 ? Math.round((resolved / filed) * 100) : 0,
+      };
+    });
+  }, [kpis]);
+
+  // Executive insight highlights
+  const insights = useMemo(() => {
+    if (stateRows.length === 0) return null;
+    const leader = [...stateRows].sort((a, b) => b.completionPct - a.completionPct)[0];
+    const highestPending = [...stateRows].sort((a, b) => b.pendingCr - a.pendingCr)[0];
+    return {
+      leader,
+      highestPending,
+    };
+  }, [stateRows]);
+
+  const handleSort = (key: string) => {
+    const typed = key as StateSortKey;
+    if (sortKey === typed) {
+      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortKey(typed);
+      setSortDir('desc');
+    }
+  };
+
+  const handleExportRows = () => {
     downloadCSV(
-      'bhusetu-executive-summary-demo.csv',
-      ['District', 'Mapped Parcels', 'Total Area (ha)', 'Disbursed (INR Cr, Demo)'],
-      districtStats.map((d) => [d.district, d.parcels, d.areaHa, d.disbursedCr])
+      'bhusetu-national-analytics-filtered-demo.csv',
+      [
+        'Financial Year',
+        'State',
+        'District',
+        'Project Code',
+        'Project Name',
+        'Sector',
+        'Status',
+        'Total Parcels',
+        'Pending Verification',
+        'Area Under Acq (ha)',
+        'Area Acquired (ha)',
+        'Assessed (Cr)',
+        'Disbursed (Cr)',
+        'Pending (Cr)',
+        'Grievances Total',
+        'Grievances Resolved',
+        'Avg Resolution Days',
+      ],
+      filteredRecords.map((r) => [
+        r.financialYear,
+        r.state,
+        r.district,
+        r.projectCode,
+        r.projectName,
+        r.sector,
+        r.status,
+        r.totalParcels,
+        r.pendingVerification,
+        r.areaUnderAcquisitionHa,
+        r.areaAcquiredHa,
+        r.compensationAssessedCr,
+        r.compensationDisbursedCr,
+        r.compensationPendingCr,
+        r.grievancesTotal,
+        r.grievancesResolved,
+        r.avgResolutionDays,
+      ])
     );
   };
 
-  const totalArea = parcels.reduce((s, p) => s + p.areaHectares, 0);
-  const totalDisbursed = compensations.reduce((s, c) => s + c.disbursedLakhs, 0);
-  const resolvedCount = grievances.filter((g) => g.status === 'Resolved').length;
+  const handleExportStateSummary = () => {
+    downloadCSV(
+      'bhusetu-state-summary-demo.csv',
+      [
+        'State',
+        'Districts',
+        'Projects',
+        'Total Parcels',
+        'Area Under Acq (ha)',
+        'Area Acquired (ha)',
+        'Completion %',
+        'Pending Verification',
+        'Disbursed (Cr)',
+        'Pending (Cr)',
+        'Completed Projects',
+        'Delayed Projects',
+        'Grievance Closure %',
+      ],
+      stateRows.map((r) => [
+        r.state,
+        r.districtCount,
+        r.projectCount,
+        r.parcels,
+        r.areaHa,
+        r.acquiredHa,
+        r.completionPct,
+        r.pendingVerif,
+        r.disbursedCr,
+        r.pendingCr,
+        r.completedProjects,
+        r.delayedProjects,
+        r.grvClosurePct,
+      ])
+    );
+  };
 
   return (
     <div className="space-y-5">
@@ -61,141 +528,816 @@ export const ReportsPage: React.FC = () => {
         breadcrumbs={[
           { label: 'BhuSetu', to: '/app' },
           { label: 'Governance' },
-          { label: 'Reports & Analytics' },
+          { label: 'National Analytics' },
         ]}
-        title="Reports & Analytics"
-        description="Live aggregations computed from the active Uttar Pradesh demo dataset."
+        title="National Land Acquisition Monitoring"
+        description="Executive analytics across states, districts, compensation expenditure, verification bottlenecks, project completion, and grievance resolution."
         actions={
-          <button
-            type="button"
-            onClick={exportSummary}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338] whitespace-nowrap shrink-0"
-          >
-            <Download className="w-3.5 h-3.5" />
-            Export District Brief CSV
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleExportStateSummary}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-[12.5px] font-medium bg-white border border-[#0B1524]/12 rounded-md text-[#0B1524] hover:bg-[#F5F5F2] whitespace-nowrap"
+            >
+              <Download className="w-3.5 h-3.5" />
+              State Summary CSV
+            </button>
+            <button
+              type="button"
+              onClick={handleExportRows}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338] whitespace-nowrap"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Export Filtered CSV
+            </button>
+          </div>
         }
       />
 
-      {/* KPI Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg p-5">
-          <p className="text-[12px] font-medium text-[#5F6B7A]">Total Mapped Land Area</p>
-          <p className="font-mono-num text-[24px] font-semibold text-[#0B1524] mt-1.5 tracking-tight">
-            {totalArea.toFixed(2)} ha
-          </p>
-          <p className="text-[11.5px] text-[#64748B] mt-1">Across {parcels.length} mapped parcels</p>
-        </div>
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg p-5">
-          <p className="text-[12px] font-medium text-[#5F6B7A]">Cumulative Disbursement (Demo)</p>
-          <p className="font-mono-num text-[24px] font-semibold text-[#0F6B5C] mt-1.5 tracking-tight">
-            {formatINRFromLakhs(totalDisbursed)}
-          </p>
-          <p className="text-[11.5px] text-[#64748B] mt-1">Verified settlement entries</p>
-        </div>
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg p-5">
-          <p className="text-[12px] font-medium text-[#5F6B7A]">Grievance Resolution Ratio</p>
-          <p className="font-mono-num text-[24px] font-semibold text-[#0B1524] mt-1.5 tracking-tight">
-            {resolvedCount} / {grievances.length} resolved
-          </p>
-          <p className="text-[11.5px] text-[#64748B] mt-1">
-            {grievances.length > 0 ? Math.round((resolvedCount / grievances.length) * 100) : 0}% closure rate
-          </p>
-        </div>
+      {/* Clear Sample Analytics Disclaimer */}
+      <div className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-md bg-[#FFFBEB] border border-[#FDE68A] text-[12.5px] text-[#92400E]">
+        <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-[#B45309]" />
+        <p>
+          <span className="font-semibold">Illustrative sample analytics only:</span> All state,
+          district, financial, project, and grievance figures on this page come from a consistent
+          demonstration dataset and do <span className="font-semibold">not</span> represent official
+          government statistics.
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg p-5">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <h2 className="font-display text-[15.5px] font-bold text-[#0B1524] tracking-tight">
-                Cumulative Disbursement Trend (₹ Cr, Demo)
-              </h2>
-              <p className="text-[12px] text-[#5F6B7A] mt-0.5">Monthly progress over the last 12 months.</p>
-            </div>
-          </div>
-          <div className="h-[260px] w-full mt-4">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart
-                data={PROGRESS_TIMELINE_DATA}
-                margin={{ top: 8, right: 12, left: -12, bottom: 0 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(11,21,36,0.06)" vertical={false} />
-                <XAxis
-                  dataKey="month"
-                  tick={{ fill: '#5F6B7A', fontSize: 12 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis tick={{ fill: '#5F6B7A', fontSize: 12 }} axisLine={false} tickLine={false} />
-                <Tooltip content={<ChartTooltip unit="₹ Cr" />} />
-                <Line
-                  type="monotone"
-                  dataKey="disbursedCr"
-                  name="Disbursed"
-                  stroke="#0F6B5C"
-                  strokeWidth={2.2}
-                  dot={{ r: 2.5, fill: '#0F6B5C', strokeWidth: 0 }}
-                  activeDot={{ r: 4.5, fill: '#0F6B5C' }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
+      {/* 5-Filter Bar */}
+      <div className="bg-white border border-[#0B1524]/10 rounded-lg p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 items-end">
+        <div>
+          <label className="block text-[11px] font-semibold text-[#5F6B7A] mb-1">
+            Financial Year
+          </label>
+          <select
+            value={fyFilter}
+            onChange={(e) => setFyFilter(e.target.value as 'All' | FinancialYear)}
+            className="w-full px-2.5 py-1.5 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/12 rounded-md text-[#0B1524]"
+          >
+            <option value="All">All Financial Years</option>
+            {FINANCIAL_YEARS.map((fy) => (
+              <option key={fy} value={fy}>
+                {fy}
+              </option>
+            ))}
+          </select>
         </div>
 
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg p-5">
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-            <div>
-              <h2 className="font-display text-[15.5px] font-bold text-[#0B1524] tracking-tight">
-                District Parcel Volume & Area (ha)
-              </h2>
-              <p className="text-[12px] text-[#5F6B7A] mt-0.5">Active comparison by pilot district.</p>
-            </div>
-            <div className="flex items-center gap-3 text-[12px] text-[#5F6B7A]">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-[2px] bg-[#0B1524]" />
-                Parcels
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-[2px] bg-[#0F6B5C]" />
-                Area (ha)
-              </span>
-            </div>
-          </div>
-          <div className="h-[260px] w-full mt-4">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={districtStats}
-                margin={{ top: 8, right: 12, left: -12, bottom: 0 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(11,21,36,0.06)" vertical={false} />
-                <XAxis
-                  dataKey="district"
-                  tick={{ fill: '#5F6B7A', fontSize: 12 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis tick={{ fill: '#5F6B7A', fontSize: 12 }} axisLine={false} tickLine={false} />
-                <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(11,21,36,0.03)' }} />
-                <Bar
-                  dataKey="parcels"
-                  name="Parcels"
-                  fill="#0B1524"
-                  radius={[3, 3, 0, 0]}
-                  maxBarSize={44}
-                />
-                <Bar
-                  dataKey="areaHa"
-                  name="Area (ha)"
-                  fill="#0F6B5C"
-                  radius={[3, 3, 0, 0]}
-                  maxBarSize={44}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+        <div>
+          <label className="block text-[11px] font-semibold text-[#5F6B7A] mb-1">State</label>
+          <select
+            value={stateFilter}
+            onChange={(e) => handleStateChange(e.target.value)}
+            className="w-full px-2.5 py-1.5 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/12 rounded-md text-[#0B1524]"
+          >
+            <option value="All">All States (8)</option>
+            {stateOptions.map((st) => (
+              <option key={st} value={st}>
+                {st}
+              </option>
+            ))}
+          </select>
         </div>
+
+        <div>
+          <label className="block text-[11px] font-semibold text-[#5F6B7A] mb-1">District</label>
+          <select
+            value={districtFilter}
+            onChange={(e) => handleDistrictChange(e.target.value)}
+            className="w-full px-2.5 py-1.5 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/12 rounded-md text-[#0B1524]"
+          >
+            <option value="All">All Districts</option>
+            {districtOptions.map((d) => (
+              <option key={d} value={d}>
+                {d}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-[11px] font-semibold text-[#5F6B7A] mb-1">Project</label>
+          <select
+            value={projectFilter}
+            onChange={(e) => setProjectFilter(e.target.value)}
+            className="w-full px-2.5 py-1.5 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/12 rounded-md text-[#0B1524]"
+          >
+            <option value="All">All Projects</option>
+            {projectOptions.map((p) => (
+              <option key={p.code} value={p.code}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-[11px] font-semibold text-[#5F6B7A] mb-1">
+            Acquisition Status
+          </label>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as 'All' | NationalAcqStatus)}
+            className="w-full px-2.5 py-1.5 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/12 rounded-md text-[#0B1524]"
+          >
+            <option value="All">All Statuses</option>
+            {NATIONAL_STATUSES.map((st) => (
+              <option key={st} value={st}>
+                {st}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <button
+          type="button"
+          onClick={resetFilters}
+          disabled={isDefaultFilters}
+          className="inline-flex items-center justify-center gap-1.5 h-[34px] px-3 text-[12.5px] font-medium bg-[#F5F5F2] border border-[#0B1524]/10 rounded-md text-[#334155] hover:text-[#0B1524] hover:bg-[#ECECE8] disabled:opacity-50"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          Reset Filters
+        </button>
       </div>
+
+      {filteredRecords.length === 0 ? (
+        <EmptyState
+          title="No sample records match this filter combination"
+          description="Try resetting filters or broadening the state, project, or acquisition status selection."
+          action={
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="px-4 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md"
+            >
+              Reset Filters
+            </button>
+          }
+        />
+      ) : (
+        <>
+          {/* Executive Summary Strip */}
+          {insights && (
+            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0F6B5C]">
+                  Executive Summary · {fyFilter === 'All' ? 'FY 2024–27 Combined' : fyFilter}
+                </p>
+                <p className="text-[13.5px] text-[#334155] leading-relaxed">
+                  Across <strong className="text-[#0B1524]">{stateRows.length}</strong> monitored{' '}
+                  {stateRows.length === 1 ? 'state' : 'states'},{' '}
+                  <strong className="font-mono-num text-[#0F6B5C]">
+                    {kpis.areaCompletionPct.toFixed(1)}%
+                  </strong>{' '}
+                  of targeted land area is acquired and{' '}
+                  <strong className="font-mono-num text-[#0B1524]">
+                    {kpis.disbPct.toFixed(1)}%
+                  </strong>{' '}
+                  of assessed compensation has been disbursed. Leading completion:{' '}
+                  <strong className="text-[#0B1524]">
+                    {insights.leader.state} ({insights.leader.completionPct}%)
+                  </strong>
+                  . Largest pending payout:{' '}
+                  <strong className="text-[#B45309]">
+                    {insights.highestPending.state} (₹{insights.highestPending.pendingCr} Cr)
+                  </strong>
+                  .
+                </p>
+              </div>
+              {kpis.projectsDelayed > 0 && (
+                <div className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-[#FEF2F2] border border-[#FECACA] text-[12px] font-medium text-[#991B1B] shrink-0">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>
+                    {kpis.projectsDelayed} delayed{' '}
+                    {kpis.projectsDelayed === 1 ? 'project' : 'projects'} require review
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* 8 Executive KPI Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
+              <p className="text-[12px] font-medium text-[#5F6B7A]">Total Land Parcels</p>
+              <p className="font-mono-num text-[22px] font-semibold text-[#0B1524] mt-1 tracking-tight">
+                {kpis.totalParcels.toLocaleString('en-IN')}
+              </p>
+              <p className="text-[11.5px] text-[#0F6B5C] mt-1 font-mono-num">
+                {kpis.verifiedPct.toFixed(1)}% ownership verified
+              </p>
+            </div>
+
+            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
+              <p className="text-[12px] font-medium text-[#5F6B7A]">Area Under Acquisition</p>
+              <p className="font-mono-num text-[22px] font-semibold text-[#0B1524] mt-1 tracking-tight">
+                {kpis.areaUnderAcqHa.toLocaleString('en-IN', { maximumFractionDigits: 1 })} ha
+              </p>
+              <p className="text-[11.5px] text-[#64748B] mt-1 font-mono-num">
+                {kpis.areaAcquiredHa.toFixed(1)} ha acquired ({kpis.areaCompletionPct.toFixed(1)}%)
+              </p>
+            </div>
+
+            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
+              <p className="text-[12px] font-medium text-[#5F6B7A]">Compensation Expenditure</p>
+              <p className="font-mono-num text-[22px] font-semibold text-[#0F6B5C] mt-1 tracking-tight">
+                {formatINRFromCr(kpis.compDisbursedCr)}
+              </p>
+              <p className="text-[11.5px] text-[#64748B] mt-1 font-mono-num">
+                {kpis.disbPct.toFixed(1)}% of {formatINRFromCr(kpis.compAssessedCr)} assessed
+              </p>
+            </div>
+
+            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
+              <p className="text-[12px] font-medium text-[#5F6B7A]">Pending Compensation</p>
+              <p className="font-mono-num text-[22px] font-semibold text-[#B45309] mt-1 tracking-tight">
+                {formatINRFromCr(kpis.compPendingCr)}
+              </p>
+              <p className="text-[11.5px] text-[#64748B] mt-1">Awaiting approval or release</p>
+            </div>
+
+            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
+              <p className="text-[12px] font-medium text-[#5F6B7A]">Completed Projects</p>
+              <p className="font-mono-num text-[22px] font-semibold text-[#0F6B5C] mt-1 tracking-tight">
+                {kpis.projectsCompleted}
+                <span className="text-[14px] font-normal text-[#64748B]">
+                  {' '}
+                  / {kpis.totalProjectEntries}
+                </span>
+              </p>
+              <p className="text-[11.5px] text-[#64748B] mt-1">Handover &amp; closure recorded</p>
+            </div>
+
+            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
+              <p className="text-[12px] font-medium text-[#5F6B7A]">Delayed Projects</p>
+              <p className="font-mono-num text-[22px] font-semibold text-[#B91C1C] mt-1 tracking-tight">
+                {kpis.projectsDelayed}
+              </p>
+              <p className="text-[11.5px] text-[#64748B] mt-1">Beyond target schedule</p>
+            </div>
+
+            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
+              <p className="text-[12px] font-medium text-[#5F6B7A]">Pending Verification</p>
+              <p className="font-mono-num text-[22px] font-semibold text-[#2563EB] mt-1 tracking-tight">
+                {kpis.pendingVerification.toLocaleString('en-IN')}
+              </p>
+              <p className="text-[11.5px] text-[#64748B] mt-1">Parcels awaiting title sign-off</p>
+            </div>
+
+            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
+              <p className="text-[12px] font-medium text-[#5F6B7A]">Grievance Resolution</p>
+              <p className="font-mono-num text-[22px] font-semibold text-[#0B1524] mt-1 tracking-tight">
+                {kpis.grvClosurePct.toFixed(1)}%
+              </p>
+              <p className="text-[11.5px] text-[#64748B] mt-1 font-mono-num">
+                {kpis.grievancesResolved}/{kpis.grievancesTotal} closed · avg{' '}
+                {kpis.avgResolutionDays.toFixed(0)}d
+              </p>
+            </div>
+          </div>
+
+          {/* Row 1: India State Map + Acquisition Status Distribution */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div className="lg:col-span-7 bg-white border border-[#0B1524]/10 rounded-lg p-5 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-display text-[15.5px] font-bold text-[#0B1524]">
+                    India State-Wise Acquisition Map
+                  </h2>
+                  <p className="text-[12px] text-[#5F6B7A]">
+                    Marker size reflects land area (ha); color reflects completion %. Click a state
+                    to filter the dashboard.
+                  </p>
+                </div>
+                {stateFilter !== 'All' && (
+                  <button
+                    type="button"
+                    onClick={() => handleStateChange('All')}
+                    className="text-[12px] font-semibold text-[#0F6B5C] hover:underline whitespace-nowrap"
+                  >
+                    Clear {stateFilter}
+                  </button>
+                )}
+              </div>
+              <IndiaAcquisitionMap
+                stateMetrics={stateMapMetrics}
+                selectedState={stateFilter}
+                onSelectState={handleStateChange}
+              />
+            </div>
+
+            <div className="lg:col-span-5 bg-white border border-[#0B1524]/10 rounded-lg p-5 flex flex-col">
+              <div>
+                <h2 className="font-display text-[15.5px] font-bold text-[#0B1524]">
+                  Acquisition Status Distribution
+                </h2>
+                <p className="text-[12px] text-[#5F6B7A] mt-0.5">
+                  Parcel distribution across stages. Click a row to filter.
+                </p>
+              </div>
+              <div className="h-[200px] w-full mt-2">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={statusDistribution}
+                      dataKey="parcels"
+                      nameKey="status"
+                      innerRadius={56}
+                      outerRadius={84}
+                      paddingAngle={2}
+                      stroke="#FFFFFF"
+                      strokeWidth={2}
+                    >
+                      {statusDistribution.map((entry) => (
+                        <Cell key={entry.status} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip content={<ChartTooltip unit="parcels" />} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="space-y-1.5 mt-2 flex-1">
+                {statusDistribution.map((s) => {
+                  const pct = kpis.totalParcels > 0 ? (s.parcels / kpis.totalParcels) * 100 : 0;
+                  const active = statusFilter === s.status;
+                  return (
+                    <button
+                      key={s.status}
+                      type="button"
+                      onClick={() => setStatusFilter(active ? 'All' : s.status)}
+                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-[12px] transition-colors ${
+                        active ? 'bg-[#F5F5F2] font-semibold' : 'hover:bg-[#FAFAF8]'
+                      }`}
+                    >
+                      <StatusText label={s.status} color={s.color} />
+                      <span className="font-mono-num text-[#475569]">
+                        {s.parcels.toLocaleString('en-IN')} ({pct.toFixed(0)}%)
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Row 2: State/District Comparison + Compensation Distribution */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                  <h2 className="font-display text-[15.5px] font-bold text-[#0B1524]">
+                    {compareMode === 'state' ? 'State' : 'District'} Land Acquisition Comparison
+                  </h2>
+                  <p className="text-[12px] text-[#5F6B7A]">
+                    Target area under acquisition vs. acquired area (ha).
+                  </p>
+                </div>
+                <div className="inline-flex rounded-md border border-[#0B1524]/12 p-0.5 bg-[#F5F5F2] self-start">
+                  <button
+                    type="button"
+                    onClick={() => setCompareMode('state')}
+                    className={`px-2.5 py-1 text-[11.5px] font-semibold rounded-[4px] ${
+                      compareMode === 'state' ? 'bg-white text-[#0B1524]' : 'text-[#5A6577]'
+                    }`}
+                  >
+                    By State
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCompareMode('district')}
+                    className={`px-2.5 py-1 text-[11.5px] font-semibold rounded-[4px] ${
+                      compareMode === 'district' ? 'bg-white text-[#0B1524]' : 'text-[#5A6577]'
+                    }`}
+                  >
+                    By District
+                  </button>
+                </div>
+              </div>
+              <div className="h-[260px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={comparisonData}
+                    margin={{ top: 8, right: 12, left: -12, bottom: 20 }}
+                  >
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="rgba(11,21,36,0.06)"
+                      vertical={false}
+                    />
+                    <XAxis
+                      dataKey="label"
+                      tick={{ fill: '#5F6B7A', fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                      interval={0}
+                      angle={-18}
+                      textAnchor="end"
+                    />
+                    <YAxis
+                      tick={{ fill: '#5F6B7A', fontSize: 11.5 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip content={<ChartTooltip unit="ha" />} />
+                    <Bar
+                      dataKey="areaHa"
+                      name="Under Acquisition"
+                      fill="#CBD5E1"
+                      radius={[3, 3, 0, 0]}
+                      maxBarSize={32}
+                    />
+                    <Bar
+                      dataKey="acquiredHa"
+                      name="Acquired"
+                      fill="#0F6B5C"
+                      radius={[3, 3, 0, 0]}
+                      maxBarSize={32}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                  <h2 className="font-display text-[15.5px] font-bold text-[#0B1524]">
+                    Compensation Distribution (₹ Cr)
+                  </h2>
+                  <p className="text-[12px] text-[#5F6B7A]">
+                    Disbursed expenditure vs. pending compensation by state.
+                  </p>
+                </div>
+                <div className="flex items-center gap-3 text-[11.5px] text-[#5F6B7A]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-[2px] bg-[#0F6B5C]" />
+                    Disbursed
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-[2px] bg-[#D97706]" />
+                    Pending
+                  </span>
+                </div>
+              </div>
+              <div className="h-[260px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={compensationChartData}
+                    margin={{ top: 8, right: 12, left: -12, bottom: 20 }}
+                  >
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="rgba(11,21,36,0.06)"
+                      vertical={false}
+                    />
+                    <XAxis
+                      dataKey="name"
+                      tick={{ fill: '#5F6B7A', fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                      interval={0}
+                      angle={-15}
+                      textAnchor="end"
+                    />
+                    <YAxis
+                      tick={{ fill: '#5F6B7A', fontSize: 11.5 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip content={<ChartTooltip unit="₹ Cr" />} />
+                    <Bar
+                      dataKey="disbursedCr"
+                      name="Disbursed"
+                      stackId="a"
+                      fill="#0F6B5C"
+                      maxBarSize={38}
+                    />
+                    <Bar
+                      dataKey="pendingCr"
+                      name="Pending"
+                      stackId="a"
+                      fill="#D97706"
+                      radius={[3, 3, 0, 0]}
+                      maxBarSize={38}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+
+          {/* Row 3: Monthly Acquisition Progress + Project Completion Trends + Grievance Resolution Trends */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-5">
+              <h2 className="font-display text-[15px] font-bold text-[#0B1524]">
+                Monthly Acquisition Progress
+              </h2>
+              <p className="text-[12px] text-[#5F6B7A] mt-0.5 mb-3">
+                Cumulative acquired land area (ha) across fiscal months.
+              </p>
+              <div className="h-[220px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart
+                    data={monthlyAcquisitionData}
+                    margin={{ top: 8, right: 8, left: -16, bottom: 0 }}
+                  >
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="rgba(11,21,36,0.06)"
+                      vertical={false}
+                    />
+                    <XAxis
+                      dataKey="month"
+                      tick={{ fill: '#5F6B7A', fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      tick={{ fill: '#5F6B7A', fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip content={<ChartTooltip unit="ha" />} />
+                    <Area
+                      type="monotone"
+                      dataKey="cumulativeHa"
+                      name="Cumulative Acquired"
+                      stroke="#0F6B5C"
+                      fill="#ECF5F3"
+                      strokeWidth={2}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-5">
+              <h2 className="font-display text-[15px] font-bold text-[#0B1524]">
+                Project Completion Trends
+              </h2>
+              <p className="text-[12px] text-[#5F6B7A] mt-0.5 mb-3">
+                Completed, active &amp; delayed projects (FY 2024–27).
+              </p>
+              <div className="h-[220px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart
+                    data={projectTrendData}
+                    margin={{ top: 8, right: 8, left: -20, bottom: 0 }}
+                  >
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="rgba(11,21,36,0.06)"
+                      vertical={false}
+                    />
+                    <XAxis
+                      dataKey="fy"
+                      tick={{ fill: '#5F6B7A', fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      allowDecimals={false}
+                      tick={{ fill: '#5F6B7A', fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip content={<ChartTooltip />} />
+                    <Line
+                      type="monotone"
+                      dataKey="completed"
+                      name="Completed"
+                      stroke="#0F6B5C"
+                      strokeWidth={2.2}
+                      dot={{ r: 3.5 }}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="active"
+                      name="Active"
+                      stroke="#2563EB"
+                      strokeWidth={2}
+                      dot={{ r: 3 }}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="delayed"
+                      name="Delayed"
+                      stroke="#B91C1C"
+                      strokeWidth={2}
+                      strokeDasharray="4 3"
+                      dot={{ r: 3 }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-5">
+              <h2 className="font-display text-[15px] font-bold text-[#0B1524]">
+                Grievance Resolution Trends
+              </h2>
+              <p className="text-[12px] text-[#5F6B7A] mt-0.5 mb-3">
+                Monthly complaints filed vs. resolved.
+              </p>
+              <div className="h-[220px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <ComposedChart
+                    data={grievanceTrendData}
+                    margin={{ top: 8, right: 8, left: -20, bottom: 0 }}
+                  >
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="rgba(11,21,36,0.06)"
+                      vertical={false}
+                    />
+                    <XAxis
+                      dataKey="month"
+                      tick={{ fill: '#5F6B7A', fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      allowDecimals={false}
+                      tick={{ fill: '#5F6B7A', fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip content={<ChartTooltip />} />
+                    <Bar
+                      dataKey="filed"
+                      name="Filed"
+                      fill="#CBD5E1"
+                      radius={[2, 2, 0, 0]}
+                      maxBarSize={16}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="resolved"
+                      name="Resolved"
+                      stroke="#0F6B5C"
+                      strokeWidth={2.2}
+                      dot={{ r: 2.5 }}
+                    />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+
+          {/* Sortable State-Wise Performance Table */}
+          <div className="bg-white border border-[#0B1524]/10 rounded-lg overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-[#0B1524]/8 bg-[#FCFCFB] flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-[15px] font-bold text-[#0B1524]">
+                  State-Wise Acquisition Statistics (Demo)
+                </h2>
+                <p className="text-[12px] text-[#5F6B7A]">
+                  Click any column header to sort, or click a state row to filter all charts.
+                </p>
+              </div>
+              <span className="font-mono-num text-[11.5px] text-[#64748B]">
+                {stateRows.length} {stateRows.length === 1 ? 'state' : 'states'} ·{' '}
+                {filteredRecords.length} project entries
+              </span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-[#0B1524]/8 bg-[#FAFAF8]">
+                    <SortableTh
+                      label="State"
+                      sortKey="state"
+                      activeKey={sortKey}
+                      direction={sortDir}
+                      onSort={handleSort}
+                    />
+                    <SortableTh
+                      label="Parcels"
+                      sortKey="parcels"
+                      activeKey={sortKey}
+                      direction={sortDir}
+                      onSort={handleSort}
+                      align="right"
+                    />
+                    <SortableTh
+                      label="Area (ha)"
+                      sortKey="areaHa"
+                      activeKey={sortKey}
+                      direction={sortDir}
+                      onSort={handleSort}
+                      align="right"
+                    />
+                    <SortableTh
+                      label="Completion"
+                      sortKey="completionPct"
+                      activeKey={sortKey}
+                      direction={sortDir}
+                      onSort={handleSort}
+                      align="right"
+                    />
+                    <SortableTh
+                      label="Pending Verif."
+                      sortKey="pendingVerif"
+                      activeKey={sortKey}
+                      direction={sortDir}
+                      onSort={handleSort}
+                      align="right"
+                    />
+                    <SortableTh
+                      label="Disbursed (₹ Cr)"
+                      sortKey="disbursedCr"
+                      activeKey={sortKey}
+                      direction={sortDir}
+                      onSort={handleSort}
+                      align="right"
+                    />
+                    <SortableTh
+                      label="Pending (₹ Cr)"
+                      sortKey="pendingCr"
+                      activeKey={sortKey}
+                      direction={sortDir}
+                      onSort={handleSort}
+                      align="right"
+                    />
+                    <SortableTh
+                      label="Delayed"
+                      sortKey="delayedProjects"
+                      activeKey={sortKey}
+                      direction={sortDir}
+                      onSort={handleSort}
+                      align="right"
+                    />
+                    <SortableTh
+                      label="Grievance Closure"
+                      sortKey="grvClosurePct"
+                      activeKey={sortKey}
+                      direction={sortDir}
+                      onSort={handleSort}
+                      align="right"
+                    />
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#0B1524]/6 text-[13px]">
+                  {stateRows.map((row) => (
+                    <tr
+                      key={row.state}
+                      onClick={() =>
+                        handleStateChange(stateFilter === row.state ? 'All' : row.state)
+                      }
+                      className={`cursor-pointer transition-colors ${
+                        stateFilter === row.state
+                          ? 'bg-[#EFF5F3]'
+                          : 'hover:bg-[#F7F7F4]'
+                      }`}
+                    >
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <p className="font-semibold text-[#0B1524]">{row.state}</p>
+                        <p className="text-[11px] text-[#64748B]">
+                          {row.districtCount} districts · {row.projectCount} projects
+                        </p>
+                      </td>
+                      <td className="py-3 px-4 font-mono-num text-right text-[#0B1524]">
+                        {row.parcels.toLocaleString('en-IN')}
+                      </td>
+                      <td className="py-3 px-4 font-mono-num text-right text-[#0B1524]">
+                        {row.areaHa.toFixed(1)}
+                      </td>
+                      <td className="py-3 px-4 font-mono-num text-right font-semibold text-[#0F6B5C]">
+                        {row.completionPct.toFixed(1)}%
+                      </td>
+                      <td className="py-3 px-4 font-mono-num text-right text-[#2563EB]">
+                        {row.pendingVerif.toLocaleString('en-IN')}
+                      </td>
+                      <td className="py-3 px-4 font-mono-num text-right font-semibold text-[#0F6B5C]">
+                        ₹{row.disbursedCr.toFixed(1)}
+                      </td>
+                      <td className="py-3 px-4 font-mono-num text-right text-[#B45309]">
+                        ₹{row.pendingCr.toFixed(1)}
+                      </td>
+                      <td className="py-3 px-4 font-mono-num text-right">
+                        <span
+                          className={
+                            row.delayedProjects > 0
+                              ? 'font-semibold text-[#B91C1C]'
+                              : 'text-[#64748B]'
+                          }
+                        >
+                          {row.delayedProjects}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 font-mono-num text-right text-[#0B1524]">
+                        {row.grvClosurePct.toFixed(1)}%
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 };

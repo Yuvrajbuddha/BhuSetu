@@ -1,6 +1,8 @@
 import React from 'react';
-import { RotateCcw } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { RotateCcw, ArrowRight } from 'lucide-react';
 import { useBhuSetu } from '../../context/BhuSetuContext';
+import { PORTAL_BY_ROLE, useAuth } from '../../context/AuthContext';
 import { PageHeader, StatusText } from '../../components/shared/Primitives';
 
 const PLANNED_INTEGRATIONS = [
@@ -23,7 +25,9 @@ const PLANNED_INTEGRATIONS = [
 ];
 
 export const SettingsPage: React.FC = () => {
+  const { user } = useAuth();
   const { currentProfile, preferredBasemap, setPreferredBasemap, resetDemoData } = useBhuSetu();
+  const activeRoleLabel = user ? PORTAL_BY_ROLE.get(user.role)?.title ?? user.role : currentProfile.label;
 
   return (
     <div className="space-y-5 max-w-4xl">
@@ -39,23 +43,34 @@ export const SettingsPage: React.FC = () => {
 
       {/* Active Profile */}
       <section className="bg-white border border-[#0B1524]/10 rounded-lg p-5 sm:p-6 space-y-4">
-        <h2 className="font-display text-[15.5px] font-bold text-[#0B1524]">Active Demo Profile</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-[15.5px] font-bold text-[#0B1524]">
+            {user?.authMode === 'demo' ? 'Active Demo Session Profile' : 'Active Account Profile'}
+          </h2>
+          <Link
+            to="/app/profile"
+            className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#0F6B5C] hover:text-[#0B5448]"
+          >
+            Manage Profile & Session
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13px]">
           <div>
             <p className="text-[11.5px] text-[#5F6B7A]">Name</p>
-            <p className="font-medium text-[#0B1524] mt-0.5">{currentProfile.name}</p>
+            <p className="font-medium text-[#0B1524] mt-0.5">{user?.name ?? currentProfile.name}</p>
           </div>
           <div>
             <p className="text-[11.5px] text-[#5F6B7A]">Role</p>
-            <p className="font-medium text-[#0B1524] mt-0.5">{currentProfile.label}</p>
+            <p className="font-medium text-[#0B1524] mt-0.5">{activeRoleLabel}</p>
           </div>
           <div>
             <p className="text-[11.5px] text-[#5F6B7A]">Department</p>
-            <p className="font-medium text-[#0B1524] mt-0.5">{currentProfile.department}</p>
+            <p className="font-medium text-[#0B1524] mt-0.5">{user?.department ?? currentProfile.department}</p>
           </div>
           <div>
             <p className="text-[11.5px] text-[#5F6B7A]">Jurisdiction</p>
-            <p className="font-medium text-[#0B1524] mt-0.5">{currentProfile.jurisdiction}</p>
+            <p className="font-medium text-[#0B1524] mt-0.5">{user?.jurisdiction ?? currentProfile.jurisdiction}</p>
           </div>
         </div>
       </section>

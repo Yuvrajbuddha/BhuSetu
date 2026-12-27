@@ -339,7 +339,7 @@ export const ParcelDetailsPanel: React.FC<ParcelDetailsPanelProps> = ({
         </section>
 
         {/* Officer Stage Update */}
-        {(role === 'admin' || role === 'officer') && (
+        {(role === 'admin' || role === 'state_admin' || role === 'officer') && (
           <section className="pt-3 border-t border-[#0B1524]/8">
             <label
               htmlFor="gis-status-select"

@@ -134,6 +134,8 @@ export const DashboardHome: React.FC = () => {
             ? 'Corridor Readiness Overview'
             : role === 'officer'
             ? 'District Acquisition Desk'
+            : role === 'state_admin'
+            ? 'State Acquisition Overview'
             : 'National Acquisition Overview'
         }
         description={`${currentProfile.label} · ${currentProfile.jurisdiction}. All values reflect clearly labelled interactive demo data.`}

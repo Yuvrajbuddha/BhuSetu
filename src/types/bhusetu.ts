@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'officer' | 'citizen' | 'agency';
+export type UserRole = 'admin' | 'state_admin' | 'officer' | 'citizen' | 'agency';
 
 export type AcquisitionStatus =
   | 'Identified'

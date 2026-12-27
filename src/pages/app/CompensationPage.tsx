@@ -84,7 +84,7 @@ export const CompensationPage: React.FC = () => {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(8);
 
-  const canManage = role === 'admin' || role === 'officer';
+  const canManage = role === 'admin' || role === 'state_admin' || role === 'officer';
 
   const parcelMap = useMemo(() => new Map(parcels.map((p) => [p.id, p])), [parcels]);
 

@@ -391,7 +391,7 @@ export const GrievancesPage: React.FC = () => {
               </ol>
             </div>
 
-            {(role === 'admin' || role === 'officer') && (
+            {(role === 'admin' || role === 'state_admin' || role === 'officer') && (
               <div className="pt-4 border-t border-[#0B1524]/8 space-y-3">
                 <label className="block text-[12px] font-medium text-[#334155]">
                   Add Hearing or Resolution Note

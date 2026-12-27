@@ -134,7 +134,7 @@ export const ProjectDetailPage: React.FC = () => {
     );
   }
 
-  const canManageWorkflow = role === 'admin' || role === 'officer';
+  const canManageWorkflow = role === 'admin' || role === 'state_admin' || role === 'officer';
   const selectedStage =
     workflow.stages.find((s) => s.stageNumber === selectedStageNum) || workflow.stages[0];
   const currentStageObj =

@@ -128,7 +128,7 @@ export const ProjectsPage: React.FC = () => {
         title="Acquisition Projects & Workflow"
         description="Manage the full 12-stage land acquisition lifecycle from proposal and verification through disbursement, handover, and closure."
         actions={
-          (role === 'admin' || role === 'agency' || role === 'officer') && (
+          (role === 'admin' || role === 'state_admin' || role === 'agency' || role === 'officer') && (
             <button
               type="button"
               onClick={() => setModalOpen(true)}

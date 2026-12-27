@@ -76,7 +76,7 @@ export const NotificationsPage: React.FC = () => {
               <CheckCheck className="w-3.5 h-3.5 text-[#0F6B5C]" />
               Mark all read
             </button>
-            {(role === 'admin' || role === 'officer') && (
+            {(role === 'admin' || role === 'state_admin' || role === 'officer') && (
               <button
                 type="button"
                 onClick={() => setComposeOpen(true)}
