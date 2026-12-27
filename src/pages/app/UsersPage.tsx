@@ -1,13 +1,26 @@
 import React, { useMemo, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, RotateCcw, Search } from 'lucide-react';
 import { useBhuSetu } from '../../context/BhuSetuContext';
 import { ROLE_PROFILES } from '../../data/demoData';
 import { UserRole } from '../../types/bhusetu';
-import { Modal, StatusText } from '../../components/shared/Primitives';
+import { EmptyState, Modal, PageHeader, StatusText } from '../../components/shared/Primitives';
+import {
+  PaginationBar,
+  SortDirection,
+  SortableTh,
+} from '../../components/shared/DataTableParts';
+
+type UserSortKey = 'name' | 'role' | 'department' | 'district' | 'status';
 
 export const UsersPage: React.FC = () => {
   const { users, toggleUserStatus, inviteUser } = useBhuSetu();
   const [roleFilter, setRoleFilter] = useState<'all' | UserRole>('all');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [query, setQuery] = useState('');
+  const [sortKey, setSortKey] = useState<UserSortKey>('name');
+  const [sortDir, setSortDir] = useState<SortDirection>('asc');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(8);
   const [inviteOpen, setInviteOpen] = useState(false);
 
   const [form, setForm] = useState({
@@ -18,9 +31,50 @@ export const UsersPage: React.FC = () => {
     district: 'Lucknow',
   });
 
-  const filtered = useMemo(
-    () => (roleFilter === 'all' ? users : users.filter((u) => u.role === roleFilter)),
-    [users, roleFilter]
+  const hasFilters = roleFilter !== 'all' || statusFilter !== 'All' || query.trim() !== '';
+
+  const resetFilters = () => {
+    setRoleFilter('all');
+    setStatusFilter('All');
+    setQuery('');
+    setPage(1);
+  };
+
+  const handleSort = (key: string) => {
+    const typed = key as UserSortKey;
+    if (sortKey === typed) {
+      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortKey(typed);
+      setSortDir('asc');
+    }
+    setPage(1);
+  };
+
+  const filteredAndSorted = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = users.filter((u) => {
+      if (roleFilter !== 'all' && u.role !== roleFilter) return false;
+      if (statusFilter !== 'All' && u.status !== statusFilter) return false;
+      if (!q) return true;
+      return (
+        u.name.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q) ||
+        u.department.toLowerCase().includes(q) ||
+        u.district.toLowerCase().includes(q)
+      );
+    });
+    return [...list].sort((a, b) => {
+      const cmp = String(a[sortKey]).localeCompare(String(b[sortKey]), 'en', { numeric: true });
+      return sortDir === 'asc' ? cmp : -cmp;
+    });
+  }, [users, roleFilter, statusFilter, query, sortKey, sortDir]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredAndSorted.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paginatedRows = useMemo(
+    () => filteredAndSorted.slice((safePage - 1) * pageSize, safePage * pageSize),
+    [filteredAndSorted, safePage, pageSize]
   );
 
   const handleInvite = (e: React.FormEvent) => {
@@ -33,35 +87,39 @@ export const UsersPage: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-[24px] sm:text-[28px] font-bold tracking-[-0.025em] text-[#0B1524]">
-            User Management
-          </h1>
-          <p className="text-[13.5px] text-[#5A6577] mt-0.5">
-            Govern role-based access across administrators, district officers, agencies, and landowners (demo directory).
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setInviteOpen(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-lg hover:bg-[#142238] whitespace-nowrap shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          Invite Stakeholder
-        </button>
-      </div>
+      <PageHeader
+        breadcrumbs={[
+          { label: 'BhuSetu', to: '/app' },
+          { label: 'Governance' },
+          { label: 'User Management' },
+        ]}
+        title="User Management"
+        description="Govern role-based access across administrators, district officers, agencies, and landowners (demo directory)."
+        actions={
+          <button
+            type="button"
+            onClick={() => setInviteOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338] whitespace-nowrap shrink-0"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Invite Stakeholder
+          </button>
+        }
+      />
 
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
         {(['all', 'admin', 'officer', 'agency', 'citizen'] as const).map((r) => (
           <button
             key={r}
             type="button"
-            onClick={() => setRoleFilter(r)}
-            className={`px-3.5 py-1.5 text-[12.5px] font-medium rounded-lg border whitespace-nowrap transition-colors ${
+            onClick={() => {
+              setRoleFilter(r);
+              setPage(1);
+            }}
+            className={`px-3 py-1.5 text-[12px] font-medium rounded-md border whitespace-nowrap transition-colors ${
               roleFilter === r
                 ? 'bg-[#0B1524] text-white border-[#0B1524]'
-                : 'bg-white text-[#475569] border-[#0B1524]/10 hover:text-[#0B1524]'
+                : 'bg-white text-[#475569] border-[#0B1524]/10 hover:text-[#0B1524] hover:border-[#0B1524]/20'
             }`}
           >
             {r === 'all' ? 'All Roles' : ROLE_PROFILES[r].shortLabel}
@@ -69,53 +127,156 @@ export const UsersPage: React.FC = () => {
         ))}
       </div>
 
-      <div className="bg-white border border-[#0B1524]/8 rounded-xl overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-[#0B1524]/8 bg-[#FAF9F6] text-[12px] font-semibold text-[#5A6577]">
-                <th className="py-3 px-4">User</th>
-                <th className="py-3 px-4 whitespace-nowrap">Role</th>
-                <th className="py-3 px-4 whitespace-nowrap">Department</th>
-                <th className="py-3 px-4 whitespace-nowrap">District</th>
-                <th className="py-3 px-4 whitespace-nowrap">Status</th>
-                <th className="py-3 px-4 whitespace-nowrap text-right">Access</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#0B1524]/6 text-[13px]">
-              {filtered.map((u) => {
-                const color =
-                  u.status === 'Active' ? '#0F6B5C' : u.status === 'Suspended' ? '#B91C1C' : '#B45309';
-                return (
-                  <tr key={u.id} className="hover:bg-[#FAF9F6] transition-colors">
-                    <td className="py-3.5 px-4">
-                      <p className="font-semibold text-[#0B1524]">{u.name}</p>
-                      <p className="font-mono-num text-[11.5px] text-[#5A6577]">{u.email}</p>
-                    </td>
-                    <td className="py-3.5 px-4 text-[#334155] whitespace-nowrap">
-                      {ROLE_PROFILES[u.role].label}
-                    </td>
-                    <td className="py-3.5 px-4 text-[#475569] whitespace-nowrap">{u.department}</td>
-                    <td className="py-3.5 px-4 text-[#475569] whitespace-nowrap">{u.district}</td>
-                    <td className="py-3.5 px-4 whitespace-nowrap">
-                      <StatusText label={u.status} color={color} />
-                    </td>
-                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => toggleUserStatus(u.id)}
-                        className="text-[12px] font-medium text-[#0F6B5C] hover:text-[#0B5448]"
-                      >
-                        {u.status === 'Active' ? 'Suspend' : 'Activate'}
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+      <div className="bg-white border border-[#0B1524]/10 rounded-lg p-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <div className="relative flex-1">
+          <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Search name, email, department, or district..."
+            className="w-full pl-8 pr-3 py-1.5 text-[13px] bg-[#FAFAF8] border border-[#0B1524]/10 rounded-md focus:outline-none focus:border-[#0F6B5C]"
+          />
+        </div>
+        <div className="flex items-center gap-2">
+          <select
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
+            aria-label="Filter by account status"
+            className="px-2.5 py-1.5 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/10 rounded-md text-[#0B1524] focus:border-[#0F6B5C]"
+          >
+            <option value="All">All Statuses</option>
+            <option value="Active">Active</option>
+            <option value="Pending">Pending</option>
+            <option value="Suspended">Suspended</option>
+          </select>
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[12.5px] font-medium text-[#5A6577] hover:text-[#0B1524] rounded-md hover:bg-[#F1F1EE] whitespace-nowrap"
+            >
+              <RotateCcw className="w-3 h-3" />
+              Clear
+            </button>
+          )}
         </div>
       </div>
+
+      {filteredAndSorted.length === 0 ? (
+        <EmptyState
+          title="No stakeholders match"
+          description="Try clearing the search query or selecting a different role or account status filter."
+          action={
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338]"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Reset Filters
+            </button>
+          }
+        />
+      ) : (
+        <div className="bg-white border border-[#0B1524]/10 rounded-lg overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[#0B1524]/8 bg-[#FAFAF8]">
+                  <SortableTh
+                    label="User"
+                    sortKey="name"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={handleSort}
+                  />
+                  <SortableTh
+                    label="Role"
+                    sortKey="role"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={handleSort}
+                  />
+                  <SortableTh
+                    label="Department"
+                    sortKey="department"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={handleSort}
+                  />
+                  <SortableTh
+                    label="District"
+                    sortKey="district"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={handleSort}
+                  />
+                  <SortableTh
+                    label="Status"
+                    sortKey="status"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={handleSort}
+                  />
+                  <th className="py-2.5 px-4 whitespace-nowrap text-right text-[11.5px] font-semibold tracking-[0.01em] text-[#5F6B7A]">
+                    Access
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#0B1524]/6 text-[13px]">
+                {paginatedRows.map((u) => {
+                  const color =
+                    u.status === 'Active'
+                      ? '#0F6B5C'
+                      : u.status === 'Suspended'
+                      ? '#B91C1C'
+                      : '#B45309';
+                  return (
+                    <tr key={u.id} className="hover:bg-[#F7F7F4] transition-colors">
+                      <td className="py-3 px-4">
+                        <p className="font-semibold text-[#0B1524]">{u.name}</p>
+                        <p className="font-mono-num text-[11.5px] text-[#5F6B7A]">{u.email}</p>
+                      </td>
+                      <td className="py-3 px-4 text-[#334155] whitespace-nowrap">
+                        {ROLE_PROFILES[u.role].label}
+                      </td>
+                      <td className="py-3 px-4 text-[#475569] whitespace-nowrap">{u.department}</td>
+                      <td className="py-3 px-4 text-[#475569] whitespace-nowrap">{u.district}</td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <StatusText label={u.status} color={color} />
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => toggleUserStatus(u.id)}
+                          className="text-[12px] font-semibold text-[#0F6B5C] hover:text-[#0B5448] transition-colors"
+                        >
+                          {u.status === 'Active' ? 'Suspend' : 'Activate'}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <PaginationBar
+            totalItems={filteredAndSorted.length}
+            page={safePage}
+            pageSize={pageSize}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+            itemLabel="users"
+          />
+        </div>
+      )}
 
       <Modal
         open={inviteOpen}
@@ -131,7 +292,7 @@ export const UsersPage: React.FC = () => {
                 type="text"
                 value={form.name}
                 onChange={(e) => setForm((s) => ({ ...s, name: e.target.value }))}
-                className="w-full px-3 py-2 text-[13.5px] border border-[#0B1524]/15 rounded-lg bg-[#FAF9F6]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
                 required
               />
             </div>
@@ -141,7 +302,7 @@ export const UsersPage: React.FC = () => {
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm((s) => ({ ...s, email: e.target.value }))}
-                className="w-full px-3 py-2 text-[13.5px] border border-[#0B1524]/15 rounded-lg bg-[#FAF9F6]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
                 required
               />
             </div>
@@ -152,7 +313,7 @@ export const UsersPage: React.FC = () => {
               <select
                 value={form.role}
                 onChange={(e) => setForm((s) => ({ ...s, role: e.target.value as UserRole }))}
-                className="w-full px-3 py-2 text-[13.5px] border border-[#0B1524]/15 rounded-lg bg-[#FAF9F6]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
               >
                 <option value="officer">District LAO</option>
                 <option value="agency">Project Agency</option>
@@ -166,7 +327,7 @@ export const UsersPage: React.FC = () => {
                 type="text"
                 value={form.district}
                 onChange={(e) => setForm((s) => ({ ...s, district: e.target.value }))}
-                className="w-full px-3 py-2 text-[13.5px] border border-[#0B1524]/15 rounded-lg bg-[#FAF9F6]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
               />
             </div>
           </div>
@@ -176,16 +337,20 @@ export const UsersPage: React.FC = () => {
               type="text"
               value={form.department}
               onChange={(e) => setForm((s) => ({ ...s, department: e.target.value }))}
-              className="w-full px-3 py-2 text-[13.5px] border border-[#0B1524]/15 rounded-lg bg-[#FAF9F6]"
+              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
             />
           </div>
           <div className="pt-2 flex justify-end gap-2.5">
-            <button type="button" onClick={() => setInviteOpen(false)} className="px-4 py-2 text-[13px] text-[#475569]">
+            <button
+              type="button"
+              onClick={() => setInviteOpen(false)}
+              className="px-4 py-2 text-[13px] font-medium text-[#475569] hover:text-[#0B1524] rounded-md"
+            >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-lg hover:bg-[#142238]"
+              className="px-5 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338]"
             >
               Add User
             </button>

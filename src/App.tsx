@@ -5,11 +5,13 @@ import { BhuSetuProvider, useBhuSetu } from './context/BhuSetuContext';
 import { ToastContainer } from './components/shared/Primitives';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
+import { CitizenPortalPage } from './pages/CitizenPortalPage';
 import { DashboardLayout } from './components/layout/DashboardLayout';
 import { DashboardHome } from './pages/app/DashboardHome';
 import { GisMapPage } from './pages/app/GisMapPage';
 import { LandRecordsPage } from './pages/app/LandRecordsPage';
 import { ProjectsPage } from './pages/app/ProjectsPage';
+import { ProjectDetailPage } from './pages/app/ProjectDetailPage';
 import { VerificationPage } from './pages/app/VerificationPage';
 import { CompensationPage } from './pages/app/CompensationPage';
 import { DocumentsPage } from './pages/app/DocumentsPage';
@@ -35,11 +37,13 @@ const AppShell: React.FC = () => {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/citizen" element={<CitizenPortalPage />} />
         <Route path="/app" element={<DashboardLayout />}>
           <Route index element={<DashboardHome />} />
           <Route path="records" element={<LandRecordsPage />} />
           <Route path="map" element={<GisMapPage />} />
           <Route path="projects" element={<ProjectsPage />} />
+          <Route path="projects/:projectId" element={<ProjectDetailPage />} />
           <Route path="verification" element={<VerificationPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="compensation" element={<CompensationPage />} />

@@ -49,7 +49,7 @@ export const InteractiveHeroMap: React.FC = () => {
   const palette = STATUS_COLORS[selected.acquisitionStatus];
 
   return (
-    <div className="bg-white border border-[#0B1524]/10 rounded-2xl overflow-hidden shadow-[0_24px_56px_-24px_rgba(11,21,36,0.16)] flex flex-col">
+    <div className="bg-white border border-[#0B1524]/10 rounded-lg overflow-hidden shadow-[0_24px_56px_-24px_rgba(11,21,36,0.16)] flex flex-col">
       {/* Top Map Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-[#0B1524]/8 bg-[#FAF9F6]">
         <div className="flex items-center gap-2 text-[12.5px] font-medium text-[#0B1524]">

@@ -1,8 +1,17 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCheck, Plus } from 'lucide-react';
+import { BellOff, CheckCheck, Plus } from 'lucide-react';
 import { useBhuSetu } from '../../context/BhuSetuContext';
 import { NotificationItem } from '../../types/bhusetu';
-import { Modal } from '../../components/shared/Primitives';
+import { EmptyState, Modal, PageHeader } from '../../components/shared/Primitives';
+
+const CATEGORIES: ('All' | NotificationItem['category'])[] = [
+  'All',
+  'Statutory Notice',
+  'Compensation',
+  'Verification',
+  'Grievance',
+  'Project Update',
+];
 
 export const NotificationsPage: React.FC = () => {
   const {
@@ -13,6 +22,7 @@ export const NotificationsPage: React.FC = () => {
     composeNotification,
   } = useBhuSetu();
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
+  const [categoryFilter, setCategoryFilter] = useState<'All' | NotificationItem['category']>('All');
   const [composeOpen, setComposeOpen] = useState(false);
 
   const [form, setForm] = useState({
@@ -25,8 +35,12 @@ export const NotificationsPage: React.FC = () => {
 
   const visible = useMemo(() => {
     const base = notifications.filter((n) => n.targetRoles.includes(role));
-    return filter === 'unread' ? base.filter((n) => !n.read) : base;
-  }, [notifications, role, filter]);
+    return base.filter((n) => {
+      if (filter === 'unread' && n.read) return false;
+      if (categoryFilter !== 'All' && n.category !== categoryFilter) return false;
+      return true;
+    });
+  }, [notifications, role, filter, categoryFilter]);
 
   const handleCompose = (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,89 +58,139 @@ export const NotificationsPage: React.FC = () => {
 
   return (
     <div className="space-y-5 max-w-4xl">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-[24px] sm:text-[28px] font-bold tracking-[-0.025em] text-[#0B1524]">
-            Notifications & Notices
-          </h1>
-          <p className="text-[13.5px] text-[#5A6577] mt-0.5">
-            Statutory notices, verification updates, compensation alerts, and hearing announcements (demo feed).
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={markAllNotificationsRead}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-medium bg-white border border-[#0B1524]/12 rounded-lg text-[#0B1524] hover:bg-[#FAF9F6] whitespace-nowrap"
-          >
-            <CheckCheck className="w-4 h-4 text-[#0F6B5C]" />
-            Mark all read
-          </button>
-          {(role === 'admin' || role === 'officer') && (
+      <PageHeader
+        breadcrumbs={[
+          { label: 'BhuSetu', to: '/app' },
+          { label: 'Governance' },
+          { label: 'Notifications' },
+        ]}
+        title="Notifications & Notices"
+        description="Statutory notices, verification updates, compensation alerts, and hearing announcements (demo feed)."
+        actions={
+          <>
             <button
               type="button"
-              onClick={() => setComposeOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-lg hover:bg-[#142238] whitespace-nowrap"
+              onClick={markAllNotificationsRead}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-[12.5px] font-medium bg-white border border-[#0B1524]/12 rounded-md text-[#0B1524] hover:bg-[#F5F5F2] whitespace-nowrap shrink-0"
             >
-              <Plus className="w-4 h-4" />
-              Publish Notice
+              <CheckCheck className="w-3.5 h-3.5 text-[#0F6B5C]" />
+              Mark all read
             </button>
-          )}
+            {(role === 'admin' || role === 'officer') && (
+              <button
+                type="button"
+                onClick={() => setComposeOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338] whitespace-nowrap shrink-0"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Publish Notice
+              </button>
+            )}
+          </>
+        }
+      />
+
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-0.5 p-0.5 bg-white border border-[#0B1524]/12 rounded-md w-fit">
+          {(['all', 'unread'] as const).map((f) => (
+            <button
+              key={f}
+              type="button"
+              onClick={() => setFilter(f)}
+              className={`px-3 py-1.5 text-[12px] font-medium rounded-[4px] capitalize transition-colors ${
+                filter === f ? 'bg-[#0B1524] text-white' : 'text-[#475569] hover:text-[#0B1524]'
+              }`}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setCategoryFilter(cat)}
+              className={`px-2.5 py-1 text-[12px] font-medium rounded-md border whitespace-nowrap transition-colors ${
+                categoryFilter === cat
+                  ? 'bg-[#EFF5F3] text-[#0F6B5C] border-[#0F6B5C]/30'
+                  : 'bg-white text-[#5F6B7A] border-[#0B1524]/10 hover:text-[#0B1524]'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className="flex items-center gap-1 p-1 bg-white border border-[#0B1524]/10 rounded-lg w-fit">
-        {(['all', 'unread'] as const).map((f) => (
-          <button
-            key={f}
-            type="button"
-            onClick={() => setFilter(f)}
-            className={`px-3.5 py-1.5 text-[12.5px] font-medium rounded-md capitalize transition-colors ${
-              filter === f ? 'bg-[#0B1524] text-white' : 'text-[#475569] hover:text-[#0B1524]'
-            }`}
-          >
-            {f}
-          </button>
-        ))}
-      </div>
-
-      <div className="bg-white border border-[#0B1524]/8 rounded-xl divide-y divide-[#0B1524]/8">
-        {visible.length === 0 ? (
-          <p className="py-12 text-center text-[13.5px] text-[#5A6577]">
-            No unread notifications remaining.
-          </p>
-        ) : (
-          visible.map((n) => (
+      {visible.length === 0 ? (
+        <EmptyState
+          icon={BellOff}
+          title={filter === 'unread' ? 'All caught up' : 'No matching notices'}
+          description={
+            filter === 'unread'
+              ? 'There are no unread notifications remaining for your active stakeholder role.'
+              : 'Try selecting another notice category or switching back to All.'
+          }
+          action={
+            (filter !== 'all' || categoryFilter !== 'All') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setFilter('all');
+                  setCategoryFilter('All');
+                }}
+                className="px-4 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338]"
+              >
+                Show All Notices
+              </button>
+            )
+          }
+        />
+      ) : (
+        <div className="bg-white border border-[#0B1524]/10 rounded-lg divide-y divide-[#0B1524]/8 overflow-hidden">
+          {visible.map((n) => (
             <div
               key={n.id}
               onClick={() => !n.read && markNotificationRead(n.id)}
               className={`p-5 transition-colors cursor-pointer ${
-                n.read ? 'bg-white' : 'bg-[#F7FBF9] hover:bg-[#F1F8F6]'
+                n.read ? 'bg-white hover:bg-[#FAFAF8]' : 'bg-[#F6FBF9] hover:bg-[#EEF6F3]'
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
                 <div className="flex items-center gap-2">
+                  {!n.read && (
+                    <span className="w-1.5 h-1.5 rounded-[2px] bg-[#0F6B5C] shrink-0" aria-label="Unread" />
+                  )}
                   <span className="font-semibold text-[#0F6B5C]">{n.category}</span>
-                  <span className="text-[#CBD5E1]" aria-hidden="true">·</span>
-                  <span className="text-[#5A6577]">{n.district}</span>
+                  <span className="text-[#CBD5E1]" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="text-[#5F6B7A]">{n.district}</span>
                   {n.relatedParcelCode && (
                     <>
-                      <span className="text-[#CBD5E1]" aria-hidden="true">·</span>
+                      <span className="text-[#CBD5E1]" aria-hidden="true">
+                        ·
+                      </span>
                       <span className="font-mono-num text-[#0B1524]">{n.relatedParcelCode}</span>
                     </>
                   )}
                 </div>
                 <span className="font-mono-num text-[#64748B]">{n.date}</span>
               </div>
-              <h3 className={`text-[15px] mt-1.5 ${n.read ? 'font-medium text-[#334155]' : 'font-bold text-[#0B1524]'}`}>
+              <h3
+                className={`text-[14.5px] mt-1.5 ${
+                  n.read ? 'font-medium text-[#334155]' : 'font-bold text-[#0B1524]'
+                }`}
+              >
                 {n.title}
               </h3>
-              <p className="text-[13.5px] text-[#475569] mt-1 leading-relaxed">{n.message}</p>
+              <p className="text-[13px] text-[#475569] mt-1 leading-relaxed">{n.message}</p>
             </div>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
 
       <Modal
         open={composeOpen}
@@ -136,13 +200,15 @@ export const NotificationsPage: React.FC = () => {
       >
         <form onSubmit={handleCompose} className="space-y-4">
           <div>
-            <label className="block text-[12px] font-medium text-[#334155] mb-1">Notice Title</label>
+            <label className="block text-[12px] font-medium text-[#334155] mb-1">
+              Notice Title
+            </label>
             <input
               type="text"
               value={form.title}
               onChange={(e) => setForm((s) => ({ ...s, title: e.target.value }))}
               placeholder="e.g. Public Hearing Date — Tehsil Mohanlalganj"
-              className="w-full px-3 py-2 text-[13.5px] border border-[#0B1524]/15 rounded-lg bg-[#FAF9F6]"
+              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
               required
             />
           </div>
@@ -152,9 +218,12 @@ export const NotificationsPage: React.FC = () => {
               <select
                 value={form.category}
                 onChange={(e) =>
-                  setForm((s) => ({ ...s, category: e.target.value as NotificationItem['category'] }))
+                  setForm((s) => ({
+                    ...s,
+                    category: e.target.value as NotificationItem['category'],
+                  }))
                 }
-                className="w-full px-3 py-2 text-[13.5px] border border-[#0B1524]/15 rounded-lg bg-[#FAF9F6]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
               >
                 <option value="Statutory Notice">Statutory Notice</option>
                 <option value="Compensation">Compensation</option>
@@ -168,7 +237,7 @@ export const NotificationsPage: React.FC = () => {
               <select
                 value={form.district}
                 onChange={(e) => setForm((s) => ({ ...s, district: e.target.value }))}
-                className="w-full px-3 py-2 text-[13.5px] border border-[#0B1524]/15 rounded-lg bg-[#FAF9F6]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
               >
                 <option value="Lucknow">Lucknow</option>
                 <option value="Gorakhpur">Gorakhpur</option>
@@ -177,23 +246,29 @@ export const NotificationsPage: React.FC = () => {
             </div>
           </div>
           <div>
-            <label className="block text-[12px] font-medium text-[#334155] mb-1">Message Body</label>
+            <label className="block text-[12px] font-medium text-[#334155] mb-1">
+              Message Body
+            </label>
             <textarea
               rows={3}
               value={form.message}
               onChange={(e) => setForm((s) => ({ ...s, message: e.target.value }))}
               placeholder="Write a clear plain-language notice for stakeholders."
-              className="w-full px-3 py-2 text-[13.5px] border border-[#0B1524]/15 rounded-lg bg-[#FAF9F6] resize-none"
+              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8] resize-none"
               required
             />
           </div>
           <div className="pt-2 flex justify-end gap-2.5">
-            <button type="button" onClick={() => setComposeOpen(false)} className="px-4 py-2 text-[13px] text-[#475569]">
+            <button
+              type="button"
+              onClick={() => setComposeOpen(false)}
+              className="px-4 py-2 text-[13px] font-medium text-[#475569] hover:text-[#0B1524] rounded-md"
+            >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-lg hover:bg-[#142238]"
+              className="px-5 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338]"
             >
               Publish
             </button>

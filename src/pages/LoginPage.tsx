@@ -20,7 +20,7 @@ export const LoginPage: React.FC = () => {
 
   const handleSelectRole = (role: UserRole) => {
     setRole(role, true);
-    navigate('/app');
+    navigate(role === 'citizen' ? '/citizen' : '/app');
   };
 
   return (

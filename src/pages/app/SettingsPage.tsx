@@ -1,7 +1,7 @@
 import React from 'react';
 import { RotateCcw } from 'lucide-react';
 import { useBhuSetu } from '../../context/BhuSetuContext';
-import { StatusText } from '../../components/shared/Primitives';
+import { PageHeader, StatusText } from '../../components/shared/Primitives';
 
 const PLANNED_INTEGRATIONS = [
   {
@@ -26,54 +26,59 @@ export const SettingsPage: React.FC = () => {
   const { currentProfile, preferredBasemap, setPreferredBasemap, resetDemoData } = useBhuSetu();
 
   return (
-    <div className="space-y-6 max-w-4xl">
-      <div>
-        <h1 className="font-display text-[24px] sm:text-[28px] font-bold tracking-[-0.025em] text-[#0B1524]">
-          Settings & Integration Readiness
-        </h1>
-        <p className="text-[13.5px] text-[#5A6577] mt-0.5">
-          Manage local workspace preferences and inspect the planned adapter architecture.
-        </p>
-      </div>
+    <div className="space-y-5 max-w-4xl">
+      <PageHeader
+        breadcrumbs={[
+          { label: 'BhuSetu', to: '/app' },
+          { label: 'Governance' },
+          { label: 'Settings' },
+        ]}
+        title="Settings & Integration Readiness"
+        description="Manage local workspace preferences and inspect the planned adapter architecture."
+      />
 
       {/* Active Profile */}
-      <section className="bg-white border border-[#0B1524]/8 rounded-xl p-6 space-y-4">
-        <h2 className="font-display text-[16px] font-bold text-[#0B1524]">Active Demo Profile</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13.5px]">
+      <section className="bg-white border border-[#0B1524]/10 rounded-lg p-5 sm:p-6 space-y-4">
+        <h2 className="font-display text-[15.5px] font-bold text-[#0B1524]">Active Demo Profile</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13px]">
           <div>
-            <p className="text-[12px] text-[#5A6577]">Name</p>
+            <p className="text-[11.5px] text-[#5F6B7A]">Name</p>
             <p className="font-medium text-[#0B1524] mt-0.5">{currentProfile.name}</p>
           </div>
           <div>
-            <p className="text-[12px] text-[#5A6577]">Role</p>
+            <p className="text-[11.5px] text-[#5F6B7A]">Role</p>
             <p className="font-medium text-[#0B1524] mt-0.5">{currentProfile.label}</p>
           </div>
           <div>
-            <p className="text-[12px] text-[#5A6577]">Department</p>
+            <p className="text-[11.5px] text-[#5F6B7A]">Department</p>
             <p className="font-medium text-[#0B1524] mt-0.5">{currentProfile.department}</p>
           </div>
           <div>
-            <p className="text-[12px] text-[#5A6577]">Jurisdiction</p>
+            <p className="text-[11.5px] text-[#5F6B7A]">Jurisdiction</p>
             <p className="font-medium text-[#0B1524] mt-0.5">{currentProfile.jurisdiction}</p>
           </div>
         </div>
       </section>
 
       {/* Map Basemap Preference */}
-      <section className="bg-white border border-[#0B1524]/8 rounded-xl p-6">
+      <section className="bg-white border border-[#0B1524]/10 rounded-lg p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="font-display text-[16px] font-bold text-[#0B1524]">Default GIS Basemap</h2>
-            <p className="text-[13px] text-[#5A6577] mt-0.5">
+            <h2 className="font-display text-[15.5px] font-bold text-[#0B1524]">
+              Default GIS Basemap
+            </h2>
+            <p className="text-[13px] text-[#5F6B7A] mt-0.5">
               Choose the initial tile layer loaded in the GIS Land Map view.
             </p>
           </div>
-          <div className="flex items-center gap-1 p-1 bg-[#F4F2EC] rounded-lg shrink-0">
+          <div className="flex items-center gap-0.5 p-0.5 bg-[#F1F1EE] border border-[#0B1524]/8 rounded-md shrink-0">
             <button
               type="button"
               onClick={() => setPreferredBasemap('editorial')}
-              className={`px-3.5 py-1.5 text-[12.5px] font-medium rounded-md transition-colors ${
-                preferredBasemap === 'editorial' ? 'bg-white text-[#0B1524] shadow-sm' : 'text-[#5A6577]'
+              className={`px-3 py-1.5 text-[12px] font-medium rounded-[4px] transition-colors ${
+                preferredBasemap === 'editorial'
+                  ? 'bg-white text-[#0B1524] shadow-[0_1px_2px_rgba(11,21,36,0.08)]'
+                  : 'text-[#5F6B7A] hover:text-[#0B1524]'
               }`}
             >
               Street Map
@@ -81,8 +86,10 @@ export const SettingsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setPreferredBasemap('satellite')}
-              className={`px-3.5 py-1.5 text-[12.5px] font-medium rounded-md transition-colors ${
-                preferredBasemap === 'satellite' ? 'bg-white text-[#0B1524] shadow-sm' : 'text-[#5A6577]'
+              className={`px-3 py-1.5 text-[12px] font-medium rounded-[4px] transition-colors ${
+                preferredBasemap === 'satellite'
+                  ? 'bg-white text-[#0B1524] shadow-[0_1px_2px_rgba(11,21,36,0.08)]'
+                  : 'text-[#5F6B7A] hover:text-[#0B1524]'
               }`}
             >
               Satellite
@@ -92,22 +99,25 @@ export const SettingsPage: React.FC = () => {
       </section>
 
       {/* Planned Integrations */}
-      <section className="bg-white border border-[#0B1524]/8 rounded-xl p-6 space-y-4">
+      <section className="bg-white border border-[#0B1524]/10 rounded-lg p-5 sm:p-6 space-y-4">
         <div>
-          <h2 className="font-display text-[16px] font-bold text-[#0B1524]">
+          <h2 className="font-display text-[15.5px] font-bold text-[#0B1524]">
             Authorized Government API Readiness
           </h2>
-          <p className="text-[13px] text-[#5A6577] mt-0.5">
-            No live government APIs are connected in this hackathon prototype. The data models below are designed to
-            bind securely to official endpoints during deployment.
+          <p className="text-[13px] text-[#5F6B7A] mt-0.5">
+            No live government APIs are connected in this hackathon prototype. The data models below
+            are designed to bind securely to official endpoints during deployment.
           </p>
         </div>
         <div className="divide-y divide-[#0B1524]/8 border-t border-[#0B1524]/8">
           {PLANNED_INTEGRATIONS.map((item) => (
-            <div key={item.name} className="py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <div
+              key={item.name}
+              className="py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-2"
+            >
               <div className="max-w-xl">
-                <p className="text-[14px] font-semibold text-[#0B1524]">{item.name}</p>
-                <p className="text-[13px] text-[#5A6577] mt-0.5">{item.desc}</p>
+                <p className="text-[13.5px] font-semibold text-[#0B1524]">{item.name}</p>
+                <p className="text-[12.5px] text-[#5F6B7A] mt-0.5">{item.desc}</p>
               </div>
               <StatusText label="Planned Adapter" color="#64748B" className="shrink-0 mt-0.5" />
             </div>
@@ -116,19 +126,22 @@ export const SettingsPage: React.FC = () => {
       </section>
 
       {/* Reset Demo Data */}
-      <section className="bg-white border border-[#0B1524]/8 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section className="bg-white border border-[#0B1524]/10 rounded-lg p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-[16px] font-bold text-[#0B1524]">Reset Local Demo Data</h2>
-          <p className="text-[13px] text-[#5A6577] mt-0.5">
-            Restore all parcels, grievances, documents, awards, and notices back to their initial baseline state.
+          <h2 className="font-display text-[15.5px] font-bold text-[#0B1524]">
+            Reset Local Demo Data
+          </h2>
+          <p className="text-[13px] text-[#5F6B7A] mt-0.5">
+            Restore all parcels, grievances, documents, awards, and notices back to their initial
+            baseline state.
           </p>
         </div>
         <button
           type="button"
           onClick={resetDemoData}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-medium border border-[#0B1524]/15 rounded-lg text-[#0B1524] hover:bg-[#FAF9F6] whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-medium border border-[#0B1524]/14 rounded-md text-[#0B1524] hover:bg-[#F5F5F2] whitespace-nowrap shrink-0"
         >
-          <RotateCcw className="w-4 h-4" />
+          <RotateCcw className="w-3.5 h-3.5" />
           Reset Data
         </button>
       </section>

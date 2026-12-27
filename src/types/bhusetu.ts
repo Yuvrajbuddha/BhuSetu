@@ -110,6 +110,24 @@ export interface VerificationItem {
   note: string;
 }
 
+export type PaymentStageStatus =
+  | 'Assessment Pending'
+  | 'Under Review'
+  | 'Approved'
+  | 'Payment Processing'
+  | 'Disbursed'
+  | 'On Hold';
+
+export interface CompensationTransaction {
+  id: string;
+  date: string;
+  amountLakhs: number;
+  referenceNo: string;
+  status: PaymentStageStatus;
+  note: string;
+  recordedBy: string;
+}
+
 export interface CompensationRecord {
   id: string;
   parcelId: string;
@@ -121,10 +139,16 @@ export interface CompensationRecord {
   solatiumLakhs: number;
   structureBonusLakhs: number;
   totalAssessedLakhs: number;
+  approvedLakhs?: number;
   disbursedLakhs: number;
   status: CompensationStatus;
+  paymentStage?: PaymentStageStatus;
   awardDate: string;
+  paymentDate?: string;
   paymentRef: string;
+  valuationBasis?: string;
+  circleRatePerHaLakhs?: number;
+  transactions?: CompensationTransaction[];
 }
 
 export interface DocumentItem {
@@ -139,6 +163,13 @@ export interface DocumentItem {
   fileSize: string;
   status: 'Pending Review' | 'Verified' | 'Rejected';
   notes: string;
+}
+
+export interface GrievanceAttachment {
+  name: string;
+  size: string;
+  type: string;
+  addedDate: string;
 }
 
 export interface GrievanceItem {
@@ -156,6 +187,7 @@ export interface GrievanceItem {
   status: GrievanceStatus;
   assignedTo: string;
   resolutionNote?: string;
+  attachments?: GrievanceAttachment[];
   timeline: { date: string; actor: string; text: string }[];
 }
 
@@ -199,3 +231,75 @@ export interface ToastMessage {
   description?: string;
   tone: 'success' | 'info' | 'warning' | 'error';
 }
+
+export type WorkflowStageStatus =
+  | 'completed'
+  | 'in_progress'
+  | 'pending_approval'
+  | 'revision_needed'
+  | 'pending';
+
+export interface WorkflowDocumentRef {
+  id: string;
+  title: string;
+  fileName: string;
+  category: DocumentCategory;
+  uploadedBy: string;
+  uploadedDate: string;
+  fileSize: string;
+}
+
+export interface WorkflowRemark {
+  id: string;
+  author: string;
+  roleLabel: string;
+  timestamp: string;
+  text: string;
+}
+
+export interface WorkflowActivityItem {
+  id: string;
+  timestamp: string;
+  actor: string;
+  roleLabel: string;
+  summary: string;
+  stageNumber?: number;
+}
+
+export interface WorkflowStageInstance {
+  stageNumber: number; // 1 to 12
+  title: string;
+  shortTitle: string;
+  description: string;
+  status: WorkflowStageStatus;
+  responsibleOfficer: string;
+  department: string;
+  dueDate: string;
+  completedDate?: string;
+  mandatory: boolean;
+  approvalRequired: boolean;
+  approvedBy?: string;
+  approvedDate?: string;
+  notes: string;
+  documents: WorkflowDocumentRef[];
+  remarks: WorkflowRemark[];
+}
+
+export interface ProjectStakeholder {
+  id: string;
+  name: string;
+  role: string;
+  organization: string;
+  contactMasked: string;
+}
+
+export interface ProjectWorkflowRecord {
+  projectId: string;
+  acquisitionPurpose: string;
+  complianceProfile: string;
+  currentStage: number; // 1 to 12
+  stakeholders: ProjectStakeholder[];
+  stages: WorkflowStageInstance[];
+  history: WorkflowActivityItem[];
+}
+

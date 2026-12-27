@@ -320,7 +320,7 @@ export const LandingPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#0B1524] flex flex-col">
       {/* Navigation Bar — Clean 3-zone contract */}
-      <header className="sticky top-0 z-40 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-[#0B1524]/8">
+      <header className="sticky top-0 z-40 bg-[#FAF9F6] border-b border-[#0B1524]/10">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
           <Link to="/" className="shrink-0">
             <BrandMark />
@@ -599,7 +599,7 @@ export const LandingPage: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.2 }}
-                className="mt-8 bg-white border border-[#0B1524]/10 rounded-2xl p-6 sm:p-9 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+                className="mt-8 bg-white border border-[#0B1524]/10 rounded-lg p-6 sm:p-9 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
               >
                 <div className="lg:col-span-7">
                   <p className="font-mono-num text-[12.5px] font-medium text-[#0F6B5C]">
@@ -704,7 +704,7 @@ export const LandingPage: React.FC = () => {
                 </div>
 
                 <div className="lg:col-span-7 flex flex-col">
-                  <div className="rounded-2xl overflow-hidden border border-[#0B1524]/10 bg-[#F4F2EC] flex-1 min-h-[280px] lg:min-h-[380px]">
+                  <div className="rounded-lg overflow-hidden border border-[#0B1524]/10 bg-[#F4F2EC] flex-1 min-h-[280px] lg:min-h-[380px]">
                     <ImageWithFallback
                       src={activeTab.image}
                       alt={activeTab.imageAlt}
@@ -767,7 +767,7 @@ export const LandingPage: React.FC = () => {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.2 }}
-                    className="bg-[#142238] border border-white/10 rounded-2xl p-6 sm:p-8"
+                    className="bg-[#142238] border border-white/10 rounded-lg p-6 sm:p-8"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-white/10">
                       <div>
@@ -844,7 +844,7 @@ export const LandingPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="lg:col-span-7 bg-white border border-[#0B1524]/10 rounded-2xl p-6 sm:p-8">
+            <div className="lg:col-span-7 bg-white border border-[#0B1524]/10 rounded-lg p-6 sm:p-8">
               {contactSubmitted ? (
                 <div className="py-10 text-center">
                   <div className="w-11 h-11 rounded-full bg-[#ECF5F3] text-[#0F6B5C] flex items-center justify-center mx-auto">
