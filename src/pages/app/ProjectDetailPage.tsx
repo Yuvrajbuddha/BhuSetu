@@ -269,6 +269,13 @@ export const ProjectDetailPage: React.FC = () => {
               <ArrowLeft className="w-3.5 h-3.5" />
               All Projects
             </Link>
+            <Link
+              to={`/app/audit?project=${encodeURIComponent(project.code)}`}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-[12.5px] font-medium bg-white border border-[#0B1524]/12 rounded-md text-[#0F6B5C] hover:bg-[#EFF5F3] whitespace-nowrap"
+            >
+              <Clock className="w-3.5 h-3.5" />
+              Audit History
+            </Link>
             <button
               type="button"
               onClick={() => navigate('/app/map')}

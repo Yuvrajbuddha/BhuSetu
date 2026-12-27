@@ -26,6 +26,7 @@ import {
   ArrowUpRight,
   User,
   UserCheck,
+  History,
 } from 'lucide-react';
 import { BrandMark } from '../shared/Primitives';
 import { ErrorBoundary } from '../shared/ErrorBoundary';
@@ -205,6 +206,13 @@ export const DashboardLayout: React.FC = () => {
         to: '/app/reports',
         icon: BarChart3,
         roles: ['admin', 'state_admin', 'officer', 'agency'],
+        group: 'Governance',
+      },
+      {
+        label: 'Audit & Transparency',
+        to: '/app/audit',
+        icon: History,
+        roles: ['admin', 'state_admin', 'officer', 'citizen', 'agency'],
         group: 'Governance',
       },
       {
@@ -578,7 +586,7 @@ export const DashboardLayout: React.FC = () => {
                                   key={pr.id}
                                   type="button"
                                   onClick={() => {
-                                    navigate('/app/projects');
+                                    navigate(`/app/projects/${pr.id}`);
                                     setSearchFocused(false);
                                     setSearchQuery('');
                                   }}
