@@ -71,7 +71,7 @@ export const NotificationsPage: React.FC = () => {
             <button
               type="button"
               onClick={markAllNotificationsRead}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-[12.5px] font-medium bg-white border border-[#0B1524]/12 rounded-md text-[#0B1524] hover:bg-[#F5F5F2] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium bg-white border border-[#0B1524]/12 rounded-[4px] text-[#0B1524] hover:bg-[#F4F4F1] whitespace-nowrap shrink-0"
             >
               <CheckCheck className="w-3.5 h-3.5 text-[#0F6B5C]" />
               Mark all read
@@ -80,7 +80,7 @@ export const NotificationsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setComposeOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338] whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#152338] whitespace-nowrap shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Publish Notice
@@ -90,35 +90,35 @@ export const NotificationsPage: React.FC = () => {
         }
       />
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-0.5 p-0.5 bg-white border border-[#0B1524]/12 rounded-md w-fit">
-          {(['all', 'unread'] as const).map((f) => (
-            <button
-              key={f}
-              type="button"
-              onClick={() => setFilter(f)}
-              className={`px-3 py-1.5 text-[12px] font-medium rounded-[4px] capitalize transition-colors ${
-                filter === f ? 'bg-[#0B1524] text-white' : 'text-[#475569] hover:text-[#0B1524]'
-              }`}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#0B1524]/8">
+        <div className="flex items-center gap-1 overflow-x-auto">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setCategoryFilter(cat)}
-              className={`px-2.5 py-1 text-[12px] font-medium rounded-md border whitespace-nowrap transition-colors ${
+              className={`px-3 py-2 text-[12.5px] font-medium border-b-2 whitespace-nowrap transition-colors ${
                 categoryFilter === cat
-                  ? 'bg-[#EFF5F3] text-[#0F6B5C] border-[#0F6B5C]/30'
-                  : 'bg-white text-[#5F6B7A] border-[#0B1524]/10 hover:text-[#0B1524]'
+                  ? 'border-[#0F6B5C] text-[#0B1524] font-semibold'
+                  : 'border-transparent text-[#5F6B7A] hover:text-[#0B1524]'
               }`}
             >
               {cat}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-0.5 p-0.5 bg-white border border-[#0B1524]/10 rounded-[4px] w-fit mb-1.5 shrink-0 h-7">
+          {(['all', 'unread'] as const).map((f) => (
+            <button
+              key={f}
+              type="button"
+              onClick={() => setFilter(f)}
+              className={`h-full px-2.5 text-[11.5px] font-medium rounded-[3px] capitalize transition-colors ${
+                filter === f ? 'bg-[#0B1524] text-white' : 'text-[#475569] hover:text-[#0B1524]'
+              }`}
+            >
+              {f}
             </button>
           ))}
         </div>
@@ -141,7 +141,7 @@ export const NotificationsPage: React.FC = () => {
                   setFilter('all');
                   setCategoryFilter('All');
                 }}
-                className="px-4 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338]"
+                className="h-8 px-3.5 text-[12px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#152338]"
               >
                 Show All Notices
               </button>
@@ -149,13 +149,13 @@ export const NotificationsPage: React.FC = () => {
           }
         />
       ) : (
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg divide-y divide-[#0B1524]/8 overflow-hidden">
+        <div className="bg-white border border-[#0B1524]/8 rounded-[6px] divide-y divide-[#0B1524]/8 overflow-hidden">
           {visible.map((n) => (
             <div
               key={n.id}
               onClick={() => !n.read && markNotificationRead(n.id)}
-              className={`p-5 transition-colors cursor-pointer ${
-                n.read ? 'bg-white hover:bg-[#FAFAF8]' : 'bg-[#F6FBF9] hover:bg-[#EEF6F3]'
+              className={`p-4 sm:p-5 transition-colors cursor-pointer ${
+                n.read ? 'bg-white hover:bg-[#F8F8F6]' : 'bg-[#F4FAF8] hover:bg-[#EBF4F1]'
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">

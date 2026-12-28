@@ -516,13 +516,13 @@ export const GisMapPage: React.FC = () => {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {/* District Switcher */}
-            <div className="flex items-center gap-0.5 p-0.5 bg-white border border-[#0B1524]/12 rounded-md">
+            <div className="flex items-center gap-0.5 p-0.5 bg-white border border-[#0B1524]/12 rounded-[4px] h-8">
               {(['Lucknow', 'Gorakhpur', 'All'] as const).map((d) => (
                 <button
                   key={d}
                   type="button"
                   onClick={() => setDistrictFilter(d)}
-                  className={`px-2.5 py-1.5 text-[12px] font-medium rounded-[4px] transition-colors whitespace-nowrap ${
+                  className={`h-full px-2.5 text-[12px] font-medium rounded-[3px] transition-colors whitespace-nowrap ${
                     districtFilter === d
                       ? 'bg-[#0B1524] text-[#FAF9F6]'
                       : 'text-[#475569] hover:text-[#0B1524]'
@@ -543,7 +543,7 @@ export const GisMapPage: React.FC = () => {
                   'success'
                 );
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[12.5px] font-medium bg-white border border-[#0B1524]/12 rounded-md text-[#0B1524] hover:bg-[#F5F5F2] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium bg-white border border-[#0B1524]/12 rounded-[4px] text-[#0B1524] hover:bg-[#F4F4F1] transition-colors whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5 text-[#0F6B5C]" />
               Export GeoJSON
@@ -553,8 +553,8 @@ export const GisMapPage: React.FC = () => {
       />
 
       {/* Explicit Sample Geographic Data Notice */}
-      <div className="flex items-start sm:items-center gap-2.5 px-3.5 py-2.5 bg-white border border-[#0B1524]/10 rounded-lg text-[12.5px] text-[#475569]">
-        <Info className="w-4 h-4 text-[#0F6B5C] shrink-0 mt-0.5 sm:mt-0" />
+      <div className="flex items-start sm:items-center gap-2.5 px-3.5 py-2 bg-[#F4F4F1] border border-[#0B1524]/8 rounded-[6px] text-[12px] text-[#475569]">
+        <Info className="w-3.5 h-3.5 text-[#0F6B5C] shrink-0 mt-0.5 sm:mt-0" />
         <span>
           <strong className="font-semibold text-[#0B1524]">Illustrative sample data:</strong>{' '}
           Polygon boundaries, Khasra numbers, ownership details, and compensation values shown on this
@@ -563,11 +563,11 @@ export const GisMapPage: React.FC = () => {
       </div>
 
       {/* Search & Filter Toolbar */}
-      <div className="bg-white border border-[#0B1524]/10 rounded-lg p-3 space-y-3">
-        <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2.5">
+      <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-2.5 space-y-2.5">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2">
           {/* Global Instant Search */}
           <div className="relative flex-1 min-w-0">
-            <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={query}
@@ -575,7 +575,7 @@ export const GisMapPage: React.FC = () => {
               onBlur={() => window.setTimeout(() => setSearchFocused(false), 180)}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search district, village, Khasra no., Khata no., parcel ID, or owner..."
-              className="w-full pl-8 pr-8 py-1.5 text-[13px] bg-[#FAFAF8] border border-[#0B1524]/12 rounded-md focus:outline-none focus:border-[#0F6B5C]"
+              className="w-full h-8 pl-8 pr-8 text-[12.5px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] focus:outline-none focus:border-[#0F6B5C]"
             />
             {query && (
               <button
@@ -635,7 +635,7 @@ export const GisMapPage: React.FC = () => {
             value={classificationFilter}
             onChange={(e) => setClassificationFilter(e.target.value as 'All' | LandClassification)}
             aria-label="Filter by land classification"
-            className="px-2.5 py-1.5 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/12 rounded-md text-[#0B1524] focus:border-[#0F6B5C]"
+            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524] focus:border-[#0F6B5C]"
           >
             {CLASSIFICATIONS.map((c) => (
               <option key={c} value={c}>

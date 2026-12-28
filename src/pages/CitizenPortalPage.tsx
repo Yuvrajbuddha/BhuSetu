@@ -193,22 +193,22 @@ export const CitizenPortalPage: React.FC = () => {
 
   return (
     <div
-      className={`min-h-screen bg-[#F5F5F2] text-[#0B1524] flex flex-col ${
+      className={`min-h-screen bg-[#F8F8F6] text-[#0B1524] flex flex-col ${
         largeText ? 'text-[108%]' : ''
       }`}
     >
       {/* Simple, High-Contrast Top Header */}
-      <header className="sticky top-0 z-30 bg-white border-b border-[#0B1524]/10">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 bg-white border-b border-[#0B1524]/8">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <Link to="/" className="shrink-0" aria-label="BhuSetu Home">
               <BrandMark compact />
             </Link>
-            <div className="hidden md:block pl-3 border-l border-[#0B1524]/12 min-w-0">
-              <p className="font-display text-[14px] font-bold text-[#0B1524] truncate">
+            <div className="hidden md:block pl-3 border-l border-[#0B1524]/10 min-w-0">
+              <p className="font-display text-[13.5px] font-bold text-[#0B1524] truncate">
                 {t.portalTitle}
               </p>
-              <p className="text-[11.5px] text-[#5F6B7A] truncate">{t.portalSubtitle}</p>
+              <p className="text-[11px] text-[#5F6B7A] truncate">{t.portalSubtitle}</p>
             </div>
           </div>
 
@@ -219,10 +219,10 @@ export const CitizenPortalPage: React.FC = () => {
               onClick={() => setLargeText((v) => !v)}
               title={t.largerText}
               aria-pressed={largeText}
-              className={`min-h-[38px] px-2.5 text-[12.5px] font-bold rounded-md border transition-colors ${
+              className={`h-8 px-2.5 text-[12px] font-bold rounded-[4px] border transition-colors ${
                 largeText
                   ? 'bg-[#0B1524] text-white border-[#0B1524]'
-                  : 'bg-white text-[#0B1524] border-[#0B1524]/15 hover:bg-[#F5F5F2]'
+                  : 'bg-white text-[#0B1524] border-[#0B1524]/14 hover:bg-[#F4F4F1]'
               }`}
             >
               {largeText ? 'A+' : 'A'}
@@ -230,16 +230,16 @@ export const CitizenPortalPage: React.FC = () => {
 
             {/* English | हिन्दी Switcher */}
             <div
-              className="inline-flex items-center rounded-md border border-[#0B1524]/15 bg-[#F5F5F2] p-0.5"
+              className="inline-flex items-center rounded-[4px] border border-[#0B1524]/14 bg-[#F4F4F1] p-0.5 h-8"
               role="group"
               aria-label="Language selector"
             >
-              <Globe className="w-3.5 h-3.5 text-[#5F6B7A] ml-2 mr-1 hidden sm:block" />
+              <Globe className="w-3.5 h-3.5 text-[#5F6B7A] ml-1.5 mr-1 hidden sm:block" />
               <button
                 type="button"
                 onClick={() => setLang('en')}
-                className={`min-h-[32px] px-2.5 text-[12.5px] font-semibold rounded-[4px] transition-colors ${
-                  lang === 'en' ? 'bg-white text-[#0B1524] shadow-xs' : 'text-[#5A6577]'
+                className={`h-full px-2.5 text-[12px] font-semibold rounded-[3px] transition-colors ${
+                  lang === 'en' ? 'bg-white text-[#0B1524]' : 'text-[#5A6577]'
                 }`}
               >
                 English
@@ -247,8 +247,8 @@ export const CitizenPortalPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setLang('hi')}
-                className={`min-h-[32px] px-2.5 text-[12.5px] font-semibold rounded-[4px] transition-colors ${
-                  lang === 'hi' ? 'bg-white text-[#0B1524] shadow-xs' : 'text-[#5A6577]'
+                className={`h-full px-2.5 text-[12px] font-semibold rounded-[3px] transition-colors ${
+                  lang === 'hi' ? 'bg-white text-[#0B1524]' : 'text-[#5A6577]'
                 }`}
               >
                 हिन्दी
@@ -258,7 +258,7 @@ export const CitizenPortalPage: React.FC = () => {
             {user && user.role !== 'citizen' && (
               <Link
                 to="/app"
-                className="hidden sm:inline-flex items-center gap-1.5 min-h-[38px] px-3 text-[12.5px] font-semibold text-[#0B1524] bg-white border border-[#0B1524]/15 rounded-md hover:bg-[#F5F5F2]"
+                className="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 text-[12px] font-semibold text-[#0B1524] bg-white border border-[#0B1524]/14 rounded-[4px] hover:bg-[#F4F4F1]"
               >
                 <LayoutDashboard className="w-3.5 h-3.5" />
                 {t.officerView}
@@ -266,10 +266,10 @@ export const CitizenPortalPage: React.FC = () => {
             )}
             <Link
               to="/"
-              className="hidden md:inline-flex items-center gap-1 min-h-[38px] px-2.5 text-[12.5px] font-medium text-[#526071] hover:text-[#0B1524]"
+              className="hidden md:inline-flex items-center gap-1 h-8 px-2 text-[12px] font-medium text-[#526071] hover:text-[#0B1524]"
               aria-label={t.exitPortal}
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-3.5 h-3.5" />
               <span className="hidden lg:inline">{t.exitPortal}</span>
             </Link>
             <button
@@ -278,7 +278,7 @@ export const CitizenPortalPage: React.FC = () => {
                 await logout();
                 navigate('/login/citizen', { replace: true });
               }}
-              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 text-[12.5px] font-semibold text-[#B91C1C] bg-white border border-[#B91C1C]/20 rounded-md hover:bg-[#FEF2F2] transition-colors"
+              className="inline-flex items-center gap-1.5 h-8 px-2.5 text-[12px] font-semibold text-[#B91C1C] bg-white border border-[#B91C1C]/20 rounded-[4px] hover:bg-[#FEF2F2] transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{lang === 'hi' ? 'लॉग आउट' : 'Sign Out'}</span>
@@ -286,12 +286,12 @@ export const CitizenPortalPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Simple Horizontal Navigation Tabs */}
+        {/* Clean Underline Navigation Tabs */}
         <nav
           aria-label={t.portalTitle}
-          className="border-t border-[#0B1524]/8 bg-[#FCFCFB]"
+          className="border-t border-[#0B1524]/8 bg-white"
         >
-          <div className="max-w-[1280px] mx-auto px-3 sm:px-6 flex items-center gap-1 overflow-x-auto py-1.5">
+          <div className="max-w-[1280px] mx-auto px-3 sm:px-6 flex items-center gap-1 overflow-x-auto">
             {navTabs.map((item) => {
               const Icon = item.icon;
               const active = tab === item.id;
@@ -300,23 +300,17 @@ export const CitizenPortalPage: React.FC = () => {
                   key={item.id}
                   type="button"
                   onClick={() => setTab(item.id)}
-                  className={`inline-flex items-center gap-2 min-h-[42px] px-3.5 py-2 rounded-md text-[13.5px] font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                  className={`inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 border-b-2 text-[13px] whitespace-nowrap shrink-0 transition-colors ${
                     active
-                      ? 'bg-[#0F6B5C] text-white'
-                      : 'text-[#475569] hover:text-[#0B1524] hover:bg-[#ECECE8]'
+                      ? 'border-[#0F6B5C] text-[#0B1524] font-semibold'
+                      : 'border-transparent text-[#5F6B7A] font-medium hover:text-[#0B1524]'
                   }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
+                  <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-[#0F6B5C]' : ''}`} />
                   <span>{t.tabs[item.id]}</span>
                   {item.badge !== undefined && (
-                    <span
-                      className={`font-mono-num text-[11px] px-1.5 py-0.5 rounded-[4px] ${
-                        active
-                          ? 'bg-white/20 text-white'
-                          : 'bg-[#0F6B5C]/12 text-[#0B5448]'
-                      }`}
-                    >
-                      {item.badge}
+                    <span className="font-mono-num text-[11px] text-[#0B5448] font-semibold tabular-nums">
+                      ({item.badge})
                     </span>
                   )}
                 </button>
@@ -327,38 +321,38 @@ export const CitizenPortalPage: React.FC = () => {
       </header>
 
       {/* Main Content Container */}
-      <main className="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5">
+      <main className="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
         {/* Clear Demonstration Portal Banner */}
-        <div className="flex items-start gap-2.5 px-4 py-3 rounded-md bg-[#FFFBEB] border border-[#FDE68A] text-[13.5px] text-[#92400E]">
-          <ShieldAlert className="w-4.5 h-4.5 shrink-0 mt-0.5 text-[#B45309]" />
+        <div className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-[6px] bg-[#FEFCE8] border border-[#FDE68A]/80 text-[12.5px] text-[#854D0E]">
+          <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-[#B45309]" />
           <p className="leading-snug">{t.demoBanner}</p>
         </div>
 
         {tab === 'overview' && (
-          <div className="space-y-6">
+          <div className="space-y-5">
             {/* Friendly Greeting */}
-            <section className="bg-white border border-[#0B1524]/10 rounded-lg p-5 sm:p-7">
-              <p className="text-[13px] font-semibold text-[#0F6B5C]">{t.portalTitle}</p>
-              <h1 className="font-display text-[26px] sm:text-[32px] font-bold text-[#0B1524] mt-1 tracking-tight">
+            <section className="bg-white border border-[#0B1524]/8 rounded-[6px] p-5 sm:p-6">
+              <p className="text-[12px] font-semibold text-[#0F6B5C]">{t.portalTitle}</p>
+              <h1 className="font-display text-[24px] sm:text-[28px] font-bold text-[#0B1524] mt-1 tracking-tight">
                 {t.welcome}, Ramesh Chandra Verma
               </h1>
-              <p className="text-[15.5px] text-[#475569] mt-2 max-w-2xl leading-relaxed">
+              <p className="text-[14.5px] text-[#475569] mt-1.5 max-w-2xl leading-relaxed">
                 {t.welcomeSub}
               </p>
-              <p className="text-[12.5px] text-[#64748B] mt-3">{t.householdScope}</p>
+              <p className="text-[12px] text-[#64748B] mt-2.5">{t.householdScope}</p>
             </section>
 
-            {/* 5 Requested Summary Dashboard Cards */}
-            <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+            {/* Unified 5-Cell Hairline Summary Strip */}
+            <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-px bg-[#0B1524]/8 border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
               <button
                 type="button"
                 onClick={() => setTab('records')}
-                className="text-left bg-white border border-[#0B1524]/10 rounded-lg p-5 hover:border-[#0F6B5C] transition-colors"
+                className="text-left bg-white p-4 sm:p-5 hover:bg-[#F8F8F6] transition-colors"
               >
-                <p className="text-[13px] font-medium text-[#5F6B7A]">
+                <p className="text-[12.5px] font-medium text-[#5F6B7A]">
                   {t.stats.registeredParcels}
                 </p>
-                <p className="font-mono-num text-[28px] font-bold text-[#0B1524] mt-1.5">
+                <p className="font-mono-num text-[24px] font-bold text-[#0B1524] mt-1 tabular-nums">
                   {stats.registeredParcels}
                 </p>
               </button>
@@ -366,10 +360,10 @@ export const CitizenPortalPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setTab('applications')}
-                className="text-left bg-white border border-[#0B1524]/10 rounded-lg p-5 hover:border-[#0F6B5C] transition-colors"
+                className="text-left bg-white p-4 sm:p-5 hover:bg-[#F8F8F6] transition-colors"
               >
-                <p className="text-[13px] font-medium text-[#5F6B7A]">{t.stats.activeCases}</p>
-                <p className="font-mono-num text-[28px] font-bold text-[#0B1524] mt-1.5">
+                <p className="text-[12.5px] font-medium text-[#5F6B7A]">{t.stats.activeCases}</p>
+                <p className="font-mono-num text-[24px] font-bold text-[#0B1524] mt-1 tabular-nums">
                   {stats.activeCases}
                 </p>
               </button>
@@ -377,12 +371,12 @@ export const CitizenPortalPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setTab('records')}
-                className="text-left bg-white border border-[#0B1524]/10 rounded-lg p-5 hover:border-[#0F6B5C] transition-colors"
+                className="text-left bg-white p-4 sm:p-5 hover:bg-[#F8F8F6] transition-colors"
               >
-                <p className="text-[13px] font-medium text-[#5F6B7A]">
+                <p className="text-[12.5px] font-medium text-[#5F6B7A]">
                   {t.stats.pendingVerification}
                 </p>
-                <p className="font-mono-num text-[28px] font-bold text-[#B45309] mt-1.5">
+                <p className="font-mono-num text-[24px] font-bold text-[#B45309] mt-1 tabular-nums">
                   {stats.pendingVerification}
                 </p>
               </button>
@@ -390,12 +384,12 @@ export const CitizenPortalPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setTab('compensation')}
-                className="text-left bg-white border border-[#0B1524]/10 rounded-lg p-5 hover:border-[#0F6B5C] transition-colors"
+                className="text-left bg-white p-4 sm:p-5 hover:bg-[#F8F8F6] transition-colors"
               >
-                <p className="text-[13px] font-medium text-[#5F6B7A]">
+                <p className="text-[12.5px] font-medium text-[#5F6B7A]">
                   {t.stats.compensationStatus}
                 </p>
-                <p className="font-mono-num text-[24px] font-bold text-[#0F6B5C] mt-1.5">
+                <p className="font-mono-num text-[20px] font-bold text-[#0F6B5C] mt-1 tabular-nums">
                   {formatINRFromLakhs(stats.disbursed)}
                 </p>
               </button>
@@ -403,10 +397,10 @@ export const CitizenPortalPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setTab('tracking')}
-                className="text-left bg-white border border-[#0B1524]/10 rounded-lg p-5 hover:border-[#0F6B5C] transition-colors"
+                className="text-left bg-white p-4 sm:p-5 hover:bg-[#F8F8F6] transition-colors col-span-2 sm:col-span-1"
               >
-                <p className="text-[13px] font-medium text-[#5F6B7A]">{t.stats.openGrievances}</p>
-                <p className="font-mono-num text-[28px] font-bold text-[#B91C1C] mt-1.5">
+                <p className="text-[12.5px] font-medium text-[#5F6B7A]">{t.stats.openGrievances}</p>
+                <p className="font-mono-num text-[24px] font-bold text-[#B91C1C] mt-1 tabular-nums">
                   {stats.openGrievances}
                 </p>
               </button>

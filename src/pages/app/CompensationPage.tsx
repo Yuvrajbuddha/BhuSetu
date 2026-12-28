@@ -380,7 +380,7 @@ export const CompensationPage: React.FC = () => {
           <button
             type="button"
             onClick={handleExport}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-medium bg-white border border-[#0B1524]/12 rounded-md text-[#0B1524] hover:bg-[#F5F5F2] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium bg-white border border-[#0B1524]/12 rounded-[4px] text-[#0B1524] hover:bg-[#F4F4F1] transition-colors whitespace-nowrap shrink-0"
           >
             <Download className="w-3.5 h-3.5" />
             Export Ledger CSV
@@ -389,8 +389,8 @@ export const CompensationPage: React.FC = () => {
       />
 
       {/* Mock transactions disclosure */}
-      <div className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-md bg-[#FFFBEB] border border-[#FDE68A] text-[12.5px] text-[#92400E]">
-        <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-[#B45309]" />
+      <div className="flex items-start gap-2.5 px-3.5 py-2 rounded-[6px] bg-[#FEFCE8] border border-[#FDE68A]/80 text-[12px] text-[#854D0E]">
+        <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#B45309]" />
         <p>
           <span className="font-semibold">Mock transactions only:</span> All amounts,{' '}
           <span className="font-mono-num">MOCK-TXN-*</span> references, and downloadable receipts are
@@ -399,57 +399,57 @@ export const CompensationPage: React.FC = () => {
         </p>
       </div>
 
-      {/* 6-Card Compensation Dashboard */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
-          <p className="text-[11.5px] font-medium text-[#5F6B7A]">Total Assessed</p>
-          <p className="font-mono-num text-[20px] font-semibold text-[#0B1524] mt-1 tracking-tight">
+      {/* Unified hairline KPI strip */}
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-px bg-[#0B1524]/8 border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
+        <div className="bg-white p-4">
+          <p className="text-[11px] font-medium text-[#5F6B7A]">Total Assessed</p>
+          <p className="font-mono-num text-[18px] font-semibold text-[#0B1524] mt-1 tracking-tight tabular-nums">
             {formatINRFromLakhs(totals.assessed)}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-1">{totals.recordsCount} award records</p>
+          <p className="text-[11px] text-[#64748B] mt-0.5">{totals.recordsCount} award records</p>
         </div>
 
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
-          <p className="text-[11.5px] font-medium text-[#5F6B7A]">Total Approved</p>
-          <p className="font-mono-num text-[20px] font-semibold text-[#2563EB] mt-1 tracking-tight">
+        <div className="bg-white p-4">
+          <p className="text-[11px] font-medium text-[#5F6B7A]">Total Approved</p>
+          <p className="font-mono-num text-[18px] font-semibold text-[#2563EB] mt-1 tracking-tight tabular-nums">
             {formatINRFromLakhs(totals.approved)}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-1 font-mono-num">
+          <p className="text-[11px] text-[#64748B] mt-0.5 font-mono-num">
             {formatINRFromLakhs(totals.pendingApproval)} pending approval
           </p>
         </div>
 
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
-          <p className="text-[11.5px] font-medium text-[#5F6B7A]">Total Disbursed</p>
-          <p className="font-mono-num text-[20px] font-semibold text-[#0F6B5C] mt-1 tracking-tight">
+        <div className="bg-white p-4">
+          <p className="text-[11px] font-medium text-[#5F6B7A]">Total Disbursed</p>
+          <p className="font-mono-num text-[18px] font-semibold text-[#0F6B5C] mt-1 tracking-tight tabular-nums">
             {formatINRFromLakhs(totals.disbursed)}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-1">Mock entries recorded</p>
+          <p className="text-[11px] text-[#64748B] mt-0.5">Mock entries recorded</p>
         </div>
 
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
-          <p className="text-[11.5px] font-medium text-[#5F6B7A]">Pending Disbursement</p>
-          <p className="font-mono-num text-[20px] font-semibold text-[#B45309] mt-1 tracking-tight">
+        <div className="bg-white p-4">
+          <p className="text-[11px] font-medium text-[#5F6B7A]">Pending Disbursement</p>
+          <p className="font-mono-num text-[18px] font-semibold text-[#B45309] mt-1 tracking-tight tabular-nums">
             {formatINRFromLakhs(totals.pendingDisbursement)}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-1">Outstanding balance</p>
+          <p className="text-[11px] text-[#64748B] mt-0.5">Outstanding balance</p>
         </div>
 
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
-          <p className="text-[11.5px] font-medium text-[#5F6B7A]">Beneficiaries</p>
-          <p className="font-mono-num text-[20px] font-semibold text-[#0B1524] mt-1 tracking-tight">
+        <div className="bg-white p-4">
+          <p className="text-[11px] font-medium text-[#5F6B7A]">Beneficiaries</p>
+          <p className="font-mono-num text-[18px] font-semibold text-[#0B1524] mt-1 tracking-tight tabular-nums">
             {totals.beneficiaries}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-1">
+          <p className="text-[11px] text-[#64748B] mt-0.5">
             {totals.recordsCount === totals.beneficiaries
               ? 'Unique landowners'
               : `Across ${totals.recordsCount} parcels`}
           </p>
         </div>
 
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
-          <p className="text-[11.5px] font-medium text-[#5F6B7A]">Payment Completion</p>
-          <p className="font-mono-num text-[20px] font-semibold text-[#0F6B5C] mt-1 tracking-tight">
+        <div className="bg-white p-4">
+          <p className="text-[11px] font-medium text-[#5F6B7A]">Payment Completion</p>
+          <p className="font-mono-num text-[18px] font-semibold text-[#0F6B5C] mt-1 tracking-tight tabular-nums">
             {totals.completionPct.toFixed(1)}%
           </p>
           <div className="mt-2 h-1.5 w-full bg-[#ECECE8] rounded-[2px] overflow-hidden">
@@ -463,10 +463,10 @@ export const CompensationPage: React.FC = () => {
 
       {/* Charts & Status Distribution */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-7 bg-white border border-[#0B1524]/10 rounded-lg p-5 flex flex-col">
+        <div className="lg:col-span-7 bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5 flex flex-col">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="font-display text-[15.5px] font-bold text-[#0B1524] tracking-tight">
+              <h2 className="font-display text-[14.5px] font-bold text-[#0B1524] tracking-tight">
                 Assessed, Approved &amp; Disbursed by District (₹ Cr)
               </h2>
               <p className="text-[12px] text-[#5F6B7A] mt-0.5">
@@ -533,10 +533,10 @@ export const CompensationPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-5 bg-white border border-[#0B1524]/10 rounded-lg p-5">
+        <div className="lg:col-span-5 bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5">
           <div className="flex items-start justify-between gap-2 mb-3.5">
             <div>
-              <h2 className="font-display text-[15.5px] font-bold text-[#0B1524] tracking-tight">
+              <h2 className="font-display text-[14.5px] font-bold text-[#0B1524] tracking-tight">
                 Payment Status Breakdown
               </h2>
               <p className="text-[12px] text-[#5F6B7A] mt-0.5">
@@ -598,9 +598,9 @@ export const CompensationPage: React.FC = () => {
       </div>
 
       {/* Filter Toolbar */}
-      <div className="bg-white border border-[#0B1524]/10 rounded-lg p-3 flex flex-col md:flex-row items-stretch md:items-center gap-2.5">
+      <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-2.5 flex flex-col md:flex-row items-stretch md:items-center gap-2">
         <div className="relative flex-1">
-          <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
@@ -609,7 +609,7 @@ export const CompensationPage: React.FC = () => {
               setPage(1);
             }}
             placeholder="Search beneficiary, parcel ID, Khasra, village, or mock reference..."
-            className="w-full pl-8 pr-3 py-1.5 text-[13px] bg-[#FAFAF8] border border-[#0B1524]/10 rounded-md focus:outline-none focus:border-[#0F6B5C]"
+            className="w-full h-8 pl-8 pr-3 text-[12.5px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] focus:outline-none focus:border-[#0F6B5C]"
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -620,7 +620,7 @@ export const CompensationPage: React.FC = () => {
               setPage(1);
             }}
             aria-label="Filter by district"
-            className="px-2.5 py-1.5 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/10 rounded-md text-[#0B1524] focus:border-[#0F6B5C]"
+            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524] focus:border-[#0F6B5C]"
           >
             <option value="All">All Districts</option>
             {districts.map((d) => (
@@ -636,7 +636,7 @@ export const CompensationPage: React.FC = () => {
               setPage(1);
             }}
             aria-label="Filter by payment status"
-            className="px-2.5 py-1.5 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/10 rounded-md text-[#0B1524] focus:border-[#0F6B5C]"
+            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524] focus:border-[#0F6B5C]"
           >
             <option value="All">All Payment Statuses</option>
             {PAYMENT_STAGES.map((st) => (
@@ -649,7 +649,7 @@ export const CompensationPage: React.FC = () => {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[12.5px] font-medium text-[#5A6577] hover:text-[#0B1524] rounded-md hover:bg-[#F1F1EE] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1 h-8 px-2.5 text-[12px] font-medium text-[#5A6577] hover:text-[#0B1524] rounded-[4px] hover:bg-[#F1F1EE] transition-colors whitespace-nowrap"
             >
               <RotateCcw className="w-3 h-3" />
               Clear
@@ -667,7 +667,7 @@ export const CompensationPage: React.FC = () => {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338]"
+              className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#152338]"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset Filters
@@ -675,11 +675,11 @@ export const CompensationPage: React.FC = () => {
           }
         />
       ) : (
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg overflow-hidden">
+        <div className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#0B1524]/8 bg-[#FAFAF8]">
+                <tr className="border-b border-[#0B1524]/8 bg-[#F8F8F6]">
                   <SortableTh
                     label="Parcel ID"
                     sortKey="parcelCode"
@@ -797,12 +797,12 @@ export const CompensationPage: React.FC = () => {
                         className="py-3 px-4 text-right whitespace-nowrap"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <div className="inline-flex items-center gap-1.5">
+                        <div className="inline-flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() => openBeneficiaryDrawer(rec)}
                             title="View beneficiary profile"
-                            className="inline-flex items-center gap-1 px-2 py-1 text-[11.5px] font-medium text-[#0B1524] bg-white border border-[#0B1524]/12 rounded-md hover:bg-[#F5F5F2] transition-colors"
+                            className="inline-flex items-center gap-1 h-7 px-2 text-[11.5px] font-medium text-[#0B1524] bg-white border border-[#0B1524]/12 rounded-[4px] hover:bg-[#F4F4F1] transition-colors"
                           >
                             <User className="w-3 h-3" />
                             Profile
@@ -812,7 +812,7 @@ export const CompensationPage: React.FC = () => {
                               type="button"
                               onClick={() => openDisburseModal(rec)}
                               title="Record mock disbursement"
-                              className="inline-flex items-center gap-1 px-2 py-1 text-[11.5px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338] transition-colors"
+                              className="inline-flex items-center gap-1 h-7 px-2 text-[11.5px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#152338] transition-colors"
                             >
                               <IndianRupee className="w-3 h-3" />
                               Disburse
@@ -823,7 +823,7 @@ export const CompensationPage: React.FC = () => {
                             onClick={() => handleDownloadReceipt(rec)}
                             title="Download demo receipt"
                             aria-label={`Download demo receipt for ${rec.ownerName}`}
-                            className="inline-flex items-center justify-center p-1.5 text-[#475569] bg-white border border-[#0B1524]/12 rounded-md hover:text-[#0B1524] hover:bg-[#F5F5F2] transition-colors"
+                            className="inline-flex items-center justify-center w-7 h-7 text-[#475569] bg-white border border-[#0B1524]/12 rounded-[4px] hover:text-[#0B1524] hover:bg-[#F4F4F1] transition-colors"
                           >
                             <Download className="w-3.5 h-3.5" />
                           </button>

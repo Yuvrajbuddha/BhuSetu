@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RotateCcw, ArrowRight } from 'lucide-react';
 import { useBhuSetu } from '../../context/BhuSetuContext';
 import { PORTAL_BY_ROLE, useAuth } from '../../context/AuthContext';
-import { PageHeader, StatusText } from '../../components/shared/Primitives';
+import { ConfirmDialog, PageHeader, StatusText } from '../../components/shared/Primitives';
 
 const PLANNED_INTEGRATIONS = [
   {
@@ -27,6 +27,7 @@ const PLANNED_INTEGRATIONS = [
 export const SettingsPage: React.FC = () => {
   const { user } = useAuth();
   const { currentProfile, preferredBasemap, setPreferredBasemap, resetDemoData } = useBhuSetu();
+  const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const activeRoleLabel = user ? PORTAL_BY_ROLE.get(user.role)?.title ?? user.role : currentProfile.label;
 
   return (
@@ -42,9 +43,9 @@ export const SettingsPage: React.FC = () => {
       />
 
       {/* Active Profile */}
-      <section className="bg-white border border-[#0B1524]/10 rounded-lg p-5 sm:p-6 space-y-4">
+      <section className="bg-white border border-[#0B1524]/8 rounded-[6px] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display text-[15.5px] font-bold text-[#0B1524]">
+          <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">
             {user?.authMode === 'demo' ? 'Active Demo Session Profile' : 'Active Account Profile'}
           </h2>
           <Link
@@ -76,23 +77,23 @@ export const SettingsPage: React.FC = () => {
       </section>
 
       {/* Map Basemap Preference */}
-      <section className="bg-white border border-[#0B1524]/10 rounded-lg p-5 sm:p-6">
+      <section className="bg-white border border-[#0B1524]/8 rounded-[6px] p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="font-display text-[15.5px] font-bold text-[#0B1524]">
+            <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">
               Default GIS Basemap
             </h2>
-            <p className="text-[13px] text-[#5F6B7A] mt-0.5">
+            <p className="text-[12.5px] text-[#5F6B7A] mt-0.5">
               Choose the initial tile layer loaded in the GIS Land Map view.
             </p>
           </div>
-          <div className="flex items-center gap-0.5 p-0.5 bg-[#F1F1EE] border border-[#0B1524]/8 rounded-md shrink-0">
+          <div className="flex items-center gap-0.5 p-0.5 bg-[#F4F4F1] border border-[#0B1524]/8 rounded-[4px] shrink-0 h-8">
             <button
               type="button"
               onClick={() => setPreferredBasemap('editorial')}
-              className={`px-3 py-1.5 text-[12px] font-medium rounded-[4px] transition-colors ${
+              className={`h-full px-3 text-[12px] font-medium rounded-[3px] transition-colors ${
                 preferredBasemap === 'editorial'
-                  ? 'bg-white text-[#0B1524] shadow-[0_1px_2px_rgba(11,21,36,0.08)]'
+                  ? 'bg-white text-[#0B1524]'
                   : 'text-[#5F6B7A] hover:text-[#0B1524]'
               }`}
             >
@@ -101,9 +102,9 @@ export const SettingsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setPreferredBasemap('satellite')}
-              className={`px-3 py-1.5 text-[12px] font-medium rounded-[4px] transition-colors ${
+              className={`h-full px-3 text-[12px] font-medium rounded-[3px] transition-colors ${
                 preferredBasemap === 'satellite'
-                  ? 'bg-white text-[#0B1524] shadow-[0_1px_2px_rgba(11,21,36,0.08)]'
+                  ? 'bg-white text-[#0B1524]'
                   : 'text-[#5F6B7A] hover:text-[#0B1524]'
               }`}
             >
@@ -114,12 +115,12 @@ export const SettingsPage: React.FC = () => {
       </section>
 
       {/* Planned Integrations */}
-      <section className="bg-white border border-[#0B1524]/10 rounded-lg p-5 sm:p-6 space-y-4">
+      <section className="bg-white border border-[#0B1524]/8 rounded-[6px] p-5 space-y-4">
         <div>
-          <h2 className="font-display text-[15.5px] font-bold text-[#0B1524]">
+          <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">
             Authorized Government API Readiness
           </h2>
-          <p className="text-[13px] text-[#5F6B7A] mt-0.5">
+          <p className="text-[12.5px] text-[#5F6B7A] mt-0.5">
             No live government APIs are connected in this hackathon prototype. The data models below
             are designed to bind securely to official endpoints during deployment.
           </p>
@@ -128,11 +129,11 @@ export const SettingsPage: React.FC = () => {
           {PLANNED_INTEGRATIONS.map((item) => (
             <div
               key={item.name}
-              className="py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-2"
+              className="py-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-2"
             >
               <div className="max-w-xl">
-                <p className="text-[13.5px] font-semibold text-[#0B1524]">{item.name}</p>
-                <p className="text-[12.5px] text-[#5F6B7A] mt-0.5">{item.desc}</p>
+                <p className="text-[13px] font-semibold text-[#0B1524]">{item.name}</p>
+                <p className="text-[12px] text-[#5F6B7A] mt-0.5">{item.desc}</p>
               </div>
               <StatusText label="Planned Adapter" color="#64748B" className="shrink-0 mt-0.5" />
             </div>
@@ -141,25 +142,35 @@ export const SettingsPage: React.FC = () => {
       </section>
 
       {/* Reset Demo Data */}
-      <section className="bg-white border border-[#0B1524]/10 rounded-lg p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section className="bg-white border border-[#0B1524]/8 rounded-[6px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-[15.5px] font-bold text-[#0B1524]">
+          <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">
             Reset Local Demo Data
           </h2>
-          <p className="text-[13px] text-[#5F6B7A] mt-0.5">
+          <p className="text-[12.5px] text-[#5F6B7A] mt-0.5">
             Restore all parcels, grievances, documents, awards, and notices back to their initial
             baseline state.
           </p>
         </div>
         <button
           type="button"
-          onClick={resetDemoData}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-medium border border-[#0B1524]/14 rounded-md text-[#0B1524] hover:bg-[#F5F5F2] whitespace-nowrap shrink-0"
+          onClick={() => setResetConfirmOpen(true)}
+          className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium border border-[#0B1524]/14 rounded-[4px] text-[#0B1524] hover:border-[#B91C1C]/40 hover:text-[#B91C1C] hover:bg-[#FEF2F2] whitespace-nowrap shrink-0 transition-colors"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           Reset Data
         </button>
       </section>
+
+      <ConfirmDialog
+        open={resetConfirmOpen}
+        onClose={() => setResetConfirmOpen(false)}
+        onConfirm={resetDemoData}
+        title="Reset local demo workspace?"
+        description="All edits made in this browser to parcels, grievances, documents, awards, and notices will be restored to the initial demonstration dataset."
+        confirmLabel="Reset Demo Data"
+        tone="danger"
+      />
     </div>
   );
 };

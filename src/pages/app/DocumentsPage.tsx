@@ -1,8 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { Check, FileText, RotateCcw, Search, Upload, X } from 'lucide-react';
+import { Check, RotateCcw, Search, Upload, X } from 'lucide-react';
 import { useBhuSetu } from '../../context/BhuSetuContext';
-import { DocumentCategory } from '../../types/bhusetu';
-import { EmptyState, Modal, PageHeader, StatusText } from '../../components/shared/Primitives';
+import { DocumentCategory, DocumentItem } from '../../types/bhusetu';
+import {
+  ConfirmDialog,
+  EmptyState,
+  Modal,
+  PageHeader,
+  StatusText,
+} from '../../components/shared/Primitives';
 import {
   PaginationBar,
   SortDirection,
@@ -32,6 +38,7 @@ export const DocumentsPage: React.FC = () => {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(8);
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [rejectTarget, setRejectTarget] = useState<DocumentItem | null>(null);
 
   const [form, setForm] = useState({
     title: '',
@@ -120,18 +127,13 @@ export const DocumentsPage: React.FC = () => {
   return (
     <div className="space-y-5">
       <PageHeader
-        breadcrumbs={[
-          { label: 'BhuSetu', to: '/app' },
-          { label: 'Land Operations' },
-          { label: 'Documents' },
-        ]}
-        title="Document Management"
-        description="Centralized demo vault for Khatauni extracts, survey sheets, notices, mandates, and award copies."
+        title="Documents"
+        description="Centralized vault for Khatauni extracts, survey sheets, notices, mandates, and award copies."
         actions={
           <button
             type="button"
             onClick={() => setUploadOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-semibold bg-[#0B1524] text-[#FAF9F6] rounded-md hover:bg-[#152338] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#162336] transition-colors whitespace-nowrap shrink-0"
           >
             <Upload className="w-3.5 h-3.5" />
             Upload Document
@@ -139,8 +141,8 @@ export const DocumentsPage: React.FC = () => {
         }
       />
 
-      {/* Category Strip */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+      {/* Underline Category Tabs */}
+      <div className="flex items-center gap-4 border-b border-[#0B1524]/8 overflow-x-auto">
         {CATEGORIES.map((c) => (
           <button
             key={c}
@@ -149,10 +151,10 @@ export const DocumentsPage: React.FC = () => {
               setCategory(c);
               setPage(1);
             }}
-            className={`px-3 py-1.5 text-[12px] font-medium rounded-md border whitespace-nowrap transition-colors ${
+            className={`pb-2.5 text-[12.5px] font-medium border-b-2 whitespace-nowrap transition-colors ${
               category === c
-                ? 'bg-[#0B1524] text-[#FAF9F6] border-[#0B1524]'
-                : 'bg-white text-[#475569] border-[#0B1524]/10 hover:text-[#0B1524] hover:border-[#0B1524]/20'
+                ? 'border-[#0F6B5C] text-[#0B1524]'
+                : 'border-transparent text-[#64748B] hover:text-[#0B1524]'
             }`}
           >
             {c}
@@ -161,9 +163,9 @@ export const DocumentsPage: React.FC = () => {
       </div>
 
       {/* Search & Status Toolbar */}
-      <div className="bg-white border border-[#0B1524]/10 rounded-lg p-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+      <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
         <div className="relative flex-1">
-          <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[#7A8594] absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
@@ -171,8 +173,8 @@ export const DocumentsPage: React.FC = () => {
               setQuery(e.target.value);
               setPage(1);
             }}
-            placeholder="Search title, filename, parcel ID, or uploader..."
-            className="w-full pl-8 pr-3 py-1.5 text-[13px] bg-[#FAFAF8] border border-[#0B1524]/10 rounded-md focus:outline-none focus:border-[#0F6B5C]"
+            placeholder="Search title, filename, parcel ID, or uploader…"
+            className="w-full h-8 pl-8 pr-3 text-[12.5px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] focus:bg-white focus:outline-none focus:border-[#0F6B5C]"
           />
         </div>
         <div className="flex items-center gap-2">
@@ -183,7 +185,7 @@ export const DocumentsPage: React.FC = () => {
               setPage(1);
             }}
             aria-label="Filter by verification status"
-            className="px-2.5 py-1.5 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/10 rounded-md text-[#0B1524] focus:border-[#0F6B5C]"
+            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:border-[#0F6B5C]"
           >
             <option value="All">All Statuses</option>
             <option value="Verified">Verified</option>
@@ -194,7 +196,7 @@ export const DocumentsPage: React.FC = () => {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[12.5px] font-medium text-[#5A6577] hover:text-[#0B1524] rounded-md hover:bg-[#F1F1EE] whitespace-nowrap"
+              className="inline-flex items-center gap-1 h-8 px-2.5 text-[12px] font-medium text-[#64748B] hover:text-[#0B1524] rounded-[4px] hover:bg-[#F3F3F0] whitespace-nowrap"
             >
               <RotateCcw className="w-3 h-3" />
               Clear
@@ -211,7 +213,7 @@ export const DocumentsPage: React.FC = () => {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338]"
+              className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#162336]"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset Filters
@@ -219,11 +221,11 @@ export const DocumentsPage: React.FC = () => {
           }
         />
       ) : (
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg overflow-hidden">
+        <div className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#0B1524]/8 bg-[#FAFAF8]">
+                <tr className="border-b border-[#0B1524]/8 bg-[#FBFBFA]">
                   <SortableTh
                     label="Document"
                     sortKey="title"
@@ -278,50 +280,49 @@ export const DocumentsPage: React.FC = () => {
                       ? '#B91C1C'
                       : '#B45309';
                   return (
-                    <tr key={doc.id} className="hover:bg-[#F7F7F4] transition-colors">
-                      <td className="py-3 px-4">
-                        <div className="flex items-start gap-2.5">
-                          <FileText className="w-4 h-4 text-[#0F6B5C] mt-0.5 shrink-0" />
-                          <div className="min-w-0">
-                            <p className="font-semibold text-[#0B1524]">{doc.title}</p>
-                            <p className="font-mono-num text-[11.5px] text-[#5F6B7A] truncate">
-                              {doc.fileName}
-                            </p>
-                          </div>
-                        </div>
+                    <tr key={doc.id} className="hover:bg-[#FBFBFA] transition-colors">
+                      <td className="py-2.5 px-3.5">
+                        <p className="font-medium text-[#0B1524]">{doc.title}</p>
+                        <p className="font-mono-num text-[11px] text-[#7A8594] truncate max-w-[260px]">
+                          {doc.fileName}
+                        </p>
                       </td>
-                      <td className="py-3 px-4 text-[#475569] whitespace-nowrap">{doc.category}</td>
-                      <td className="py-3 px-4 font-mono-num text-[12px] text-[#0B1524] whitespace-nowrap">
+                      <td className="py-2.5 px-3.5 text-[#526071] whitespace-nowrap text-[12.5px]">
+                        {doc.category}
+                      </td>
+                      <td className="py-2.5 px-3.5 font-mono-num text-[12px] text-[#0B1524] whitespace-nowrap">
                         {doc.parcelCode}
                       </td>
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="py-2.5 px-3.5 whitespace-nowrap text-[12.5px]">
                         <p className="text-[#0B1524]">{doc.uploadedBy}</p>
-                        <p className="font-mono-num text-[11px] text-[#64748B]">
+                        <p className="font-mono-num text-[11px] text-[#7A8594]">
                           {doc.uploadedDate}
                         </p>
                       </td>
-                      <td className="py-3 px-4 font-mono-num text-[12px] text-[#5F6B7A] whitespace-nowrap">
+                      <td className="py-2.5 px-3.5 font-mono-num text-[11.5px] text-[#64748B] whitespace-nowrap">
                         {doc.fileSize}
                       </td>
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="py-2.5 px-3.5 whitespace-nowrap">
                         <StatusText label={doc.status} color={color} />
                       </td>
                       {(role === 'admin' || role === 'state_admin' || role === 'officer') && (
-                        <td className="py-3 px-4 text-right whitespace-nowrap">
-                          <div className="inline-flex items-center gap-1.5">
+                        <td className="py-2.5 px-3.5 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-1">
                             <button
                               type="button"
                               onClick={() => updateDocumentStatus(doc.id, 'Verified')}
                               title="Verify document"
-                              className="p-1.5 rounded-md bg-[#EFF5F3] text-[#0F6B5C] hover:bg-[#0F6B5C] hover:text-white transition-colors"
+                              aria-label={`Verify ${doc.title}`}
+                              className="h-7 w-7 inline-flex items-center justify-center rounded-[4px] bg-[#EFF5F3] text-[#0F6B5C] hover:bg-[#0F6B5C] hover:text-white transition-colors"
                             >
                               <Check className="w-3.5 h-3.5" />
                             </button>
                             <button
                               type="button"
-                              onClick={() => updateDocumentStatus(doc.id, 'Rejected')}
+                              onClick={() => setRejectTarget(doc)}
                               title="Reject document"
-                              className="p-1.5 rounded-md bg-[#FEF2F2] text-[#991B1B] hover:bg-[#B91C1C] hover:text-white transition-colors"
+                              aria-label={`Reject ${doc.title}`}
+                              className="h-7 w-7 inline-flex items-center justify-center rounded-[4px] border border-[#0B1524]/10 text-[#64748B] hover:text-[#B91C1C] hover:border-[#B91C1C]/35 hover:bg-[#FEF2F2] transition-colors"
                             >
                               <X className="w-3.5 h-3.5" />
                             </button>
@@ -437,6 +438,22 @@ export const DocumentsPage: React.FC = () => {
           </div>
         </form>
       </Modal>
+
+      <ConfirmDialog
+        open={rejectTarget !== null}
+        onClose={() => setRejectTarget(null)}
+        onConfirm={() => {
+          if (rejectTarget) updateDocumentStatus(rejectTarget.id, 'Rejected');
+        }}
+        title="Reject document?"
+        description={
+          rejectTarget
+            ? `Mark "${rejectTarget.title}" (${rejectTarget.parcelCode}) as rejected so the uploader can re-submit a corrected copy.`
+            : ''
+        }
+        confirmLabel="Reject Document"
+        tone="danger"
+      />
     </div>
   );
 };

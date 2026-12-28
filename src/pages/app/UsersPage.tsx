@@ -3,7 +3,13 @@ import { Plus, RotateCcw, Search } from 'lucide-react';
 import { useBhuSetu } from '../../context/BhuSetuContext';
 import { ROLE_PROFILES } from '../../data/demoData';
 import { UserRole } from '../../types/bhusetu';
-import { EmptyState, Modal, PageHeader, StatusText } from '../../components/shared/Primitives';
+import {
+  ConfirmDialog,
+  EmptyState,
+  Modal,
+  PageHeader,
+  StatusText,
+} from '../../components/shared/Primitives';
 import {
   PaginationBar,
   SortDirection,
@@ -22,6 +28,11 @@ export const UsersPage: React.FC = () => {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(8);
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [pendingToggleUser, setPendingToggleUser] = useState<{
+    id: string;
+    name: string;
+    status: string;
+  } | null>(null);
 
   const [form, setForm] = useState({
     name: '',
@@ -99,7 +110,7 @@ export const UsersPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setInviteOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#152338] whitespace-nowrap shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
             Invite Stakeholder
@@ -107,7 +118,8 @@ export const UsersPage: React.FC = () => {
         }
       />
 
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+      {/* Underline Role Tabs */}
+      <div className="flex items-center gap-1 overflow-x-auto border-b border-[#0B1524]/8">
         {(['all', 'admin', 'state_admin', 'officer', 'agency', 'citizen'] as const).map((r) => (
           <button
             key={r}
@@ -116,10 +128,10 @@ export const UsersPage: React.FC = () => {
               setRoleFilter(r);
               setPage(1);
             }}
-            className={`px-3 py-1.5 text-[12px] font-medium rounded-md border whitespace-nowrap transition-colors ${
+            className={`px-3 py-2 text-[12.5px] font-medium border-b-2 whitespace-nowrap transition-colors ${
               roleFilter === r
-                ? 'bg-[#0B1524] text-white border-[#0B1524]'
-                : 'bg-white text-[#475569] border-[#0B1524]/10 hover:text-[#0B1524] hover:border-[#0B1524]/20'
+                ? 'border-[#0F6B5C] text-[#0B1524] font-semibold'
+                : 'border-transparent text-[#5F6B7A] hover:text-[#0B1524]'
             }`}
           >
             {r === 'all' ? 'All Roles' : ROLE_PROFILES[r].shortLabel}
@@ -127,9 +139,9 @@ export const UsersPage: React.FC = () => {
         ))}
       </div>
 
-      <div className="bg-white border border-[#0B1524]/10 rounded-lg p-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+      <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
         <div className="relative flex-1">
-          <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
@@ -138,7 +150,7 @@ export const UsersPage: React.FC = () => {
               setPage(1);
             }}
             placeholder="Search name, email, department, or district..."
-            className="w-full pl-8 pr-3 py-1.5 text-[13px] bg-[#FAFAF8] border border-[#0B1524]/10 rounded-md focus:outline-none focus:border-[#0F6B5C]"
+            className="w-full h-8 pl-8 pr-3 text-[12.5px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] focus:outline-none focus:border-[#0F6B5C]"
           />
         </div>
         <div className="flex items-center gap-2">
@@ -149,7 +161,7 @@ export const UsersPage: React.FC = () => {
               setPage(1);
             }}
             aria-label="Filter by account status"
-            className="px-2.5 py-1.5 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/10 rounded-md text-[#0B1524] focus:border-[#0F6B5C]"
+            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524] focus:border-[#0F6B5C]"
           >
             <option value="All">All Statuses</option>
             <option value="Active">Active</option>
@@ -160,7 +172,7 @@ export const UsersPage: React.FC = () => {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[12.5px] font-medium text-[#5A6577] hover:text-[#0B1524] rounded-md hover:bg-[#F1F1EE] whitespace-nowrap"
+              className="inline-flex items-center gap-1 h-8 px-2.5 text-[12px] font-medium text-[#5A6577] hover:text-[#0B1524] rounded-[4px] hover:bg-[#F1F1EE] whitespace-nowrap"
             >
               <RotateCcw className="w-3 h-3" />
               Clear
@@ -177,7 +189,7 @@ export const UsersPage: React.FC = () => {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338]"
+              className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#152338]"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset Filters
@@ -185,11 +197,11 @@ export const UsersPage: React.FC = () => {
           }
         />
       ) : (
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg overflow-hidden">
+        <div className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#0B1524]/8 bg-[#FAFAF8]">
+                <tr className="border-b border-[#0B1524]/8 bg-[#F8F8F6]">
                   <SortableTh
                     label="User"
                     sortKey="name"
@@ -255,7 +267,9 @@ export const UsersPage: React.FC = () => {
                       <td className="py-3 px-4 text-right whitespace-nowrap">
                         <button
                           type="button"
-                          onClick={() => toggleUserStatus(u.id)}
+                          onClick={() =>
+                            setPendingToggleUser({ id: u.id, name: u.name, status: u.status })
+                          }
                           className="text-[12px] font-semibold text-[#0F6B5C] hover:text-[#0B5448] transition-colors"
                         >
                           {u.status === 'Active' ? 'Suspend' : 'Activate'}
@@ -358,6 +372,28 @@ export const UsersPage: React.FC = () => {
           </div>
         </form>
       </Modal>
+
+      <ConfirmDialog
+        open={pendingToggleUser !== null}
+        onClose={() => setPendingToggleUser(null)}
+        onConfirm={() => {
+          if (pendingToggleUser) {
+            toggleUserStatus(pendingToggleUser.id);
+          }
+        }}
+        title={
+          pendingToggleUser?.status === 'Active'
+            ? `Suspend ${pendingToggleUser.name}?`
+            : `Activate ${pendingToggleUser?.name ?? 'account'}?`
+        }
+        description={
+          pendingToggleUser?.status === 'Active'
+            ? 'This will revoke demo directory access for this stakeholder until reactivated.'
+            : 'This will restore active status for this stakeholder in the local demo directory.'
+        }
+        confirmLabel={pendingToggleUser?.status === 'Active' ? 'Suspend User' : 'Activate User'}
+        tone={pendingToggleUser?.status === 'Active' ? 'danger' : 'default'}
+      />
     </div>
   );
 };

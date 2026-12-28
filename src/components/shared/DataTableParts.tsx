@@ -14,14 +14,14 @@ export const SortableTh: React.FC<{
   const isActive = activeKey === sortKey;
   return (
     <th
-      className={`py-2.5 px-4 whitespace-nowrap ${align === 'right' ? 'text-right' : 'text-left'}`}
+      className={`py-2 px-3.5 whitespace-nowrap ${align === 'right' ? 'text-right' : 'text-left'}`}
       aria-sort={isActive ? (direction === 'asc' ? 'ascending' : 'descending') : 'none'}
     >
       <button
         type="button"
         onClick={() => onSort(sortKey)}
-        className={`inline-flex items-center gap-1 text-[11.5px] font-semibold tracking-[0.01em] transition-colors ${
-          isActive ? 'text-[#0B1524]' : 'text-[#5F6B7A] hover:text-[#0B1524]'
+        className={`inline-flex items-center gap-1 text-[11.5px] font-semibold tracking-[0.005em] transition-colors ${
+          isActive ? 'text-[#0B1524]' : 'text-[#64748B] hover:text-[#0B1524]'
         }`}
       >
         <span>{label}</span>
@@ -32,7 +32,7 @@ export const SortableTh: React.FC<{
             <ArrowDown className="w-3 h-3 text-[#0F6B5C]" />
           )
         ) : (
-          <ArrowUpDown className="w-3 h-3 text-[#9AA5B4]" />
+          <ArrowUpDown className="w-3 h-3 text-[#CBD5E1]" />
         )}
       </button>
     </th>
@@ -67,13 +67,17 @@ export const PaginationBar: React.FC<{
   }
 
   return (
-    <div className="px-4 py-2.5 border-t border-[#0B1524]/8 bg-[#FAFAF8] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[12px] text-[#5F6B7A]">
+    <div className="px-3.5 py-2 border-t border-[#0B1524]/8 bg-[#FBFBFA] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-[12px] text-[#64748B]">
       <div className="flex flex-wrap items-center gap-3">
         <span className="tabular-nums">
-          Showing <strong className="text-[#0B1524] font-semibold">{start}–{end}</strong> of{' '}
-          <strong className="text-[#0B1524] font-semibold">{totalItems}</strong> {itemLabel}
+          <strong className="text-[#0B1524] font-medium">
+            {start}–{end}
+          </strong>{' '}
+          of <strong className="text-[#0B1524] font-medium">{totalItems}</strong> {itemLabel}
         </span>
-        <span className="text-[#CBD5E1] hidden sm:inline" aria-hidden="true">|</span>
+        <span className="text-[#D4D4CE] hidden sm:inline" aria-hidden="true">
+          |
+        </span>
         <label className="inline-flex items-center gap-1.5">
           <span>Rows</span>
           <select
@@ -83,7 +87,7 @@ export const PaginationBar: React.FC<{
               onPageChange(1);
             }}
             aria-label="Rows per page"
-            className="px-2 py-1 text-[12px] bg-white border border-[#0B1524]/12 rounded-md text-[#0B1524] focus:border-[#0F6B5C]"
+            className="h-7 px-1.5 text-[12px] bg-white border border-[#0B1524]/12 rounded-[4px] text-[#0B1524] focus:border-[#0F6B5C]"
           >
             {pageSizeOptions.map((opt) => (
               <option key={opt} value={opt}>
@@ -100,7 +104,7 @@ export const PaginationBar: React.FC<{
           onClick={() => onPageChange(Math.max(1, safePage - 1))}
           disabled={safePage <= 1}
           aria-label="Previous page"
-          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#0B1524]/12 bg-white text-[#0B1524] hover:bg-[#F1F1EE] disabled:opacity-40 disabled:pointer-events-none transition-colors"
+          className="inline-flex items-center gap-0.5 h-7 px-2 rounded-[4px] border border-[#0B1524]/10 bg-white text-[#0B1524] hover:bg-[#F3F3F0] disabled:opacity-40 disabled:pointer-events-none transition-colors"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">Prev</span>
@@ -112,10 +116,10 @@ export const PaginationBar: React.FC<{
             type="button"
             onClick={() => onPageChange(num)}
             aria-current={num === safePage ? 'page' : undefined}
-            className={`min-w-[28px] h-7 px-2 rounded-md font-mono-num text-[12px] font-medium transition-colors ${
+            className={`min-w-[28px] h-7 px-1.5 rounded-[4px] font-mono-num text-[11.5px] font-medium transition-colors ${
               num === safePage
                 ? 'bg-[#0B1524] text-white'
-                : 'text-[#475569] hover:bg-[#ECECE8] hover:text-[#0B1524]'
+                : 'text-[#526071] hover:bg-[#EFEFEC] hover:text-[#0B1524]'
             }`}
           >
             {num}
@@ -127,7 +131,7 @@ export const PaginationBar: React.FC<{
           onClick={() => onPageChange(Math.min(totalPages, safePage + 1))}
           disabled={safePage >= totalPages}
           aria-label="Next page"
-          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#0B1524]/12 bg-white text-[#0B1524] hover:bg-[#F1F1EE] disabled:opacity-40 disabled:pointer-events-none transition-colors"
+          className="inline-flex items-center gap-0.5 h-7 px-2 rounded-[4px] border border-[#0B1524]/10 bg-white text-[#0B1524] hover:bg-[#F3F3F0] disabled:opacity-40 disabled:pointer-events-none transition-colors"
         >
           <span className="hidden sm:inline">Next</span>
           <ChevronRight className="w-3.5 h-3.5" />

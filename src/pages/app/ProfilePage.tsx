@@ -9,7 +9,7 @@ import {
   UserCheck,
   AlertCircle,
 } from 'lucide-react';
-import { Breadcrumbs } from '../../components/shared/Primitives';
+import { PageHeader } from '../../components/shared/Primitives';
 import { PORTAL_BY_ROLE, useAuth } from '../../context/AuthContext';
 import { useBhuSetu } from '../../context/BhuSetuContext';
 
@@ -18,10 +18,10 @@ const CardPanel: React.FC<{
   subtitle?: string;
   children: React.ReactNode;
 }> = ({ title, subtitle, children }) => (
-  <section className="bg-white border border-[#0B1524]/10 rounded-lg overflow-hidden">
-    <div className="px-5 py-4 border-b border-[#0B1524]/8 bg-[#FCFCFB]">
-      <h2 className="font-display text-[15.5px] font-bold text-[#0B1524]">{title}</h2>
-      {subtitle && <p className="text-[12.5px] text-[#5A6577] mt-0.5">{subtitle}</p>}
+  <section className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
+    <div className="px-5 py-3.5 border-b border-[#0B1524]/8 bg-[#F8F8F6]">
+      <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">{title}</h2>
+      {subtitle && <p className="text-[12px] text-[#5A6577] mt-0.5">{subtitle}</p>}
     </div>
     <div className="p-5">{children}</div>
   </section>
@@ -113,28 +113,21 @@ export const ProfilePage: React.FC = () => {
     : '—';
 
   return (
-    <div className="space-y-6">
-      <div>
-        <Breadcrumbs items={[{ label: 'Dashboard', to: '/app' }, { label: 'Profile & Session' }]} />
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mt-2">
-          <div>
-            <h1 className="font-display text-[26px] font-bold tracking-tight text-[#0B1524]">
-              Profile & Session Management
-            </h1>
-            <p className="text-[13.5px] text-[#5A6577] mt-1">
-              Manage your identity details, review granted role permissions, and control your active session.
-            </p>
-          </div>
+    <div className="space-y-5 max-w-5xl">
+      <PageHeader
+        title="Profile & Session Management"
+        description="Manage your identity details, review granted role permissions, and control your active session."
+        actions={
           <button
             type="button"
             onClick={handleLogout}
-            className="h-9 px-3.5 rounded-md bg-white border border-[#0B1524]/15 hover:border-[#B91C1C]/40 hover:text-[#B91C1C] text-[#0B1524] text-[12.5px] font-semibold inline-flex items-center gap-2 transition-colors self-start sm:self-auto"
+            className="h-8 px-3 rounded-[4px] bg-white border border-[#0B1524]/12 hover:border-[#B91C1C]/40 hover:text-[#B91C1C] text-[#0B1524] text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
           >
             <LogOut className="w-3.5 h-3.5" />
             Sign Out
           </button>
-        </div>
-      </div>
+        }
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Editable Profile Form */}
@@ -255,9 +248,9 @@ export const ProfilePage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="h-9 px-4 rounded-md bg-[#0B1524] hover:bg-[#162338] disabled:opacity-60 text-white text-[13px] font-semibold inline-flex items-center gap-2 transition-colors"
+                  className="h-8 px-3.5 rounded-[4px] bg-[#0B1524] hover:bg-[#162338] disabled:opacity-60 text-white text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors"
                 >
-                  <UserCheck className="w-4 h-4" />
+                  <UserCheck className="w-3.5 h-3.5" />
                   {saving ? 'Saving...' : 'Save Profile Changes'}
                 </button>
               </div>
@@ -293,7 +286,7 @@ export const ProfilePage: React.FC = () => {
                 type="button"
                 onClick={handleRefresh}
                 disabled={refreshing}
-                className="w-full h-9 px-3 rounded-md bg-[#F5F5F2] hover:bg-[#EAEAE5] border border-[#0B1524]/10 text-[#0B1524] text-[12.5px] font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                className="w-full h-8 px-3 rounded-[4px] bg-[#F4F4F1] hover:bg-[#EAEAE5] border border-[#0B1524]/10 text-[#0B1524] text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
                 {refreshing ? 'Verifying...' : 'Verify Session Token'}

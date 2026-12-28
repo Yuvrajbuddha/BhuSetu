@@ -190,19 +190,14 @@ export const LandRecordsPage: React.FC = () => {
   return (
     <div className="space-y-5">
       <PageHeader
-        breadcrumbs={[
-          { label: 'BhuSetu', to: '/app' },
-          { label: 'Land Operations' },
-          { label: role === 'citizen' ? 'My Land Records' : 'Land Records' },
-        ]}
         title={role === 'citizen' ? 'My Land Records' : 'Digital Land Records'}
-        description="Searchable schedule of Uttar Pradesh demo parcels with Khasra, Khata, and acquisition stage tracking."
+        description="Searchable schedule of demo parcels with Khasra, Khata, and acquisition stage tracking."
         actions={
           <>
             <button
               type="button"
               onClick={handleExport}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-medium bg-white border border-[#0B1524]/12 rounded-md text-[#0B1524] hover:bg-[#F5F5F2] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 h-8 px-3 text-[12.5px] font-medium bg-white border border-[#0B1524]/12 rounded-[4px] text-[#0B1524] hover:bg-[#F6F6F4] transition-colors whitespace-nowrap shrink-0"
             >
               <Download className="w-3.5 h-3.5" />
               Export CSV
@@ -211,10 +206,10 @@ export const LandRecordsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setAddOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-semibold bg-[#0B1524] text-[#FAF9F6] rounded-md hover:bg-[#152338] transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#162336] transition-colors whitespace-nowrap shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
-                Add Demo Parcel
+                Add Parcel
               </button>
             )}
           </>
@@ -222,9 +217,9 @@ export const LandRecordsPage: React.FC = () => {
       />
 
       {/* Filter Toolbar */}
-      <div className="bg-white border border-[#0B1524]/10 rounded-lg p-3 flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5">
+      <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-2.5 flex flex-col lg:flex-row items-stretch lg:items-center gap-2">
         <div className="relative flex-1">
-          <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[#7A8594] absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
@@ -232,8 +227,8 @@ export const LandRecordsPage: React.FC = () => {
               setQuery(e.target.value);
               setPage(1);
             }}
-            placeholder="Search owner, village, parcel ID, Khasra, or Khata..."
-            className="w-full pl-8 pr-3 py-1.5 text-[13px] bg-[#FAFAF8] border border-[#0B1524]/10 rounded-md focus:outline-none focus:border-[#0F6B5C]"
+            placeholder="Search owner, village, parcel ID, Khasra, or Khata…"
+            className="w-full h-8 pl-8 pr-3 text-[12.5px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] focus:bg-white focus:outline-none focus:border-[#0F6B5C]"
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -244,7 +239,7 @@ export const LandRecordsPage: React.FC = () => {
               setPage(1);
             }}
             aria-label="Filter by district"
-            className="px-2.5 py-1.5 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/10 rounded-md text-[#0B1524] focus:border-[#0F6B5C]"
+            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:border-[#0F6B5C]"
           >
             <option value="All">All Districts</option>
             <option value="Lucknow">Lucknow</option>
@@ -257,7 +252,7 @@ export const LandRecordsPage: React.FC = () => {
               setPage(1);
             }}
             aria-label="Filter by land classification"
-            className="px-2.5 py-1.5 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/10 rounded-md text-[#0B1524] focus:border-[#0F6B5C]"
+            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:border-[#0F6B5C]"
           >
             <option value="All">All Classifications</option>
             <option value="Agricultural">Agricultural</option>
@@ -273,7 +268,7 @@ export const LandRecordsPage: React.FC = () => {
               setPage(1);
             }}
             aria-label="Filter by acquisition status"
-            className="px-2.5 py-1.5 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/10 rounded-md text-[#0B1524] focus:border-[#0F6B5C]"
+            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:border-[#0F6B5C]"
           >
             <option value="All">All Statuses</option>
             {Object.keys(STATUS_COLORS).map((st) => (
@@ -286,7 +281,7 @@ export const LandRecordsPage: React.FC = () => {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[12.5px] font-medium text-[#5A6577] hover:text-[#0B1524] rounded-md hover:bg-[#F1F1EE] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1 h-8 px-2.5 text-[12px] font-medium text-[#64748B] hover:text-[#0B1524] rounded-[4px] hover:bg-[#F3F3F0] transition-colors whitespace-nowrap"
             >
               <RotateCcw className="w-3 h-3" />
               Clear
@@ -312,11 +307,11 @@ export const LandRecordsPage: React.FC = () => {
           }
         />
       ) : (
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg overflow-hidden">
+        <div className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#0B1524]/8 bg-[#FAFAF8]">
+                <tr className="border-b border-[#0B1524]/8 bg-[#FBFBFA]">
                   <SortableTh
                     label="Parcel ID"
                     sortKey="parcelCode"

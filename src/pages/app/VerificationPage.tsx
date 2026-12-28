@@ -1,9 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { Check, AlertTriangle, HelpCircle, RotateCcw, Search } from 'lucide-react';
 import { useBhuSetu } from '../../context/BhuSetuContext';
-import { VerificationStatus } from '../../types/bhusetu';
+import { VerificationItem, VerificationStatus } from '../../types/bhusetu';
 import { VERIFICATION_COLOR } from '../../utils/format';
-import { EmptyState, PageHeader, StatusText } from '../../components/shared/Primitives';
+import {
+  ConfirmDialog,
+  EmptyState,
+  PageHeader,
+  StatusText,
+} from '../../components/shared/Primitives';
 
 const FILTERS: ('All' | VerificationStatus)[] = [
   'All',
@@ -17,6 +22,7 @@ export const VerificationPage: React.FC = () => {
   const { verifications, updateVerification } = useBhuSetu();
   const [filter, setFilter] = useState<'All' | VerificationStatus>('All');
   const [query, setQuery] = useState('');
+  const [disputeTarget, setDisputeTarget] = useState<VerificationItem | null>(null);
 
   const hasFilters = filter !== 'All' || query.trim() !== '';
 
@@ -41,55 +47,55 @@ export const VerificationPage: React.FC = () => {
   }, [verifications, filter, query]);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <PageHeader
-        breadcrumbs={[
-          { label: 'BhuSetu', to: '/app' },
-          { label: 'Land Operations' },
-          { label: 'Ownership Verification' },
-        ]}
         title="Ownership Verification"
         description="Reconcile Khasra/Khata entries, mutation status, and consent records before advancing notices."
       />
 
-      {/* Filter Tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+      {/* Underline Filter Tabs */}
+      <div className="flex items-center gap-4 border-b border-[#0B1524]/8 overflow-x-auto">
         {FILTERS.map((f) => {
-          const count = f === 'All' ? verifications.length : verifications.filter((v) => v.status === f).length;
+          const count =
+            f === 'All'
+              ? verifications.length
+              : verifications.filter((v) => v.status === f).length;
+          const active = filter === f;
           return (
             <button
               key={f}
               type="button"
               onClick={() => setFilter(f)}
-              className={`px-3 py-1.5 text-[12px] font-medium rounded-md border whitespace-nowrap transition-colors ${
-                filter === f
-                  ? 'bg-[#0B1524] text-[#FAF9F6] border-[#0B1524]'
-                  : 'bg-white text-[#475569] border-[#0B1524]/10 hover:text-[#0B1524] hover:border-[#0B1524]/20'
+              className={`pb-2.5 text-[12.5px] font-medium border-b-2 whitespace-nowrap transition-colors ${
+                active
+                  ? 'border-[#0F6B5C] text-[#0B1524]'
+                  : 'border-transparent text-[#64748B] hover:text-[#0B1524]'
               }`}
             >
-              {f} <span className={`font-mono-num ml-1 ${filter === f ? 'text-[#94A3B8]' : 'text-[#9AA5B4]'}`}>{count}</span>
+              {f}{' '}
+              <span className="font-mono-num text-[11px] ml-1 text-[#94A3B8]">{count}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Search Bar */}
-      <div className="bg-white border border-[#0B1524]/10 rounded-lg p-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+      {/* Compact Search Bar */}
+      <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
         <div className="relative flex-1">
-          <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[#7A8594] absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search owner, parcel ID, Khasra, village, or assigned officer..."
-            className="w-full pl-8 pr-3 py-1.5 text-[13px] bg-[#FAFAF8] border border-[#0B1524]/10 rounded-md focus:outline-none focus:border-[#0F6B5C]"
+            placeholder="Search owner, parcel ID, Khasra, village, or officer…"
+            className="w-full h-8 pl-8 pr-3 text-[12.5px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] focus:bg-white focus:outline-none focus:border-[#0F6B5C]"
           />
         </div>
         {hasFilters && (
           <button
             type="button"
             onClick={resetFilters}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[12.5px] font-medium text-[#5A6577] hover:text-[#0B1524] rounded-md hover:bg-[#F1F1EE] whitespace-nowrap"
+            className="inline-flex items-center gap-1 h-8 px-2.5 text-[12px] font-medium text-[#64748B] hover:text-[#0B1524] rounded-[4px] hover:bg-[#F3F3F0] whitespace-nowrap"
           >
             <RotateCcw className="w-3 h-3" />
             Clear
@@ -105,7 +111,7 @@ export const VerificationPage: React.FC = () => {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338]"
+              className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#162336]"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset Filters
@@ -113,21 +119,21 @@ export const VerificationPage: React.FC = () => {
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-3.5">
+        <div className="bg-white border border-[#0B1524]/8 rounded-[6px] divide-y divide-[#0B1524]/7 overflow-hidden">
           {filtered.map((item) => (
             <div
               key={item.id}
-              className="bg-white border border-[#0B1524]/10 rounded-lg p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-5 hover:border-[#0B1524]/20 transition-colors"
+              className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[#FBFBFA] transition-colors"
             >
-              <div className="space-y-2 flex-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                  <span className="font-mono-num text-[12px] font-medium text-[#0F6B5C]">
+              <div className="space-y-1.5 flex-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px]">
+                  <span className="font-mono-num font-medium text-[#0F6B5C]">
                     {item.parcelCode}
                   </span>
                   <span className="text-[#CBD5E1]" aria-hidden="true">
                     ·
                   </span>
-                  <span className="text-[12px] text-[#5F6B7A]">
+                  <span className="text-[#64748B]">
                     Khasra {item.khasraNo} · {item.village}, {item.district}
                   </span>
                   <span className="text-[#CBD5E1]" aria-hidden="true">
@@ -136,12 +142,14 @@ export const VerificationPage: React.FC = () => {
                   <StatusText label={item.status} color={VERIFICATION_COLOR[item.status].dot} />
                 </div>
 
-                <h2 className="font-display text-[17px] font-bold text-[#0B1524] tracking-tight">
+                <h2 className="font-display text-[15.5px] font-semibold text-[#0B1524] tracking-tight">
                   {item.ownerName}
                 </h2>
-                <p className="text-[13px] text-[#475569] max-w-2xl leading-relaxed">{item.note}</p>
+                <p className="text-[12.5px] text-[#526071] max-w-2xl leading-relaxed">
+                  {item.note}
+                </p>
 
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[12px] text-[#5F6B7A] pt-1">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-[#64748B] pt-0.5">
                   <span>
                     Mutation:{' '}
                     <strong className="text-[#0B1524] font-medium">{item.mutationStatus}</strong>
@@ -152,23 +160,23 @@ export const VerificationPage: React.FC = () => {
                   <span>
                     Consent:{' '}
                     <strong className="text-[#0B1524] font-medium">
-                      {item.consentSigned ? 'Signed (Demo)' : 'Awaiting'}
+                      {item.consentSigned ? 'Signed' : 'Awaiting'}
                     </strong>
                   </span>
                   <span>Officer: {item.assignedOfficer}</span>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() =>
                     updateVerification(item.id, 'Verified', 'Ownership verified by district officer.')
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold bg-[#0F6B5C] text-white rounded-md hover:bg-[#0B5448] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-semibold bg-[#0F6B5C] text-white rounded-[4px] hover:bg-[#0B5448] transition-colors whitespace-nowrap"
                 >
                   <Check className="w-3.5 h-3.5" />
-                  Verify & Approve
+                  Approve
                 </button>
                 <button
                   type="button"
@@ -179,26 +187,46 @@ export const VerificationPage: React.FC = () => {
                       'Requested updated Khatauni copy.'
                     )
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium border border-[#0B1524]/14 bg-white text-[#0B1524] rounded-md hover:bg-[#F5F5F2] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium border border-[#0B1524]/12 bg-white text-[#0B1524] rounded-[4px] hover:bg-[#F3F3F0] transition-colors whitespace-nowrap"
                 >
                   <HelpCircle className="w-3.5 h-3.5" />
                   Clarify
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    updateVerification(item.id, 'Disputed', 'Escalated for boundary/title review.')
-                  }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium border border-[#B91C1C]/25 text-[#991B1B] bg-[#FEF2F2] rounded-md hover:bg-[#B91C1C] hover:text-white transition-colors whitespace-nowrap"
+                  onClick={() => setDisputeTarget(item)}
+                  className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium border border-[#B91C1C]/20 text-[#991B1B] bg-white rounded-[4px] hover:bg-[#FEF2F2] transition-colors whitespace-nowrap"
                 >
                   <AlertTriangle className="w-3.5 h-3.5" />
-                  Flag Dispute
+                  Dispute
                 </button>
               </div>
             </div>
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        open={disputeTarget !== null}
+        onClose={() => setDisputeTarget(null)}
+        onConfirm={() => {
+          if (disputeTarget) {
+            updateVerification(
+              disputeTarget.id,
+              'Disputed',
+              'Escalated for boundary/title review.'
+            );
+          }
+        }}
+        title="Flag ownership dispute?"
+        description={
+          disputeTarget
+            ? `Parcel ${disputeTarget.parcelCode} (${disputeTarget.ownerName}) will be marked Disputed and escalated for boundary/title review.`
+            : ''
+        }
+        confirmLabel="Flag Dispute"
+        tone="danger"
+      />
     </div>
   );
 };

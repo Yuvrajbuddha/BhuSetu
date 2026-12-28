@@ -3,16 +3,12 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
   ArrowUpRight,
-  Clock,
   Download,
-  FileText,
   Filter,
-  History,
   Lock,
   RotateCcw,
   Search,
   ShieldCheck,
-  UserCheck,
 } from 'lucide-react';
 import {
   Bar,
@@ -351,15 +347,15 @@ export const AuditTrailPage: React.FC = () => {
             : 'Immutable, append-only record of administrative operations, status transitions, document reviews, and project approvals (demo records).'
         }
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md bg-[#EFF5F3] border border-[#0F6B5C]/20 text-[12px] font-semibold text-[#0B5448]">
-              <Lock className="w-3.5 h-3.5" />
-              Append-Only · Read-Only
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[#5F6B7A] whitespace-nowrap">
+              <Lock className="w-3.5 h-3.5 text-[#0F6B5C]" />
+              Append-only ledger
             </span>
             <button
               type="button"
               onClick={handleExportCsv}
-              className="h-9 px-3.5 rounded-md bg-[#0B1524] hover:bg-[#162338] text-white text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition-colors"
+              className="h-8 px-3 rounded-[4px] bg-[#0B1524] hover:bg-[#162338] text-white text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" />
               Export CSV
@@ -369,75 +365,63 @@ export const AuditTrailPage: React.FC = () => {
       />
 
       {/* Access scope notice */}
-      <div className="p-3.5 rounded-lg bg-white border border-[#0B1524]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[12.5px]">
-        <div className="flex items-center gap-2.5 text-[#334155]">
-          <ShieldCheck className="w-4 h-4 text-[#0F6B5C] shrink-0" />
+      <div className="px-3.5 py-2.5 rounded-[6px] bg-[#F4F4F1] border border-[#0B1524]/8 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[12px]">
+        <div className="flex items-center gap-2 text-[#334155]">
+          <ShieldCheck className="w-3.5 h-3.5 text-[#0F6B5C] shrink-0" />
           <span>
             Viewing scope:{' '}
-            <strong className="text-[#0B1524]">
+            <strong className="text-[#0B1524] font-semibold">
               {activeRole === 'citizen'
                 ? 'Authorized public summaries & your own records'
                 : activeRole === 'agency'
                 ? 'Project workflow, parcel status & document records'
                 : 'Full administrative audit ledger'}
             </strong>{' '}
-            ({PORTAL_BY_ROLE.get(activeRole)?.shortTitle ?? activeRole}). Audit entries cannot be edited or deleted.
+            ({PORTAL_BY_ROLE.get(activeRole)?.shortTitle ?? activeRole}). Entries cannot be edited or deleted.
           </span>
         </div>
-        <span className="font-mono-num text-[11.5px] text-[#64748B] shrink-0">
+        <span className="font-mono-num text-[11px] text-[#64748B] shrink-0 whitespace-nowrap">
           Demo Records · Read-Only
         </span>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
-          <div className="flex items-center justify-between text-[12px] text-[#64748B]">
-            <span>Authorized Events</span>
-            <History className="w-4 h-4 text-[#0F6B5C]" />
-          </div>
-          <p className="font-display text-[26px] font-bold text-[#0B1524] mt-1.5 tabular-nums">
+      {/* Unified hairline KPI strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#0B1524]/8 border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
+        <div className="bg-white p-4">
+          <p className="text-[11.5px] font-medium text-[#5F6B7A]">Authorized Events</p>
+          <p className="font-display text-[22px] font-bold text-[#0B1524] mt-1 tabular-nums leading-tight">
             {authorizedRecords.length}
           </p>
-          <p className="text-[11.5px] text-[#5A6577] mt-0.5">Chronological immutable log</p>
+          <p className="text-[11px] text-[#64748B] mt-0.5">Chronological immutable log</p>
         </div>
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
-          <div className="flex items-center justify-between text-[12px] text-[#64748B]">
-            <span>Status Changes</span>
-            <Clock className="w-4 h-4 text-[#0F6B5C]" />
-          </div>
-          <p className="font-display text-[26px] font-bold text-[#0B1524] mt-1.5 tabular-nums">
+        <div className="bg-white p-4">
+          <p className="text-[11.5px] font-medium text-[#5F6B7A]">Status Changes</p>
+          <p className="font-display text-[22px] font-bold text-[#0B1524] mt-1 tabular-nums leading-tight">
             {statusCount}
           </p>
-          <p className="text-[11.5px] text-[#5A6577] mt-0.5">Parcel & notice transitions</p>
+          <p className="text-[11px] text-[#64748B] mt-0.5">Parcel &amp; notice transitions</p>
         </div>
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
-          <div className="flex items-center justify-between text-[12px] text-[#64748B]">
-            <span>Document Updates</span>
-            <FileText className="w-4 h-4 text-[#1D4ED8]" />
-          </div>
-          <p className="font-display text-[26px] font-bold text-[#0B1524] mt-1.5 tabular-nums">
+        <div className="bg-white p-4">
+          <p className="text-[11.5px] font-medium text-[#5F6B7A]">Document Updates</p>
+          <p className="font-display text-[22px] font-bold text-[#0B1524] mt-1 tabular-nums leading-tight">
             {docCount}
           </p>
-          <p className="text-[11.5px] text-[#5A6577] mt-0.5">Uploads, reviews & verifications</p>
+          <p className="text-[11px] text-[#64748B] mt-0.5">Uploads, reviews &amp; verifications</p>
         </div>
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
-          <div className="flex items-center justify-between text-[12px] text-[#64748B]">
-            <span>Project Milestones</span>
-            <UserCheck className="w-4 h-4 text-[#0B1524]" />
-          </div>
-          <p className="font-display text-[26px] font-bold text-[#0B1524] mt-1.5 tabular-nums">
+        <div className="bg-white p-4">
+          <p className="text-[11.5px] font-medium text-[#5F6B7A]">Project Milestones</p>
+          <p className="font-display text-[22px] font-bold text-[#0B1524] mt-1 tabular-nums leading-tight">
             {workflowCount}
           </p>
-          <p className="text-[11.5px] text-[#5A6577] mt-0.5">Stage approvals & scope updates</p>
+          <p className="text-[11px] text-[#64748B] mt-0.5">Stage approvals &amp; scope updates</p>
         </div>
       </div>
 
       {/* Category Distribution Chart */}
-      <div className="bg-white border border-[#0B1524]/10 rounded-lg p-5">
-        <div className="flex items-center justify-between gap-3 mb-4">
+      <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5">
+        <div className="flex items-center justify-between gap-3 mb-3.5">
           <div>
-            <h2 className="font-display text-[15px] font-bold text-[#0B1524]">
+            <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">
               Activity Breakdown by Operation Type
             </h2>
             <p className="text-[12px] text-[#5A6577] mt-0.5">
@@ -497,9 +481,9 @@ export const AuditTrailPage: React.FC = () => {
       </div>
 
       {/* Filters Toolbar */}
-      <div className="bg-white border border-[#0B1524]/10 rounded-lg p-3.5 flex flex-col lg:flex-row lg:items-center gap-2.5">
+      <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-2.5 flex flex-col lg:flex-row lg:items-center gap-2">
         <div className="relative flex-1 min-w-0">
-          <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
@@ -508,7 +492,7 @@ export const AuditTrailPage: React.FC = () => {
               setPage(1);
             }}
             placeholder="Search audit ID, action, user ID, parcel, document, or project..."
-            className="w-full h-9 pl-8 pr-3 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/10 rounded-md text-[#0B1524] placeholder:text-[#7A8594] focus:border-[#0F6B5C]"
+            className="w-full h-8 pl-8 pr-3 text-[12.5px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524] placeholder:text-[#7A8594] focus:border-[#0F6B5C]"
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -520,7 +504,7 @@ export const AuditTrailPage: React.FC = () => {
               setPage(1);
             }}
             aria-label="Filter by user"
-            className="h-9 px-2.5 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/10 rounded-md text-[#0B1524]"
+            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524]"
           >
             <option value="all">All Users</option>
             {actorOptions.map((name) => (
@@ -538,7 +522,7 @@ export const AuditTrailPage: React.FC = () => {
                 setPage(1);
               }}
               aria-label="Filter by role"
-              className="h-9 px-2.5 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/10 rounded-md text-[#0B1524]"
+              className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524]"
             >
               <option value="all">All Roles</option>
               <option value="admin">National Admin</option>
@@ -556,7 +540,7 @@ export const AuditTrailPage: React.FC = () => {
               setPage(1);
             }}
             aria-label="Filter by project"
-            className="h-9 px-2.5 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/10 rounded-md text-[#0B1524]"
+            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524]"
           >
             <option value="all">All Projects</option>
             {projectOptions.map(([code, title]) => (
@@ -574,7 +558,7 @@ export const AuditTrailPage: React.FC = () => {
                 setPage(1);
               }}
               aria-label="Filter by category"
-              className="h-9 px-2.5 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/10 rounded-md text-[#0B1524]"
+              className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524]"
             >
               <option value="all">All Categories</option>
               {Object.entries(AUDIT_CATEGORY_META).map(([k, v]) => (
@@ -589,7 +573,7 @@ export const AuditTrailPage: React.FC = () => {
             <button
               type="button"
               onClick={resetFilters}
-              className="h-9 px-2.5 rounded-md text-[12px] font-medium text-[#5A6577] hover:text-[#0B1524] hover:bg-[#F1F1EE] inline-flex items-center gap-1"
+              className="h-8 px-2.5 rounded-[4px] text-[12px] font-medium text-[#5A6577] hover:text-[#0B1524] hover:bg-[#F1F1EE] inline-flex items-center gap-1 whitespace-nowrap"
             >
               <RotateCcw className="w-3 h-3" />
               Reset
@@ -607,7 +591,7 @@ export const AuditTrailPage: React.FC = () => {
             <button
               type="button"
               onClick={resetFilters}
-              className="h-9 px-4 rounded-md bg-[#0B1524] text-white text-[13px] font-semibold inline-flex items-center gap-1.5"
+              className="h-8 px-3.5 rounded-[4px] bg-[#0B1524] text-white text-[12px] font-semibold inline-flex items-center gap-1.5"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset Filters
@@ -615,11 +599,11 @@ export const AuditTrailPage: React.FC = () => {
           }
         />
       ) : tab === 'timeline' ? (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {timelineGroups.map(([dateLabel, items]) => (
-            <div key={dateLabel} className="bg-white border border-[#0B1524]/10 rounded-lg overflow-hidden">
-              <div className="px-5 py-2.5 border-b border-[#0B1524]/8 bg-[#FCFCFB] flex items-center justify-between">
-                <span className="font-display text-[13px] font-bold text-[#0B1524]">{dateLabel}</span>
+            <div key={dateLabel} className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
+              <div className="px-4 py-2 border-b border-[#0B1524]/8 bg-[#F8F8F6] flex items-center justify-between">
+                <span className="font-display text-[12.5px] font-bold text-[#0B1524]">{dateLabel}</span>
                 <span className="font-mono-num text-[11px] text-[#64748B]">
                   {items.length} {items.length === 1 ? 'event' : 'events'}
                 </span>
@@ -672,12 +656,12 @@ export const AuditTrailPage: React.FC = () => {
           ))}
         </div>
       ) : (
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg overflow-hidden">
+        <div className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#0B1524]/8 bg-[#FAFAF8] text-[11.5px] font-semibold text-[#5F6B7A]">
-                  <th className="py-2.5 px-4 whitespace-nowrap">Timestamp / ID</th>
+                <tr className="border-b border-[#0B1524]/8 bg-[#F8F8F6] text-[11px] font-semibold text-[#5F6B7A]">
+                  <th className="py-2 px-3.5 whitespace-nowrap">Timestamp / ID</th>
                   <th className="py-2.5 px-4 whitespace-nowrap">Actor & Role</th>
                   <th className="py-2.5 px-4 whitespace-nowrap">Action / Category</th>
                   <th className="py-2.5 px-4 whitespace-nowrap">Record & Project</th>

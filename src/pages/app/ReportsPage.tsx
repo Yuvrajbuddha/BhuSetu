@@ -537,7 +537,7 @@ export const ReportsPage: React.FC = () => {
             <button
               type="button"
               onClick={handleExportStateSummary}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-[12.5px] font-medium bg-white border border-[#0B1524]/12 rounded-md text-[#0B1524] hover:bg-[#F5F5F2] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium bg-white border border-[#0B1524]/12 rounded-[4px] text-[#0B1524] hover:bg-[#F4F4F1] whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" />
               State Summary CSV
@@ -545,7 +545,7 @@ export const ReportsPage: React.FC = () => {
             <button
               type="button"
               onClick={handleExportRows}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#152338] whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" />
               Export Filtered CSV
@@ -555,8 +555,8 @@ export const ReportsPage: React.FC = () => {
       />
 
       {/* Clear Sample Analytics Disclaimer */}
-      <div className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-md bg-[#FFFBEB] border border-[#FDE68A] text-[12.5px] text-[#92400E]">
-        <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-[#B45309]" />
+      <div className="flex items-start gap-2.5 px-3.5 py-2 rounded-[6px] bg-[#FEFCE8] border border-[#FDE68A]/80 text-[12px] text-[#854D0E]">
+        <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#B45309]" />
         <p>
           <span className="font-semibold">Illustrative sample analytics only:</span> All state,
           district, financial, project, and grievance figures on this page come from a consistent
@@ -566,7 +566,7 @@ export const ReportsPage: React.FC = () => {
       </div>
 
       {/* 5-Filter Bar */}
-      <div className="bg-white border border-[#0B1524]/10 rounded-lg p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 items-end">
+      <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 items-end">
         <div>
           <label className="block text-[11px] font-semibold text-[#5F6B7A] mb-1">
             Financial Year
@@ -574,7 +574,7 @@ export const ReportsPage: React.FC = () => {
           <select
             value={fyFilter}
             onChange={(e) => setFyFilter(e.target.value as 'All' | FinancialYear)}
-            className="w-full px-2.5 py-1.5 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/12 rounded-md text-[#0B1524]"
+            className="w-full h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524]"
           >
             <option value="All">All Financial Years</option>
             {FINANCIAL_YEARS.map((fy) => (
@@ -590,7 +590,7 @@ export const ReportsPage: React.FC = () => {
           <select
             value={stateFilter}
             onChange={(e) => handleStateChange(e.target.value)}
-            className="w-full px-2.5 py-1.5 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/12 rounded-md text-[#0B1524]"
+            className="w-full h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524]"
           >
             <option value="All">All States (8)</option>
             {stateOptions.map((st) => (
@@ -606,7 +606,7 @@ export const ReportsPage: React.FC = () => {
           <select
             value={districtFilter}
             onChange={(e) => handleDistrictChange(e.target.value)}
-            className="w-full px-2.5 py-1.5 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/12 rounded-md text-[#0B1524]"
+            className="w-full h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524]"
           >
             <option value="All">All Districts</option>
             {districtOptions.map((d) => (
@@ -622,7 +622,7 @@ export const ReportsPage: React.FC = () => {
           <select
             value={projectFilter}
             onChange={(e) => setProjectFilter(e.target.value)}
-            className="w-full px-2.5 py-1.5 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/12 rounded-md text-[#0B1524]"
+            className="w-full h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524]"
           >
             <option value="All">All Projects</option>
             {projectOptions.map((p) => (
@@ -640,7 +640,7 @@ export const ReportsPage: React.FC = () => {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'All' | NationalAcqStatus)}
-            className="w-full px-2.5 py-1.5 text-[12.5px] bg-[#FAFAF8] border border-[#0B1524]/12 rounded-md text-[#0B1524]"
+            className="w-full h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524]"
           >
             <option value="All">All Statuses</option>
             {NATIONAL_STATUSES.map((st) => (
@@ -655,7 +655,7 @@ export const ReportsPage: React.FC = () => {
           type="button"
           onClick={resetFilters}
           disabled={isDefaultFilters}
-          className="inline-flex items-center justify-center gap-1.5 h-[34px] px-3 text-[12.5px] font-medium bg-[#F5F5F2] border border-[#0B1524]/10 rounded-md text-[#334155] hover:text-[#0B1524] hover:bg-[#ECECE8] disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-1.5 h-8 px-3 text-[12px] font-medium bg-[#F4F4F1] border border-[#0B1524]/10 rounded-[4px] text-[#334155] hover:text-[#0B1524] hover:bg-[#EAEAE5] disabled:opacity-50"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           Reset Filters
@@ -670,7 +670,7 @@ export const ReportsPage: React.FC = () => {
             <button
               type="button"
               onClick={resetFilters}
-              className="px-4 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md"
+              className="h-8 px-3.5 text-[12px] font-semibold bg-[#0B1524] text-white rounded-[4px]"
             >
               Reset Filters
             </button>
@@ -680,7 +680,7 @@ export const ReportsPage: React.FC = () => {
         <>
           {/* Executive Summary Strip */}
           {insights && (
-            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="space-y-1">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0F6B5C]">
                   Executive Summary · {fyFilter === 'All' ? 'FY 2024–27 Combined' : fyFilter}
@@ -718,80 +718,80 @@ export const ReportsPage: React.FC = () => {
             </div>
           )}
 
-          {/* 8 Executive KPI Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
-              <p className="text-[12px] font-medium text-[#5F6B7A]">Total Land Parcels</p>
-              <p className="font-mono-num text-[22px] font-semibold text-[#0B1524] mt-1 tracking-tight">
+          {/* Unified 8-Cell Hairline KPI Matrix */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#0B1524]/8 border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
+            <div className="bg-white p-4">
+              <p className="text-[11.5px] font-medium text-[#5F6B7A]">Total Land Parcels</p>
+              <p className="font-mono-num text-[20px] font-semibold text-[#0B1524] mt-1 tracking-tight tabular-nums">
                 {kpis.totalParcels.toLocaleString('en-IN')}
               </p>
-              <p className="text-[11.5px] text-[#0F6B5C] mt-1 font-mono-num">
+              <p className="text-[11px] text-[#0F6B5C] mt-0.5 font-mono-num">
                 {kpis.verifiedPct.toFixed(1)}% ownership verified
               </p>
             </div>
 
-            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
-              <p className="text-[12px] font-medium text-[#5F6B7A]">Area Under Acquisition</p>
-              <p className="font-mono-num text-[22px] font-semibold text-[#0B1524] mt-1 tracking-tight">
+            <div className="bg-white p-4">
+              <p className="text-[11.5px] font-medium text-[#5F6B7A]">Area Under Acquisition</p>
+              <p className="font-mono-num text-[20px] font-semibold text-[#0B1524] mt-1 tracking-tight tabular-nums">
                 {kpis.areaUnderAcqHa.toLocaleString('en-IN', { maximumFractionDigits: 1 })} ha
               </p>
-              <p className="text-[11.5px] text-[#64748B] mt-1 font-mono-num">
+              <p className="text-[11px] text-[#64748B] mt-0.5 font-mono-num">
                 {kpis.areaAcquiredHa.toFixed(1)} ha acquired ({kpis.areaCompletionPct.toFixed(1)}%)
               </p>
             </div>
 
-            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
-              <p className="text-[12px] font-medium text-[#5F6B7A]">Compensation Expenditure</p>
-              <p className="font-mono-num text-[22px] font-semibold text-[#0F6B5C] mt-1 tracking-tight">
+            <div className="bg-white p-4">
+              <p className="text-[11.5px] font-medium text-[#5F6B7A]">Compensation Expenditure</p>
+              <p className="font-mono-num text-[20px] font-semibold text-[#0F6B5C] mt-1 tracking-tight tabular-nums">
                 {formatINRFromCr(kpis.compDisbursedCr)}
               </p>
-              <p className="text-[11.5px] text-[#64748B] mt-1 font-mono-num">
+              <p className="text-[11px] text-[#64748B] mt-0.5 font-mono-num">
                 {kpis.disbPct.toFixed(1)}% of {formatINRFromCr(kpis.compAssessedCr)} assessed
               </p>
             </div>
 
-            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
-              <p className="text-[12px] font-medium text-[#5F6B7A]">Pending Compensation</p>
-              <p className="font-mono-num text-[22px] font-semibold text-[#B45309] mt-1 tracking-tight">
+            <div className="bg-white p-4">
+              <p className="text-[11.5px] font-medium text-[#5F6B7A]">Pending Compensation</p>
+              <p className="font-mono-num text-[20px] font-semibold text-[#B45309] mt-1 tracking-tight tabular-nums">
                 {formatINRFromCr(kpis.compPendingCr)}
               </p>
-              <p className="text-[11.5px] text-[#64748B] mt-1">Awaiting approval or release</p>
+              <p className="text-[11px] text-[#64748B] mt-0.5">Awaiting approval or release</p>
             </div>
 
-            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
-              <p className="text-[12px] font-medium text-[#5F6B7A]">Completed Projects</p>
-              <p className="font-mono-num text-[22px] font-semibold text-[#0F6B5C] mt-1 tracking-tight">
+            <div className="bg-white p-4">
+              <p className="text-[11.5px] font-medium text-[#5F6B7A]">Completed Projects</p>
+              <p className="font-mono-num text-[20px] font-semibold text-[#0F6B5C] mt-1 tracking-tight tabular-nums">
                 {kpis.projectsCompleted}
-                <span className="text-[14px] font-normal text-[#64748B]">
+                <span className="text-[13px] font-normal text-[#64748B]">
                   {' '}
                   / {kpis.totalProjectEntries}
                 </span>
               </p>
-              <p className="text-[11.5px] text-[#64748B] mt-1">Handover &amp; closure recorded</p>
+              <p className="text-[11px] text-[#64748B] mt-0.5">Handover &amp; closure recorded</p>
             </div>
 
-            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
-              <p className="text-[12px] font-medium text-[#5F6B7A]">Delayed Projects</p>
-              <p className="font-mono-num text-[22px] font-semibold text-[#B91C1C] mt-1 tracking-tight">
+            <div className="bg-white p-4">
+              <p className="text-[11.5px] font-medium text-[#5F6B7A]">Delayed Projects</p>
+              <p className="font-mono-num text-[20px] font-semibold text-[#B91C1C] mt-1 tracking-tight tabular-nums">
                 {kpis.projectsDelayed}
               </p>
-              <p className="text-[11.5px] text-[#64748B] mt-1">Beyond target schedule</p>
+              <p className="text-[11px] text-[#64748B] mt-0.5">Beyond target schedule</p>
             </div>
 
-            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
-              <p className="text-[12px] font-medium text-[#5F6B7A]">Pending Verification</p>
-              <p className="font-mono-num text-[22px] font-semibold text-[#2563EB] mt-1 tracking-tight">
+            <div className="bg-white p-4">
+              <p className="text-[11.5px] font-medium text-[#5F6B7A]">Pending Verification</p>
+              <p className="font-mono-num text-[20px] font-semibold text-[#2563EB] mt-1 tracking-tight tabular-nums">
                 {kpis.pendingVerification.toLocaleString('en-IN')}
               </p>
-              <p className="text-[11.5px] text-[#64748B] mt-1">Parcels awaiting title sign-off</p>
+              <p className="text-[11px] text-[#64748B] mt-0.5">Parcels awaiting title sign-off</p>
             </div>
 
-            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
-              <p className="text-[12px] font-medium text-[#5F6B7A]">Grievance Resolution</p>
-              <p className="font-mono-num text-[22px] font-semibold text-[#0B1524] mt-1 tracking-tight">
+            <div className="bg-white p-4">
+              <p className="text-[11.5px] font-medium text-[#5F6B7A]">Grievance Resolution</p>
+              <p className="font-mono-num text-[20px] font-semibold text-[#0B1524] mt-1 tracking-tight tabular-nums">
                 {kpis.grvClosurePct.toFixed(1)}%
               </p>
-              <p className="text-[11.5px] text-[#64748B] mt-1 font-mono-num">
+              <p className="text-[11px] text-[#64748B] mt-0.5 font-mono-num">
                 {kpis.grievancesResolved}/{kpis.grievancesTotal} closed · avg{' '}
                 {kpis.avgResolutionDays.toFixed(0)}d
               </p>
@@ -800,10 +800,10 @@ export const ReportsPage: React.FC = () => {
 
           {/* Row 1: India State Map + Acquisition Status Distribution */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div className="lg:col-span-7 bg-white border border-[#0B1524]/10 rounded-lg p-5 space-y-3">
+            <div className="lg:col-span-7 bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h2 className="font-display text-[15.5px] font-bold text-[#0B1524]">
+                  <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">
                     India State-Wise Acquisition Map
                   </h2>
                   <p className="text-[12px] text-[#5F6B7A]">
@@ -828,9 +828,9 @@ export const ReportsPage: React.FC = () => {
               />
             </div>
 
-            <div className="lg:col-span-5 bg-white border border-[#0B1524]/10 rounded-lg p-5 flex flex-col">
+            <div className="lg:col-span-5 bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5 flex flex-col">
               <div>
-                <h2 className="font-display text-[15.5px] font-bold text-[#0B1524]">
+                <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">
                   Acquisition Status Distribution
                 </h2>
                 <p className="text-[12px] text-[#5F6B7A] mt-0.5">
@@ -884,10 +884,10 @@ export const ReportsPage: React.FC = () => {
 
           {/* Row 2: State/District Comparison + Compensation Distribution */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-5">
+            <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
-                  <h2 className="font-display text-[15.5px] font-bold text-[#0B1524]">
+                  <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">
                     {compareMode === 'state' ? 'State' : 'District'} Land Acquisition Comparison
                   </h2>
                   <p className="text-[12px] text-[#5F6B7A]">
@@ -960,10 +960,10 @@ export const ReportsPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-5">
+            <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
-                  <h2 className="font-display text-[15.5px] font-bold text-[#0B1524]">
+                  <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">
                     Compensation Distribution (₹ Cr)
                   </h2>
                   <p className="text-[12px] text-[#5F6B7A]">
@@ -1030,8 +1030,8 @@ export const ReportsPage: React.FC = () => {
 
           {/* Row 3: Monthly Acquisition Progress + Project Completion Trends + Grievance Resolution Trends */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-5">
-              <h2 className="font-display text-[15px] font-bold text-[#0B1524]">
+            <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5">
+              <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">
                 Monthly Acquisition Progress
               </h2>
               <p className="text-[12px] text-[#5F6B7A] mt-0.5 mb-3">
@@ -1073,8 +1073,8 @@ export const ReportsPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-5">
-              <h2 className="font-display text-[15px] font-bold text-[#0B1524]">
+            <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5">
+              <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">
                 Project Completion Trends
               </h2>
               <p className="text-[12px] text-[#5F6B7A] mt-0.5 mb-3">
@@ -1134,8 +1134,8 @@ export const ReportsPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-white border border-[#0B1524]/10 rounded-lg p-5">
-              <h2 className="font-display text-[15px] font-bold text-[#0B1524]">
+            <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5">
+              <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">
                 Grievance Resolution Trends
               </h2>
               <p className="text-[12px] text-[#5F6B7A] mt-0.5 mb-3">
@@ -1187,17 +1187,17 @@ export const ReportsPage: React.FC = () => {
           </div>
 
           {/* Sortable State-Wise Performance Table */}
-          <div className="bg-white border border-[#0B1524]/10 rounded-lg overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-[#0B1524]/8 bg-[#FCFCFB] flex flex-wrap items-center justify-between gap-2">
+          <div className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
+            <div className="px-4 py-3 border-b border-[#0B1524]/8 bg-[#F8F8F6] flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-display text-[15px] font-bold text-[#0B1524]">
+                <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">
                   State-Wise Acquisition Statistics (Demo)
                 </h2>
                 <p className="text-[12px] text-[#5F6B7A]">
                   Click any column header to sort, or click a state row to filter all charts.
                 </p>
               </div>
-              <span className="font-mono-num text-[11.5px] text-[#64748B]">
+              <span className="font-mono-num text-[11px] text-[#64748B]">
                 {stateRows.length} {stateRows.length === 1 ? 'state' : 'states'} ·{' '}
                 {filteredRecords.length} project entries
               </span>
@@ -1205,7 +1205,7 @@ export const ReportsPage: React.FC = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#0B1524]/8 bg-[#FAFAF8]">
+                  <tr className="border-b border-[#0B1524]/8 bg-[#F8F8F6]">
                     <SortableTh
                       label="State"
                       sortKey="state"

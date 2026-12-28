@@ -8,29 +8,35 @@
 
   --color-navy-950: #070E18;
   --color-navy-900: #0B1524;
-  --color-navy-800: #152338;
-  --color-navy-700: #23334B;
+  --color-navy-800: #162336;
+  --color-navy-700: #24344D;
 
-  --color-paper-50: #FAF9F6;
-  --color-paper-100: #F5F5F2;
-  --color-paper-200: #E7E6E1;
+  --color-paper-50: #FBFBFA;
+  --color-paper-100: #F6F6F4;
+  --color-paper-200: #E8E8E4;
 
   --color-teal-700: #0B5448;
   --color-teal-600: #0F6B5C;
   --color-teal-500: #14806E;
-  --color-teal-100: #E8F2EF;
+  --color-teal-100: #E7F2EF;
   --color-teal-50: #F2F7F5;
 }
 
 :root {
   color-scheme: light;
   font-family: var(--font-sans);
-  background-color: #FAF9F6;
+  background-color: #F8F8F6;
   color: #0B1524;
   scroll-behavior: smooth;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  --surface-canvas: #F8F8F6;
+  --surface-panel: #FFFFFF;
+  --surface-subtle: #F3F3F0;
+  --border-hairline: rgba(11, 21, 36, 0.085);
+  --border-strong: rgba(11, 21, 36, 0.16);
 }
 
 h1, h2, h3, h4, .font-display {
@@ -46,14 +52,21 @@ h1, h2, h3, h4, .font-display {
   font-variant-numeric: tabular-nums;
 }
 
+/* Unified flat enterprise panel & hairline utilities */
+.panel-surface {
+  background-color: var(--surface-panel);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+}
+
 /* Subtle architectural skeleton shimmer */
 @keyframes bhusetu-pulse {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.55; }
+  50% { opacity: 0.5; }
 }
 .skeleton-block {
   background-color: #ECECE8;
-  border-radius: 4px;
+  border-radius: 3px;
   animation: bhusetu-pulse 1.5s ease-in-out infinite;
 }
 
@@ -66,22 +79,22 @@ h1, h2, h3, h4, .font-display {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(11, 21, 36, 0.14);
+  background: rgba(11, 21, 36, 0.13);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(11, 21, 36, 0.28);
+  background: rgba(11, 21, 36, 0.25);
 }
 
 /* Refined Leaflet map container styling */
 .leaflet-container {
   font-family: var(--font-sans);
-  background-color: #ECECE8;
+  background-color: #EEEEEB;
   z-index: 1;
 }
 .leaflet-control-zoom {
-  border: 1px solid rgba(11, 21, 36, 0.14) !important;
-  box-shadow: 0 1px 4px rgba(11, 21, 36, 0.06) !important;
+  border: 1px solid rgba(11, 21, 36, 0.12) !important;
+  box-shadow: none !important;
   border-radius: 6px !important;
   overflow: hidden;
 }
@@ -89,13 +102,13 @@ h1, h2, h3, h4, .font-display {
   background-color: #FFFFFF !important;
   color: #0B1524 !important;
   border-bottom: 1px solid rgba(11, 21, 36, 0.08) !important;
-  width: 32px !important;
-  height: 32px !important;
-  line-height: 32px !important;
-  font-size: 15px !important;
+  width: 30px !important;
+  height: 30px !important;
+  line-height: 30px !important;
+  font-size: 14px !important;
 }
 .leaflet-control-zoom a:hover {
-  background-color: #F5F5F2 !important;
+  background-color: #F6F6F4 !important;
 }
 .leaflet-control-attribution {
   background: rgba(255, 255, 255, 0.92) !important;
@@ -106,13 +119,13 @@ h1, h2, h3, h4, .font-display {
 }
 .leaflet-tooltip.bhusetu-parcel-tooltip {
   background-color: #0B1524;
-  color: #FAF9F6;
+  color: #FBFBFA;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 6px;
-  padding: 7px 10px;
+  padding: 6px 10px;
   font-family: var(--font-sans);
   font-size: 12px;
-  box-shadow: 0 8px 24px rgba(11, 21, 36, 0.18);
+  box-shadow: 0 6px 20px rgba(11, 21, 36, 0.16);
 }
 .leaflet-tooltip.bhusetu-parcel-tooltip::before {
   border-top-color: #0B1524;
@@ -124,7 +137,7 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid rgba(15, 107, 92, 0.45);
+  outline: 2px solid rgba(15, 107, 92, 0.42);
   outline-offset: 1px;
 }
 

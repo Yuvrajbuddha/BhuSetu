@@ -264,14 +264,14 @@ export const ProjectDetailPage: React.FC = () => {
           <>
             <Link
               to="/app/projects"
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-[12.5px] font-medium bg-white border border-[#0B1524]/12 rounded-md text-[#0B1524] hover:bg-[#F5F5F2] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium bg-white border border-[#0B1524]/12 rounded-[4px] text-[#0B1524] hover:bg-[#F4F4F1] whitespace-nowrap"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               All Projects
             </Link>
             <Link
               to={`/app/audit?project=${encodeURIComponent(project.code)}`}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-[12.5px] font-medium bg-white border border-[#0B1524]/12 rounded-md text-[#0F6B5C] hover:bg-[#EFF5F3] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium bg-white border border-[#0B1524]/12 rounded-[4px] text-[#0F6B5C] hover:bg-[#EFF5F3] whitespace-nowrap"
             >
               <Clock className="w-3.5 h-3.5" />
               Audit History
@@ -279,7 +279,7 @@ export const ProjectDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/app/map')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#152338] whitespace-nowrap"
             >
               <MapIcon className="w-3.5 h-3.5" />
               View on GIS Map
@@ -289,8 +289,8 @@ export const ProjectDetailPage: React.FC = () => {
       />
 
       {/* Configurable Compliance Notice */}
-      <div className="flex items-start sm:items-center gap-2.5 px-3.5 py-2.5 bg-white border border-[#0B1524]/10 rounded-lg text-[12px] text-[#475569]">
-        <ShieldCheck className="w-4 h-4 text-[#0F6B5C] shrink-0 mt-0.5 sm:mt-0" />
+      <div className="flex items-start sm:items-center gap-2.5 px-3.5 py-2 bg-[#F4F4F1] border border-[#0B1524]/8 rounded-[6px] text-[12px] text-[#475569]">
+        <ShieldCheck className="w-3.5 h-3.5 text-[#0F6B5C] shrink-0 mt-0.5 sm:mt-0" />
         <span>
           <strong className="font-semibold text-[#0B1524]">Configurable compliance note:</strong>{' '}
           {workflow.complianceProfile}. Mandatory stage gates shown here prevent skipping steps in
@@ -298,43 +298,43 @@ export const ProjectDetailPage: React.FC = () => {
         </span>
       </div>
 
-      {/* Project Overview KPI Strip */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
+      {/* Unified hairline KPI strip */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-px bg-[#0B1524]/8 border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
+        <div className="bg-white p-3.5 sm:p-4">
           <p className="text-[11px] font-medium text-[#5F6B7A]">Project ID</p>
           <p className="font-mono-num text-[14px] font-semibold text-[#0B1524] mt-1">
             {project.code}
           </p>
           <p className="text-[11px] text-[#64748B] mt-0.5">{project.sector}</p>
         </div>
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
+        <div className="bg-white p-3.5 sm:p-4">
           <p className="text-[11px] font-medium text-[#5F6B7A]">Location</p>
           <p className="text-[14px] font-semibold text-[#0B1524] mt-1">
             {project.districts.join(', ')}
           </p>
           <p className="text-[11px] text-[#64748B] mt-0.5">{project.state}</p>
         </div>
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
+        <div className="bg-white p-3.5 sm:p-4">
           <p className="text-[11px] font-medium text-[#5F6B7A]">Land Area</p>
-          <p className="font-mono-num text-[14px] font-semibold text-[#0B1524] mt-1">
+          <p className="font-mono-num text-[14px] font-semibold text-[#0B1524] mt-1 tabular-nums">
             {project.areaAcquiredHa.toFixed(1)} / {project.areaRequiredHa.toFixed(1)} ha
           </p>
           <p className="text-[11px] text-[#64748B] mt-0.5">
             {project.totalParcelsTarget} target parcels
           </p>
         </div>
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4">
+        <div className="bg-white p-3.5 sm:p-4">
           <p className="text-[11px] font-medium text-[#5F6B7A]">Budget (Demo)</p>
-          <p className="font-mono-num text-[14px] font-semibold text-[#0B1524] mt-1">
+          <p className="font-mono-num text-[14px] font-semibold text-[#0B1524] mt-1 tabular-nums">
             {formatINRFromCr(project.budgetDisbursedCr)}
           </p>
           <p className="text-[11px] text-[#64748B] mt-0.5">
             of {formatINRFromCr(project.budgetAllocatedCr)} allocated
           </p>
         </div>
-        <div className="bg-white border border-[#0B1524]/10 rounded-lg p-4 col-span-2 md:col-span-1">
+        <div className="bg-white p-3.5 sm:p-4 col-span-2 md:col-span-1">
           <p className="text-[11px] font-medium text-[#5F6B7A]">Current Lifecycle</p>
-          <p className="font-mono-num text-[14px] font-semibold text-[#0F6B5C] mt-1">
+          <p className="font-mono-num text-[14px] font-semibold text-[#0F6B5C] mt-1 tabular-nums">
             {completedCount}/12 done ({lifecyclePct}%)
           </p>
           <p className="text-[11px] text-[#64748B] mt-0.5">Target {project.targetCompletion}</p>
@@ -343,7 +343,7 @@ export const ProjectDetailPage: React.FC = () => {
 
       {/* Acquisition Purpose & Stakeholders */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-7 bg-white border border-[#0B1524]/10 rounded-lg p-5">
+        <div className="lg:col-span-7 bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5">
           <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]">
             Acquisition Purpose &amp; Scope
           </p>
