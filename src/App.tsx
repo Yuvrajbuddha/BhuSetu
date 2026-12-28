@@ -33,6 +33,9 @@ const ProjectsPage = lazy(() =>
 const ProjectDetailPage = lazy(() =>
   import('./pages/app/ProjectDetailPage').then((m) => ({ default: m.ProjectDetailPage }))
 );
+const WorkflowTrackingPage = lazy(() =>
+  import('./pages/app/WorkflowTrackingPage').then((m) => ({ default: m.WorkflowTrackingPage }))
+);
 const VerificationPage = lazy(() =>
   import('./pages/app/VerificationPage').then((m) => ({ default: m.VerificationPage }))
 );
@@ -139,6 +142,14 @@ const AppShell: React.FC = () => {
               element={
                 <ProtectedRoute allowedRoles={['admin', 'state_admin', 'officer', 'agency']}>
                   <ProjectDetailPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="workflow"
+              element={
+                <ProtectedRoute allowedRoles={['admin', 'state_admin', 'officer', 'agency']}>
+                  <WorkflowTrackingPage />
                 </ProtectedRoute>
               }
             />

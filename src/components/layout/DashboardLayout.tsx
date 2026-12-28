@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -6,6 +6,7 @@ import {
   FileSpreadsheet,
   Map as MapIcon,
   FolderKanban,
+  GitBranch,
   ShieldCheck,
   Bell,
   IndianRupee,
@@ -25,8 +26,6 @@ import {
   Search,
   CheckCheck,
   ArrowUpRight,
-  User,
-  UserCheck,
   History,
 } from 'lucide-react';
 import { BrandMark, BreadcrumbItem, Breadcrumbs } from '../shared/Primitives';
@@ -35,7 +34,13 @@ import { useBhuSetu } from '../../context/BhuSetuContext';
 import { AUTH_PORTALS, PORTAL_BY_ROLE, useAuth } from '../../context/AuthContext';
 import { UserRole } from '../../types/bhusetu';
 
-type NavGroupId = 'Overview' | 'Operations' | 'Governance';
+type NavGroupId =
+  | 'OVERVIEW'
+  | 'LAND MANAGEMENT'
+  | 'ACQUISITION'
+  | 'OPERATIONS'
+  | 'INSIGHTS'
+  | 'SYSTEM';
 
 interface NavEntry {
   label: string;
@@ -46,24 +51,41 @@ interface NavEntry {
   group: NavGroupId;
 }
 
+interface FloatingTooltipState {
+  label: string;
+  count?: number;
+  top: number;
+  left: number;
+}
+
 const COLLAPSE_KEY = 'bhusetu_sidebar_collapsed';
-const GROUPS_KEY = 'bhusetu_sidebar_groups_v1';
+const GROUPS_KEY = 'bhusetu_sidebar_groups_v2';
+
+const GROUP_ORDER: NavGroupId[] = [
+  'OVERVIEW',
+  'LAND MANAGEMENT',
+  'ACQUISITION',
+  'OPERATIONS',
+  'INSIGHTS',
+  'SYSTEM',
+];
 
 const ROUTE_META: Record<string, { group: string; label: string }> = {
   '/app': { group: 'Overview', label: 'Dashboard' },
-  '/app/map': { group: 'Overview', label: 'GIS Land Map' },
-  '/app/records': { group: 'Operations', label: 'Land Records' },
-  '/app/projects': { group: 'Operations', label: 'Projects' },
-  '/app/verification': { group: 'Operations', label: 'Verification' },
-  '/app/compensation': { group: 'Operations', label: 'Compensation' },
-  '/app/documents': { group: 'Operations', label: 'Documents' },
+  '/app/records': { group: 'Land Management', label: 'Land Records' },
+  '/app/map': { group: 'Land Management', label: 'GIS Land Map' },
+  '/app/verification': { group: 'Land Management', label: 'Ownership Verification' },
+  '/app/projects': { group: 'Acquisition', label: 'Acquisition Projects' },
+  '/app/workflow': { group: 'Acquisition', label: 'Workflow Tracking' },
+  '/app/compensation': { group: 'Acquisition', label: 'Compensation' },
+  '/app/documents': { group: 'Operations', label: 'Document Management' },
+  '/app/notifications': { group: 'Operations', label: 'Notifications' },
   '/app/grievances': { group: 'Operations', label: 'Grievances' },
-  '/app/notifications': { group: 'Governance', label: 'Notifications' },
-  '/app/reports': { group: 'Governance', label: 'Analytics' },
-  '/app/audit': { group: 'Governance', label: 'Audit Trail' },
-  '/app/users': { group: 'Governance', label: 'Users' },
-  '/app/profile': { group: 'Governance', label: 'Profile' },
-  '/app/settings': { group: 'Governance', label: 'Settings' },
+  '/app/reports': { group: 'Insights', label: 'Reports & Analytics' },
+  '/app/audit': { group: 'Insights', label: 'Audit Trail' },
+  '/app/users': { group: 'System', label: 'User Management' },
+  '/app/settings': { group: 'System', label: 'Settings' },
+  '/app/profile': { group: 'Account', label: 'Profile & Session' },
 };
 
 export const DashboardLayout: React.FC = () => {
@@ -85,7 +107,6 @@ export const DashboardLayout: React.FC = () => {
   const displayName = user?.name ?? currentProfile.name;
   const displayDesignation = user?.designation ?? currentProfile.designation;
   const displayEmail = user?.email ?? currentProfile.email;
-  const displayJurisdiction = user?.jurisdiction ?? currentProfile.jurisdiction;
   const displayShortRole = PORTAL_BY_ROLE.get(displayRole)?.shortTitle ?? currentProfile.shortLabel;
 
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -104,10 +125,11 @@ export const DashboardLayout: React.FC = () => {
       return {};
     }
   });
-  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [portalMenuOpen, setPortalMenuOpen] = useState(false);
   const [notifMenuOpen, setNotifMenuOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [tooltip, setTooltip] = useState<FloatingTooltipState | null>(null);
   const commandInputRef = useRef<HTMLInputElement | null>(null);
 
   const location = useLocation();
@@ -119,6 +141,7 @@ export const DashboardLayout: React.FC = () => {
     } catch {
       // ignore storage error
     }
+    setTooltip(null);
   }, [collapsed]);
 
   useEffect(() => {
@@ -129,18 +152,19 @@ export const DashboardLayout: React.FC = () => {
     }
   }, [closedGroups]);
 
-  // Global Cmd/Ctrl + K command palette shortcut
+  // Global Cmd/Ctrl + K command palette shortcut + Escape handler
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setCommandOpen((v) => !v);
         setNotifMenuOpen(false);
-        setProfileMenuOpen(false);
+        setPortalMenuOpen(false);
       } else if (e.key === 'Escape') {
         setCommandOpen(false);
         setNotifMenuOpen(false);
-        setProfileMenuOpen(false);
+        setPortalMenuOpen(false);
+        setMobileOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -155,6 +179,28 @@ export const DashboardLayout: React.FC = () => {
     setSearchQuery('');
     return undefined;
   }, [commandOpen]);
+
+  // Hide tooltip on scroll or route change
+  useEffect(() => {
+    setTooltip(null);
+  }, [location.pathname]);
+
+  const showCollapsedTooltip = useCallback(
+    (e: React.MouseEvent<HTMLElement> | React.FocusEvent<HTMLElement>, label: string, count?: number) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      setTooltip({
+        label,
+        count,
+        top: rect.top + rect.height / 2,
+        left: rect.right + 10,
+      });
+    },
+    []
+  );
+
+  const hideTooltip = useCallback(() => {
+    setTooltip(null);
+  }, []);
 
   const unreadNotifications = useMemo(
     () =>
@@ -193,70 +239,66 @@ export const DashboardLayout: React.FC = () => {
 
   const navItems: NavEntry[] = useMemo(
     () => [
+      // OVERVIEW
       {
         label: 'Dashboard',
         to: '/app',
         icon: LayoutDashboard,
         roles: ['admin', 'state_admin', 'officer', 'citizen', 'agency'],
-        group: 'Overview',
+        group: 'OVERVIEW',
       },
-      {
-        label: 'GIS Map',
-        to: '/app/map',
-        icon: MapIcon,
-        roles: ['admin', 'state_admin', 'officer', 'citizen', 'agency'],
-        group: 'Overview',
-      },
-      {
-        label: 'Citizen Portal',
-        to: '/citizen',
-        icon: User,
-        roles: ['admin', 'state_admin', 'officer', 'citizen'],
-        group: 'Overview',
-      },
+      // LAND MANAGEMENT
       {
         label: displayRole === 'citizen' ? 'My Land Records' : 'Land Records',
         to: '/app/records',
         icon: FileSpreadsheet,
         roles: ['admin', 'state_admin', 'officer', 'citizen', 'agency'],
-        group: 'Operations',
+        group: 'LAND MANAGEMENT',
       },
       {
-        label: 'Projects',
-        to: '/app/projects',
-        icon: FolderKanban,
-        roles: ['admin', 'state_admin', 'officer', 'agency'],
-        group: 'Operations',
+        label: 'GIS Land Map',
+        to: '/app/map',
+        icon: MapIcon,
+        roles: ['admin', 'state_admin', 'officer', 'citizen', 'agency'],
+        group: 'LAND MANAGEMENT',
       },
       {
-        label: 'Verification',
+        label: 'Ownership Verification',
         to: '/app/verification',
         icon: ShieldCheck,
         roles: ['admin', 'state_admin', 'officer'],
         count: pendingVerCount || undefined,
-        group: 'Operations',
+        group: 'LAND MANAGEMENT',
+      },
+      // ACQUISITION
+      {
+        label: 'Acquisition Projects',
+        to: '/app/projects',
+        icon: FolderKanban,
+        roles: ['admin', 'state_admin', 'officer', 'agency'],
+        group: 'ACQUISITION',
+      },
+      {
+        label: 'Workflow Tracking',
+        to: '/app/workflow',
+        icon: GitBranch,
+        roles: ['admin', 'state_admin', 'officer', 'agency'],
+        group: 'ACQUISITION',
       },
       {
         label: 'Compensation',
         to: '/app/compensation',
         icon: IndianRupee,
         roles: ['admin', 'state_admin', 'officer', 'citizen'],
-        group: 'Operations',
+        group: 'ACQUISITION',
       },
+      // OPERATIONS
       {
-        label: 'Documents',
+        label: 'Document Management',
         to: '/app/documents',
         icon: FileText,
         roles: ['admin', 'state_admin', 'officer', 'citizen', 'agency'],
-        group: 'Operations',
-      },
-      {
-        label: 'Grievances',
-        to: '/app/grievances',
-        icon: MessageSquareWarning,
-        roles: ['admin', 'state_admin', 'officer', 'citizen'],
-        count: openGrievanceCount || undefined,
-        group: 'Operations',
+        group: 'OPERATIONS',
       },
       {
         label: 'Notifications',
@@ -264,58 +306,60 @@ export const DashboardLayout: React.FC = () => {
         icon: Bell,
         roles: ['admin', 'state_admin', 'officer', 'citizen', 'agency'],
         count: unreadNotifications.length || undefined,
-        group: 'Governance',
+        group: 'OPERATIONS',
       },
       {
-        label: 'Analytics',
+        label: 'Grievances',
+        to: '/app/grievances',
+        icon: MessageSquareWarning,
+        roles: ['admin', 'state_admin', 'officer', 'citizen'],
+        count: openGrievanceCount || undefined,
+        group: 'OPERATIONS',
+      },
+      // INSIGHTS
+      {
+        label: 'Reports & Analytics',
         to: '/app/reports',
         icon: BarChart3,
         roles: ['admin', 'state_admin', 'officer', 'agency'],
-        group: 'Governance',
+        group: 'INSIGHTS',
       },
       {
         label: 'Audit Trail',
         to: '/app/audit',
         icon: History,
         roles: ['admin', 'state_admin', 'officer', 'citizen', 'agency'],
-        group: 'Governance',
+        group: 'INSIGHTS',
       },
+      // SYSTEM
       {
-        label: 'Users',
+        label: 'User Management',
         to: '/app/users',
         icon: Users,
         roles: ['admin'],
-        group: 'Governance',
-      },
-      {
-        label: 'Profile',
-        to: '/app/profile',
-        icon: UserCheck,
-        roles: ['admin', 'state_admin', 'officer', 'citizen', 'agency'],
-        group: 'Governance',
+        group: 'SYSTEM',
       },
       {
         label: 'Settings',
         to: '/app/settings',
         icon: Settings,
         roles: ['admin', 'state_admin', 'officer', 'citizen', 'agency'],
-        group: 'Governance',
+        group: 'SYSTEM',
       },
     ],
     [displayRole, unreadNotifications.length, openGrievanceCount, pendingVerCount]
   );
 
-  const visibleGroups = useMemo(() => {
-    const order: NavGroupId[] = ['Overview', 'Operations', 'Governance'];
-    return order
-      .map((group) => ({
+  const visibleGroups = useMemo(
+    () =>
+      GROUP_ORDER.map((group) => ({
         group,
         items: navItems.filter((item) => item.group === group && item.roles.includes(displayRole)),
-      }))
-      .filter((g) => g.items.length > 0);
-  }, [navItems, displayRole]);
+      })).filter((g) => g.items.length > 0),
+    [navItems, displayRole]
+  );
 
-  // Keep active route's navigation group open automatically
+  // Keep the group containing the active route expanded automatically
   useEffect(() => {
     const active = navItems.find(
       (item) =>
@@ -339,7 +383,7 @@ export const DashboardLayout: React.FC = () => {
       const idOrCode = path.replace('/app/projects/', '').split('/')[0];
       const match = projects.find((p) => p.id === idOrCode || p.code === idOrCode);
       return [
-        { label: 'BhuSetu', to: '/app' },
+        { label: 'Acquisition', to: '/app/projects' },
         { label: 'Projects', to: '/app/projects' },
         { label: match ? match.code : idOrCode },
       ];
@@ -369,7 +413,7 @@ export const DashboardLayout: React.FC = () => {
     return {
       quickLinks: navItems
         .filter((item) => item.roles.includes(displayRole) && item.label.toLowerCase().includes(q))
-        .slice(0, 3),
+        .slice(0, 4),
       parcels: parcels
         .filter(
           (p) =>
@@ -416,28 +460,40 @@ export const DashboardLayout: React.FC = () => {
     setSearchQuery('');
   };
 
+  const handleLogout = async () => {
+    setMobileOpen(false);
+    setPortalMenuOpen(false);
+    await logout();
+    navigate('/login', { replace: true });
+  };
+
+  const isProfileActive = location.pathname === '/app/profile';
+
   const renderSidebarContent = (isCompact: boolean, isMobile = false) => (
-    <div className="h-full flex flex-col bg-white">
-      {/* Brand Row */}
+    <div className="h-full flex flex-col bg-white select-none">
+      {/* Top Logo & Collapse Control */}
       <div
-        className={`h-[52px] flex items-center border-b border-[#0B1524]/8 shrink-0 ${
-          isCompact ? 'justify-center px-2' : 'justify-between px-3.5'
+        className={`h-[50px] flex items-center border-b border-[#0B1524]/8 shrink-0 ${
+          isCompact ? 'justify-center px-1.5' : 'justify-between px-3'
         }`}
       >
         <Link
-          to="/"
+          to="/app"
           onClick={() => setMobileOpen(false)}
-          title="BhuSetu Home"
-          className="focus:outline-none"
+          onMouseEnter={isCompact ? (e) => showCollapsedTooltip(e, 'BhuSetu Home') : undefined}
+          onMouseLeave={isCompact ? hideTooltip : undefined}
+          aria-label="BhuSetu Dashboard"
+          className="focus:outline-none focus-visible:ring-1 focus-visible:ring-[#0F6B5C] rounded-[4px]"
         >
           <BrandMark compact iconOnly={isCompact} />
         </Link>
+
         {isMobile ? (
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            aria-label="Close sidebar"
-            className="p-1.5 text-[#64748B] hover:text-[#0B1524] hover:bg-[#F3F3F0] rounded-[4px]"
+            aria-label="Close navigation menu"
+            className="p-1.5 text-[#64748B] hover:text-[#0B1524] hover:bg-[#F3F3F0] rounded-[4px] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -450,15 +506,18 @@ export const DashboardLayout: React.FC = () => {
               title="Collapse sidebar"
               className="p-1 text-[#94A3B8] hover:text-[#0B1524] hover:bg-[#F3F3F0] rounded-[4px] transition-colors"
             >
-              <PanelLeftClose className="w-4 h-4" />
+              <PanelLeftClose className="w-[15px] h-[15px]" />
             </button>
           )
         )}
       </div>
 
-      {/* Collapsible Navigation Groups */}
+      {/* Scrollable Navigation Groups */}
       <nav
-        className={`flex-1 overflow-y-auto py-3 space-y-4 ${isCompact ? 'px-1.5' : 'px-2.5'}`}
+        onScroll={hideTooltip}
+        className={`flex-1 overflow-y-auto py-2.5 ${
+          isCompact ? 'px-1.5 space-y-2' : 'px-2 space-y-3'
+        }`}
         aria-label="Workspace navigation"
       >
         {visibleGroups.map(({ group, items }, gIdx) => {
@@ -470,18 +529,18 @@ export const DashboardLayout: React.FC = () => {
                   type="button"
                   onClick={() => toggleGroup(group)}
                   aria-expanded={isOpen}
-                  className="w-full flex items-center justify-between px-2 mb-1 text-[11px] font-medium text-[#7A8594] hover:text-[#0B1524] transition-colors"
+                  className="w-full flex items-center justify-between px-2 mb-0.5 py-0.5 text-[10px] font-semibold tracking-[0.06em] text-[#8590A0] hover:text-[#0B1524] transition-colors"
                 >
                   <span>{group}</span>
                   {isOpen ? (
-                    <ChevronDown className="w-3 h-3 text-[#9AA5B4]" />
+                    <ChevronDown className="w-2.5 h-2.5 text-[#A3ADBA]" />
                   ) : (
-                    <ChevronRight className="w-3 h-3 text-[#9AA5B4]" />
+                    <ChevronRight className="w-2.5 h-2.5 text-[#A3ADBA]" />
                   )}
                 </button>
               ) : (
                 gIdx > 0 && (
-                  <div className="mx-2 mb-2.5 border-t border-[#0B1524]/8" aria-hidden="true" />
+                  <div className="mx-2 mb-2 border-t border-[#0B1524]/8" aria-hidden="true" />
                 )
               )}
 
@@ -494,23 +553,43 @@ export const DashboardLayout: React.FC = () => {
                         key={item.to}
                         to={item.to}
                         end={item.to === '/app'}
-                        title={isCompact ? item.label : undefined}
                         onClick={() => setMobileOpen(false)}
+                        onMouseEnter={
+                          isCompact
+                            ? (e) => showCollapsedTooltip(e, item.label, item.count)
+                            : undefined
+                        }
+                        onMouseLeave={isCompact ? hideTooltip : undefined}
+                        onFocus={
+                          isCompact
+                            ? (e) => showCollapsedTooltip(e, item.label, item.count)
+                            : undefined
+                        }
+                        onBlur={isCompact ? hideTooltip : undefined}
+                        aria-label={isCompact ? item.label : undefined}
                         className={({ isActive }) =>
-                          `relative group flex items-center rounded-[4px] text-[13px] transition-colors ${
-                            isCompact ? 'justify-center h-9 w-9 mx-auto' : 'justify-between gap-2 h-8 px-2'
+                          `relative group flex items-center rounded-[4px] text-[12.5px] transition-colors duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#0F6B5C] ${
+                            isCompact
+                              ? 'justify-center h-8 w-8 mx-auto'
+                              : 'justify-between gap-2 h-[30px] pl-2.5 pr-2'
                           } ${
                             isActive
-                              ? 'bg-[#F1F1ED] text-[#0B1524] font-semibold'
-                              : 'text-[#526071] font-medium hover:text-[#0B1524] hover:bg-[#F7F7F4]'
+                              ? 'bg-[#EFF4F2] text-[#0B1524] font-semibold'
+                              : 'text-[#526071] font-medium hover:text-[#0B1524] hover:bg-[#F5F5F2]'
                           }`
                         }
                       >
                         {({ isActive }) => (
                           <>
-                            <span className="flex items-center gap-2.5 min-w-0">
+                            {isActive && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-full bg-[#0F6B5C]"
+                              />
+                            )}
+                            <span className="flex items-center gap-2 min-w-0">
                               <Icon
-                                className={`w-[15px] h-[15px] shrink-0 transition-colors ${
+                                className={`w-[15px] h-[15px] stroke-[1.75] shrink-0 transition-colors duration-150 ${
                                   isActive
                                     ? 'text-[#0F6B5C]'
                                     : 'text-[#7A8594] group-hover:text-[#0B1524]'
@@ -520,8 +599,8 @@ export const DashboardLayout: React.FC = () => {
                             </span>
                             {!isCompact && item.count !== undefined && (
                               <span
-                                className={`font-mono-num text-[11px] shrink-0 ${
-                                  isActive ? 'text-[#0B1524]' : 'text-[#7A8594]'
+                                className={`font-mono-num text-[10.5px] tabular-nums shrink-0 ${
+                                  isActive ? 'text-[#0B5448] font-semibold' : 'text-[#8590A0]'
                                 }`}
                               >
                                 {item.count}
@@ -530,7 +609,7 @@ export const DashboardLayout: React.FC = () => {
                             {isCompact && item.count !== undefined && (
                               <span
                                 aria-hidden="true"
-                                className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-[1px] bg-[#0F6B5C]"
+                                className="absolute top-1 right-1 w-1.5 h-1.5 rounded-[1px] bg-[#0F6B5C]"
                               />
                             )}
                           </>
@@ -545,30 +624,99 @@ export const DashboardLayout: React.FC = () => {
         })}
       </nav>
 
-      {/* Expand Toggle (when collapsed) */}
+      {/* Collapsed Expand Button */}
       {isCompact && !isMobile && (
-        <div className="px-2 py-2.5 border-t border-[#0B1524]/8 flex justify-center shrink-0">
+        <div className="px-1.5 py-2 border-t border-[#0B1524]/8 flex justify-center shrink-0">
           <button
             type="button"
             onClick={() => setCollapsed(false)}
+            onMouseEnter={(e) => showCollapsedTooltip(e, 'Expand sidebar')}
+            onMouseLeave={hideTooltip}
+            onFocus={(e) => showCollapsedTooltip(e, 'Expand sidebar')}
+            onBlur={hideTooltip}
             aria-label="Expand sidebar"
-            title="Expand sidebar"
-            className="p-1.5 text-[#64748B] hover:text-[#0B1524] hover:bg-[#F3F3F0] rounded-[4px] transition-colors"
+            className="h-8 w-8 inline-flex items-center justify-center text-[#64748B] hover:text-[#0B1524] hover:bg-[#F3F3F0] rounded-[4px] transition-colors"
           >
-            <PanelLeftOpen className="w-4 h-4" />
+            <PanelLeftOpen className="w-[15px] h-[15px] stroke-[1.75]" />
           </button>
         </div>
       )}
 
-      {/* Quiet Jurisdiction Footer */}
-      {!isCompact && (
-        <div className="px-3.5 py-2.5 border-t border-[#0B1524]/8 shrink-0">
-          <p className="text-[11.5px] font-medium text-[#0B1524] truncate">{displayJurisdiction}</p>
-          <p className="text-[11px] text-[#7A8594] mt-0.5 truncate">
-            {user?.authMode === 'demo' ? 'Demo environment' : 'Active session'}
-          </p>
-        </div>
-      )}
+      {/* Bottom Profile & Logout Dock */}
+      <div className="border-t border-[#0B1524]/8 shrink-0 p-2">
+        {isCompact ? (
+          <div className="flex flex-col items-center gap-1">
+            <Link
+              to="/app/profile"
+              onMouseEnter={(e) =>
+                showCollapsedTooltip(e, `${displayName} · Profile`)
+              }
+              onMouseLeave={hideTooltip}
+              onFocus={(e) =>
+                showCollapsedTooltip(e, `${displayName} · Profile`)
+              }
+              onBlur={hideTooltip}
+              aria-label="Profile & Session"
+              className={`w-8 h-8 rounded-[4px] inline-flex items-center justify-center text-[10.5px] font-semibold transition-colors ${
+                isProfileActive
+                  ? 'bg-[#0F6B5C] text-white'
+                  : 'bg-[#0B1524] text-white hover:bg-[#1A2940]'
+              }`}
+            >
+              {initials}
+            </Link>
+            <button
+              type="button"
+              onClick={handleLogout}
+              onMouseEnter={(e) => showCollapsedTooltip(e, 'Sign out')}
+              onMouseLeave={hideTooltip}
+              onFocus={(e) => showCollapsedTooltip(e, 'Sign out')}
+              onBlur={hideTooltip}
+              aria-label="Sign out"
+              className="w-8 h-8 rounded-[4px] inline-flex items-center justify-center text-[#64748B] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors"
+            >
+              <LogOut className="w-[15px] h-[15px] stroke-[1.75]" />
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between gap-1.5">
+            <Link
+              to="/app/profile"
+              onClick={() => setMobileOpen(false)}
+              className={`flex-1 min-w-0 flex items-center gap-2 px-1.5 py-1.5 rounded-[4px] transition-colors ${
+                isProfileActive
+                  ? 'bg-[#EFF4F2] text-[#0B1524]'
+                  : 'hover:bg-[#F5F5F2] text-[#0B1524]'
+              }`}
+            >
+              <span
+                className={`w-7 h-7 rounded-[4px] text-white text-[10.5px] font-semibold flex items-center justify-center shrink-0 ${
+                  isProfileActive ? 'bg-[#0F6B5C]' : 'bg-[#0B1524]'
+                }`}
+              >
+                {initials}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[12px] font-semibold text-[#0B1524] truncate leading-tight">
+                  {displayName}
+                </span>
+                <span className="block text-[10.5px] text-[#64748B] truncate leading-tight mt-0.5">
+                  {displayShortRole}
+                </span>
+              </span>
+            </Link>
+            <button
+              type="button"
+              onClick={handleLogout}
+              aria-label="Sign out"
+              title="Sign out"
+              className="h-7 w-7 inline-flex items-center justify-center rounded-[4px] text-[#64748B] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors shrink-0"
+            >
+              <LogOut className="w-[15px] h-[15px] stroke-[1.75]" />
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 
@@ -577,14 +725,14 @@ export const DashboardLayout: React.FC = () => {
       {/* Compact Collapsible Desktop Sidebar */}
       <motion.aside
         initial={false}
-        animate={{ width: collapsed ? 58 : 232 }}
+        animate={{ width: collapsed ? 56 : 218 }}
         transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
         className="hidden lg:block shrink-0 border-r border-[#0B1524]/8 sticky top-0 h-screen z-30 bg-white overflow-hidden"
       >
         {renderSidebarContent(collapsed, false)}
       </motion.aside>
 
-      {/* Mobile Sidebar Drawer */}
+      {/* Mobile & Tablet Slide-Over Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <div className="fixed inset-0 z-50 lg:hidden flex">
@@ -601,7 +749,7 @@ export const DashboardLayout: React.FC = () => {
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 w-[248px] max-w-[82vw] h-full border-r border-[#0B1524]/10 shadow-lg"
+              className="relative z-10 w-[236px] max-w-[82vw] h-full border-r border-[#0B1524]/10 shadow-lg"
             >
               {renderSidebarContent(false, true)}
             </motion.aside>
@@ -609,18 +757,40 @@ export const DashboardLayout: React.FC = () => {
         )}
       </AnimatePresence>
 
+      {/* Fixed Tooltip for Collapsed Sidebar (never clipped by overflow-hidden) */}
+      <AnimatePresence>
+        {collapsed && tooltip && (
+          <motion.div
+            initial={{ opacity: 0, x: -4 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -2 }}
+            transition={{ duration: 0.1 }}
+            style={{ top: tooltip.top, left: tooltip.left }}
+            className="hidden lg:flex items-center gap-2 fixed -translate-y-1/2 z-[100] pointer-events-none px-2.5 py-1.5 rounded-[4px] bg-[#0B1524] text-white text-[11.5px] font-medium whitespace-nowrap shadow-[0_6px_18px_-4px_rgba(11,21,36,0.35)]"
+            role="tooltip"
+          >
+            <span>{tooltip.label}</span>
+            {tooltip.count !== undefined && (
+              <span className="font-mono-num text-[10px] text-[#7FE0CE] font-semibold">
+                {tooltip.count}
+              </span>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Main Content Shell */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Clean Single-Row 52px Top Bar with Breadcrumbs */}
-        <header className="sticky top-0 z-20 h-[52px] bg-white border-b border-[#0B1524]/8 px-4 sm:px-6 lg:px-7 flex items-center justify-between gap-4">
+        {/* Clean Minimal 50px Top Bar */}
+        <header className="sticky top-0 z-20 h-[50px] bg-white border-b border-[#0B1524]/8 px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden p-1.5 -ml-1.5 text-[#0B1524] hover:bg-[#F3F3F0] rounded-[4px]"
+              className="lg:hidden p-1.5 -ml-1.5 text-[#0B1524] hover:bg-[#F3F3F0] rounded-[4px] transition-colors"
             >
-              <Menu className="w-4.5 h-4.5" />
+              <Menu className="w-4 h-4" />
             </button>
             <Breadcrumbs items={breadcrumbs} className="truncate" />
           </div>
@@ -640,13 +810,13 @@ export const DashboardLayout: React.FC = () => {
               </kbd>
             </button>
 
-            {/* Notifications Dropdown */}
+            {/* Quick Notifications Popover */}
             <div className="relative">
               <button
                 type="button"
                 onClick={() => {
                   setNotifMenuOpen((v) => !v);
-                  setProfileMenuOpen(false);
+                  setPortalMenuOpen(false);
                 }}
                 aria-label={`Notifications (${unreadNotifications.length} unread)`}
                 className={`relative h-8 w-8 inline-flex items-center justify-center rounded-[4px] border transition-colors ${
@@ -672,11 +842,11 @@ export const DashboardLayout: React.FC = () => {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: 2 }}
                       transition={{ duration: 0.12 }}
-                      className="absolute right-0 mt-1.5 w-[320px] max-w-[calc(100vw-2rem)] bg-white border border-[#0B1524]/12 rounded-[6px] shadow-[0_14px_32px_-12px_rgba(11,21,36,0.18)] z-40 overflow-hidden"
+                      className="absolute right-0 mt-1.5 w-[312px] max-w-[calc(100vw-2rem)] bg-white border border-[#0B1524]/12 rounded-[6px] shadow-[0_14px_32px_-12px_rgba(11,21,36,0.18)] z-40 overflow-hidden"
                     >
                       <div className="px-3.5 py-2.5 border-b border-[#0B1524]/8 flex items-center justify-between bg-[#FBFBFA]">
-                        <span className="text-[12.5px] font-semibold text-[#0B1524]">
-                          Notifications
+                        <span className="text-[12px] font-semibold text-[#0B1524]">
+                          Recent Notices
                         </span>
                         {unreadNotifications.length > 0 && (
                           <button
@@ -689,7 +859,7 @@ export const DashboardLayout: React.FC = () => {
                           </button>
                         )}
                       </div>
-                      <div className="divide-y divide-[#0B1524]/6 max-h-[280px] overflow-y-auto">
+                      <div className="divide-y divide-[#0B1524]/6 max-h-[260px] overflow-y-auto">
                         {roleNotifications.length === 0 ? (
                           <p className="py-7 text-center text-[12px] text-[#64748B]">
                             No notices for this role.
@@ -725,7 +895,7 @@ export const DashboardLayout: React.FC = () => {
                           onClick={() => setNotifMenuOpen(false)}
                           className="text-[11.5px] font-medium text-[#0F6B5C] hover:text-[#0B5448]"
                         >
-                          View all notifications
+                          Open notification center
                         </Link>
                       </div>
                     </motion.div>
@@ -734,54 +904,49 @@ export const DashboardLayout: React.FC = () => {
               </AnimatePresence>
             </div>
 
-            {/* Profile & Portal Switcher */}
+            {/* Compact Role / Portal Switcher */}
             <div className="relative">
               <button
                 type="button"
                 onClick={() => {
-                  setProfileMenuOpen((v) => !v);
+                  setPortalMenuOpen((v) => !v);
                   setNotifMenuOpen(false);
                 }}
-                aria-expanded={profileMenuOpen}
-                className={`h-8 pl-1.5 pr-2 inline-flex items-center gap-1.5 rounded-[4px] border transition-colors whitespace-nowrap shrink-0 ${
-                  profileMenuOpen
-                    ? 'bg-[#F3F3F0] border-[#0B1524]/18'
-                    : 'bg-white border-[#0B1524]/9 hover:border-[#0B1524]/18'
+                aria-expanded={portalMenuOpen}
+                className={`h-8 px-2.5 inline-flex items-center gap-1.5 rounded-[4px] border text-[12px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  portalMenuOpen
+                    ? 'bg-[#F3F3F0] border-[#0B1524]/18 text-[#0B1524]'
+                    : 'bg-white border-[#0B1524]/9 text-[#0B1524] hover:border-[#0B1524]/18'
                 }`}
               >
-                <span className="w-5 h-5 rounded-[3px] bg-[#0B1524] text-white text-[10px] font-semibold flex items-center justify-center shrink-0">
-                  {initials}
-                </span>
-                <span className="hidden sm:inline text-[12px] font-medium text-[#0B1524] max-w-[116px] truncate">
-                  {displayShortRole}
-                </span>
+                <span className="max-w-[120px] truncate">{displayShortRole}</span>
                 <ChevronDown className="w-3 h-3 text-[#7A8594] shrink-0" />
               </button>
 
               <AnimatePresence>
-                {profileMenuOpen && (
+                {portalMenuOpen && (
                   <>
-                    <div className="fixed inset-0 z-30" onClick={() => setProfileMenuOpen(false)} />
+                    <div className="fixed inset-0 z-30" onClick={() => setPortalMenuOpen(false)} />
                     <motion.div
                       initial={{ opacity: 0, y: 4 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: 2 }}
                       transition={{ duration: 0.12 }}
-                      className="absolute right-0 mt-1.5 w-68 bg-white border border-[#0B1524]/12 rounded-[6px] shadow-[0_14px_32px_-12px_rgba(11,21,36,0.18)] z-40 overflow-hidden"
+                      className="absolute right-0 mt-1.5 w-64 bg-white border border-[#0B1524]/12 rounded-[6px] shadow-[0_14px_32px_-12px_rgba(11,21,36,0.18)] z-40 overflow-hidden"
                     >
-                      <div className="px-3.5 py-3 border-b border-[#0B1524]/8 bg-[#FBFBFA]">
-                        <p className="text-[13px] font-semibold text-[#0B1524] truncate">
+                      <div className="px-3.5 py-2.5 border-b border-[#0B1524]/8 bg-[#FBFBFA]">
+                        <p className="text-[12px] font-semibold text-[#0B1524] truncate">
                           {displayName}
                         </p>
-                        <p className="text-[11.5px] text-[#5B6675] truncate">{displayDesignation}</p>
-                        <p className="font-mono-num text-[10.5px] text-[#7A8594] truncate mt-0.5">
+                        <p className="text-[11px] text-[#64748B] truncate">{displayDesignation}</p>
+                        <p className="font-mono-num text-[10.5px] text-[#8590A0] truncate mt-0.5">
                           {displayEmail}
                         </p>
                       </div>
 
-                      <div className="p-1 border-b border-[#0B1524]/8">
-                        <p className="px-2.5 py-1 text-[11px] font-medium text-[#7A8594]">
-                          Switch portal
+                      <div className="p-1">
+                        <p className="px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#8590A0]">
+                          Switch Portal
                         </p>
                         {AUTH_PORTALS.map((portal) => {
                           const active = portal.role === displayRole;
@@ -790,13 +955,13 @@ export const DashboardLayout: React.FC = () => {
                               key={portal.slug}
                               type="button"
                               onClick={async () => {
-                                setProfileMenuOpen(false);
+                                setPortalMenuOpen(false);
                                 if (active) return;
                                 await logout();
                                 navigate(`/login/${portal.slug}`, { replace: true });
                               }}
                               className={`w-full text-left px-2.5 py-1.5 rounded-[4px] flex items-center justify-between gap-2 transition-colors ${
-                                active ? 'bg-[#F2F2EE]' : 'hover:bg-[#F7F7F4]'
+                                active ? 'bg-[#EFF4F2]' : 'hover:bg-[#F7F7F4]'
                               }`}
                             >
                               <span className="text-[12px] font-medium text-[#0B1524] truncate">
@@ -807,37 +972,6 @@ export const DashboardLayout: React.FC = () => {
                           );
                         })}
                       </div>
-
-                      <div className="p-1 space-y-0.5">
-                        <Link
-                          to="/app/profile"
-                          onClick={() => setProfileMenuOpen(false)}
-                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[4px] text-[12px] font-medium text-[#334155] hover:bg-[#F7F7F4] hover:text-[#0B1524]"
-                        >
-                          <UserCheck className="w-3.5 h-3.5 text-[#7A8594]" />
-                          Profile & Session
-                        </Link>
-                        <Link
-                          to="/app/settings"
-                          onClick={() => setProfileMenuOpen(false)}
-                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[4px] text-[12px] font-medium text-[#334155] hover:bg-[#F7F7F4] hover:text-[#0B1524]"
-                        >
-                          <Settings className="w-3.5 h-3.5 text-[#7A8594]" />
-                          Settings
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            setProfileMenuOpen(false);
-                            await logout();
-                            navigate('/login', { replace: true });
-                          }}
-                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[4px] text-[12px] font-medium text-[#B91C1C] hover:bg-[#FEF2F2]"
-                        >
-                          <LogOut className="w-3.5 h-3.5" />
-                          Sign Out
-                        </button>
-                      </div>
                     </motion.div>
                   </>
                 )}
@@ -847,7 +981,7 @@ export const DashboardLayout: React.FC = () => {
         </header>
 
         {/* Main Workspace Canvas */}
-        <main className="flex-1 px-4 sm:px-6 lg:px-7 py-5 lg:py-6 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 px-4 sm:px-6 py-5 lg:py-6 max-w-[1440px] w-full mx-auto">
           <ErrorBoundary>
             <motion.div
               key={location.pathname}
@@ -911,7 +1045,7 @@ export const DashboardLayout: React.FC = () => {
                   <>
                     {searchResults.quickLinks.length > 0 && (
                       <div className="p-1.5">
-                        <p className="px-2.5 py-1 text-[11px] font-medium text-[#7A8594]">
+                        <p className="px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#8590A0]">
                           {searchQuery.trim() ? 'Pages' : 'Quick navigation'}
                         </p>
                         {searchResults.quickLinks.map((item) => {
@@ -927,7 +1061,7 @@ export const DashboardLayout: React.FC = () => {
                                 <Icon className="w-3.5 h-3.5 text-[#7A8594]" />
                                 {item.label}
                               </span>
-                              <span className="text-[11px] text-[#94A3B8]">{item.group}</span>
+                              <span className="text-[10.5px] text-[#94A3B8]">{item.group}</span>
                             </button>
                           );
                         })}
@@ -936,7 +1070,7 @@ export const DashboardLayout: React.FC = () => {
 
                     {searchResults.parcels.length > 0 && (
                       <div className="p-1.5">
-                        <p className="px-2.5 py-1 text-[11px] font-medium text-[#7A8594]">
+                        <p className="px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#8590A0]">
                           Land parcels
                         </p>
                         {searchResults.parcels.map((p) => (
@@ -963,7 +1097,7 @@ export const DashboardLayout: React.FC = () => {
 
                     {searchResults.projects.length > 0 && (
                       <div className="p-1.5">
-                        <p className="px-2.5 py-1 text-[11px] font-medium text-[#7A8594]">
+                        <p className="px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#8590A0]">
                           Projects
                         </p>
                         {searchResults.projects.map((pr) => (
@@ -989,8 +1123,8 @@ export const DashboardLayout: React.FC = () => {
 
                     {(searchResults.grievances.length > 0 || searchResults.docs.length > 0) && (
                       <div className="p-1.5">
-                        <p className="px-2.5 py-1 text-[11px] font-medium text-[#7A8594]">
-                          Tickets & documents
+                        <p className="px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#8590A0]">
+                          Tickets &amp; documents
                         </p>
                         {searchResults.grievances.map((g) => (
                           <button
