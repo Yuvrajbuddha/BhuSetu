@@ -206,6 +206,56 @@ export const DISTRICT_BOUNDS: Record<'All' | 'Lucknow' | 'Gorakhpur', [number, n
 
 export const haToAcres = (ha: number): string => (ha * 2.47105).toFixed(2);
 
+export const haversineDistanceKm = (
+  a: [number, number],
+  b: [number, number]
+): number => {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(b[0] - a[0]);
+  const dLng = toRad(b[1] - a[1]);
+  const lat1 = toRad(a[0]);
+  const lat2 = toRad(b[0]);
+  const h =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return 2 * R * Math.asin(Math.sqrt(h));
+};
+
+export const formatDistanceKm = (km: number): string => {
+  if (km < 1) {
+    return `${Math.round(km * 1000)} m`;
+  }
+  return `${km.toFixed(1)} km`;
+};
+
+export interface NearbyParcelEntry {
+  parcel: LandParcel;
+  distanceKm: number;
+  distanceLabel: string;
+}
+
+export const findNearbyParcels = (
+  target: LandParcel,
+  allParcels: LandParcel[],
+  limit = 4,
+  maxKm = 12
+): NearbyParcelEntry[] => {
+  return allParcels
+    .filter((p) => p.id !== target.id)
+    .map((parcel) => {
+      const distanceKm = haversineDistanceKm(target.center, parcel.center);
+      return {
+        parcel,
+        distanceKm,
+        distanceLabel: formatDistanceKm(distanceKm),
+      };
+    })
+    .filter((item) => item.distanceKm <= maxKm)
+    .sort((a, b) => a.distanceKm - b.distanceKm)
+    .slice(0, limit);
+};
+
 export const exportParcelGeoJSON = (parcels: LandParcel[]) => {
   const fc = {
     type: 'FeatureCollection',

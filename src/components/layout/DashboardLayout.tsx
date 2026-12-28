@@ -981,13 +981,20 @@ export const DashboardLayout: React.FC = () => {
         </header>
 
         {/* Main Workspace Canvas */}
-        <main className="flex-1 px-4 sm:px-6 py-5 lg:py-6 max-w-[1440px] w-full mx-auto">
+        <main
+          className={
+            location.pathname === '/app/map'
+              ? 'flex-1 p-0 w-full flex flex-col min-h-0'
+              : 'flex-1 px-4 sm:px-6 py-5 lg:py-6 max-w-[1440px] w-full mx-auto'
+          }
+        >
           <ErrorBoundary>
             <motion.div
               key={location.pathname}
-              initial={{ opacity: 0, y: 4 }}
+              initial={{ opacity: 0, y: location.pathname === '/app/map' ? 0 : 4 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              className={location.pathname === '/app/map' ? 'flex-1 flex flex-col min-h-0' : undefined}
             >
               <Outlet />
             </motion.div>

@@ -9,16 +9,76 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { ArrowRight, ArrowUpRight, Check, X } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Calendar,
+  Check,
+  FileText,
+  IndianRupee,
+  MapPin,
+  RotateCcw,
+} from 'lucide-react';
 import { useBhuSetu } from '../../context/BhuSetuContext';
 import { PROGRESS_TIMELINE_DATA } from '../../data/demoData';
+import { STAGE_STATUS_META, getDueStatus } from '../../data/workflowData';
 import {
   AnimatedNumber,
   ChartTooltip,
   PageHeader,
-  StatusText,
 } from '../../components/shared/Primitives';
-import { STATUS_COLORS, formatINRFromLakhs } from '../../utils/format';
+import { formatINRFromLakhs } from '../../utils/format';
+
+type DateRangeKey = 'all' | '7d' | '30d' | '90d' | '12m';
+type ActivityCategory = 'all' | 'status' | 'applications' | 'compensation' | 'documents';
+
+interface FeedItem {
+  id: string;
+  category: Exclude<ActivityCategory, 'all'>;
+  categoryLabel: string;
+  title: string;
+  subtitle: string;
+  date: string; // YYYY-MM-DD or YYYY-MM-DD HH:mm
+  district: string;
+  to: string;
+  meta: string;
+}
+
+const DATE_RANGE_OPTIONS: { value: DateRangeKey; label: string; days: number | null }[] = [
+  { value: 'all', label: 'All time', days: null },
+  { value: '7d', label: 'Last 7 days', days: 7 },
+  { value: '30d', label: 'Last 30 days', days: 30 },
+  { value: '90d', label: 'Last 90 days', days: 90 },
+  { value: '12m', label: 'Last 12 months', days: 365 },
+];
+
+const ACTIVITY_TABS: { id: ActivityCategory; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'status', label: 'Status changes' },
+  { id: 'applications', label: 'New applications' },
+  { id: 'compensation', label: 'Compensation updates' },
+  { id: 'documents', label: 'Document submissions' },
+];
+
+function parseDateMs(raw?: string): number {
+  if (!raw) return 0;
+  const iso = raw.trim().replace(' ', 'T');
+  const normalized = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso}T12:00:00` : iso;
+  const t = Date.parse(normalized);
+  return Number.isNaN(t) ? 0 : t;
+}
+
+function shortDate(raw?: string): string {
+  if (!raw) return '—';
+  return raw.slice(0, 10);
+}
+
+function formatShortMonthDay(raw?: string): string {
+  if (!raw) return '—';
+  const d = new Date(parseDateMs(raw));
+  if (Number.isNaN(d.getTime())) return raw.slice(0, 10);
+  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+}
 
 export const DashboardHome: React.FC = () => {
   const {
@@ -28,121 +88,514 @@ export const DashboardHome: React.FC = () => {
     projects,
     workflows,
     verifications,
+    compensations,
+    documents,
     grievances,
-    notifications,
     activities,
     updateVerification,
-    markNotificationRead,
   } = useBhuSetu();
 
-  const [chartRange, setChartRange] = useState<'6m' | '12m'>('12m');
+  const [dateRange, setDateRange] = useState<DateRangeKey>('all');
+  const [districtFilter, setDistrictFilter] = useState<string>('All');
   const [chartMetric, setChartMetric] = useState<'parcels' | 'disbursed'>('parcels');
-  const [feedTab, setFeedTab] = useState<'activity' | 'notifications'>('notifications');
+  const [activityTab, setActivityTab] = useState<ActivityCategory>('all');
 
-  const scopedParcels = useMemo(() => {
-    if (role === 'citizen') {
-      return parcels
-        .filter((p) => p.ownerName === 'Ramesh Chandra Verma' || p.village === 'Atrauli')
-        .slice(0, 4);
+  const isCitizen = role === 'citizen';
+
+  // Anchor relative date filters to the latest record date (or today if later) so demo filters always return meaningful slices.
+  const anchorMs = useMemo(() => {
+    let maxMs = Date.parse('2026-12-28T23:59:59');
+    const consider = (d?: string) => {
+      const t = parseDateMs(d);
+      if (t > maxMs) maxMs = t;
+    };
+    parcels.forEach((p) => consider(p.lastUpdated));
+    verifications.forEach((v) => consider(v.submittedDate));
+    grievances.forEach((g) => consider(g.submittedDate));
+    documents.forEach((d) => consider(d.uploadedDate));
+    activities.forEach((a) => consider(a.timestamp));
+    return maxMs;
+  }, [parcels, verifications, grievances, documents, activities]);
+
+  const cutoffMs = useMemo(() => {
+    const opt = DATE_RANGE_OPTIONS.find((o) => o.value === dateRange);
+    if (!opt || opt.days === null) return null;
+    return anchorMs - opt.days * 86_400_000;
+  }, [dateRange, anchorMs]);
+
+  const withinDate = (raw?: string) => {
+    if (cutoffMs === null) return true;
+    const t = parseDateMs(raw);
+    return t === 0 ? true : t >= cutoffMs;
+  };
+
+  // Base role scoping
+  const roleParcels = useMemo(() => {
+    if (isCitizen) {
+      return parcels.filter((p) => p.ownerName === 'Ramesh Chandra Verma' || p.village === 'Atrauli');
     }
     return parcels;
-  }, [parcels, role]);
+  }, [parcels, isCitizen]);
 
-  const metrics = useMemo(() => {
-    const totalParcels = scopedParcels.length;
-    const acquiredCount = scopedParcels.filter((p) =>
-      ['Acquired', 'Disbursed'].includes(p.acquisitionStatus)
-    ).length;
-    const verifiedCount = scopedParcels.filter(
-      (p) => p.verificationStatus === 'Verified'
-    ).length;
-    const pendingVerification = scopedParcels.filter(
+  const citizenParcelIds = useMemo(
+    () => new Set(roleParcels.map((p) => p.id)),
+    [roleParcels]
+  );
+
+  const citizenParcelCodes = useMemo(
+    () => new Set(roleParcels.map((p) => p.parcelCode)),
+    [roleParcels]
+  );
+
+  // Available districts for the filter dropdown
+  const availableDistricts = useMemo(() => {
+    const set = new Set<string>();
+    roleParcels.forEach((p) => p.district && set.add(p.district));
+    if (!isCitizen) {
+      projects.forEach((proj) => proj.districts.forEach((d) => set.add(d)));
+      grievances.forEach((g) => g.district && set.add(g.district));
+    }
+    return Array.from(set).sort();
+  }, [roleParcels, projects, grievances, isCitizen]);
+
+  const matchesDistrict = (d?: string) =>
+    districtFilter === 'All' || !d || d === districtFilter;
+
+  const projectMatchesDistrict = (projectDistricts: string[]) =>
+    districtFilter === 'All' || projectDistricts.includes(districtFilter);
+
+  // Filtered datasets driving all four executive sections
+  const filteredParcels = useMemo(
+    () =>
+      roleParcels.filter(
+        (p) => matchesDistrict(p.district) && withinDate(p.lastUpdated)
+      ),
+    [roleParcels, districtFilter, cutoffMs]
+  );
+
+  const filteredProjects = useMemo(() => {
+    const base = isCitizen
+      ? projects.filter((proj) => roleParcels.some((p) => p.projectId === proj.id))
+      : projects;
+    return base.filter((proj) => projectMatchesDistrict(proj.districts));
+  }, [projects, roleParcels, isCitizen, districtFilter]);
+
+  const filteredProjectIds = useMemo(
+    () => new Set(filteredProjects.map((p) => p.id)),
+    [filteredProjects]
+  );
+
+  const filteredVerifications = useMemo(
+    () =>
+      verifications.filter((v) => {
+        if (isCitizen && !citizenParcelIds.has(v.parcelId)) return false;
+        return matchesDistrict(v.district) && withinDate(v.submittedDate);
+      }),
+    [verifications, isCitizen, citizenParcelIds, districtFilter, cutoffMs]
+  );
+
+  const filteredGrievances = useMemo(
+    () =>
+      grievances.filter((g) => {
+        if (isCitizen && !citizenParcelIds.has(g.parcelId)) return false;
+        return matchesDistrict(g.district) && withinDate(g.submittedDate);
+      }),
+    [grievances, isCitizen, citizenParcelIds, districtFilter, cutoffMs]
+  );
+
+  const filteredCompensations = useMemo(
+    () =>
+      compensations.filter((c) => {
+        if (isCitizen && !citizenParcelIds.has(c.parcelId)) return false;
+        return matchesDistrict(c.district) && withinDate(c.paymentDate || c.awardDate);
+      }),
+    [compensations, isCitizen, citizenParcelIds, districtFilter, cutoffMs]
+  );
+
+  const filteredDocuments = useMemo(
+    () =>
+      documents.filter((d) => {
+        if (isCitizen && !citizenParcelCodes.has(d.parcelCode)) return false;
+        return matchesDistrict(d.district) && withinDate(d.uploadedDate);
+      }),
+    [documents, isCitizen, citizenParcelCodes, districtFilter, cutoffMs]
+  );
+
+  const projectById = useMemo(
+    () => new Map(projects.map((p) => [p.id, p])),
+    [projects]
+  );
+
+  const parcelByCode = useMemo(
+    () => new Map(parcels.map((p) => [p.parcelCode, p])),
+    [parcels]
+  );
+
+  const workflowByProject = useMemo(
+    () => new Map(workflows.map((w) => [w.projectId, w])),
+    [workflows]
+  );
+
+  // --- SECTION 1: OVERVIEW METRICS ---
+  const overview = useMemo(() => {
+    const activeProjects = filteredProjects.filter((p) => p.status !== 'Handover').length;
+    const handoverProjects = filteredProjects.filter((p) => p.status === 'Handover').length;
+
+    const totalAreaHa = filteredParcels.reduce((s, p) => s + p.areaHectares, 0);
+    const acquiredAreaHa = filteredParcels
+      .filter((p) => ['Acquired', 'Disbursed'].includes(p.acquisitionStatus))
+      .reduce((s, p) => s + p.areaHectares, 0);
+    const areaPct = totalAreaHa > 0 ? Math.round((acquiredAreaHa / totalAreaHa) * 100) : 0;
+
+    const pendingVerificationCount = filteredParcels.filter(
       (p) => p.verificationStatus === 'Pending' || p.verificationStatus === 'Clarification Needed'
     ).length;
-    const disputedCount = scopedParcels.filter(
+    const disputedCount = filteredParcels.filter(
       (p) => p.verificationStatus === 'Disputed'
     ).length;
-    const disbursedLakhs = scopedParcels.reduce((s, p) => s + p.disbursedAmountLakhs, 0);
-    const assessedLakhs = scopedParcels.reduce((s, p) => s + p.assessedAmountLakhs, 0);
-    const pendingLakhs = scopedParcels.reduce(
+
+    const assessedLakhs = filteredParcels.reduce((s, p) => s + p.assessedAmountLakhs, 0);
+    const disbursedLakhs = filteredParcels.reduce((s, p) => s + p.disbursedAmountLakhs, 0);
+    const pendingLakhs = filteredParcels.reduce(
       (s, p) => s + Math.max(0, p.assessedAmountLakhs - p.disbursedAmountLakhs),
       0
     );
-    const openGrievances = grievances.filter((g) => g.status !== 'Resolved').length;
-    const highPriorityGrievances = grievances.filter(
-      (g) => g.status !== 'Resolved' && g.priority === 'High'
-    ).length;
-
-    const pendingWorkflowGates = workflows.reduce(
-      (acc, w) => acc + w.stages.filter((s) => s.status === 'pending_approval').length,
-      0
-    );
+    const disbursedPct = assessedLakhs > 0 ? Math.round((disbursedLakhs / assessedLakhs) * 100) : 0;
 
     return {
-      totalParcels,
-      acquiredCount,
-      acquisitionPct: totalParcels > 0 ? Math.round((acquiredCount / totalParcels) * 100) : 0,
-      verifiedCount,
-      verifiedPct: totalParcels > 0 ? Math.round((verifiedCount / totalParcels) * 100) : 0,
-      pendingVerification,
+      activeProjects,
+      totalProjects: filteredProjects.length,
+      handoverProjects,
+      totalAreaHa,
+      acquiredAreaHa,
+      areaPct,
+      pendingVerificationCount,
       disputedCount,
-      disbursedLakhs,
-      assessedLakhs,
       pendingLakhs,
-      disbursedPct: assessedLakhs > 0 ? Math.round((disbursedLakhs / assessedLakhs) * 100) : 0,
-      openGrievances,
-      highPriorityGrievances,
-      pendingWorkflowGates,
+      disbursedLakhs,
+      disbursedPct,
+      parcelCount: filteredParcels.length,
     };
-  }, [scopedParcels, grievances, workflows]);
+  }, [filteredProjects, filteredParcels]);
 
-  const chartData = useMemo(
-    () => (chartRange === '6m' ? PROGRESS_TIMELINE_DATA.slice(-6) : PROGRESS_TIMELINE_DATA),
-    [chartRange]
-  );
+  // --- SECTION 2: ACTION REQUIRED QUEUES ---
+  const actionQueues = useMemo(() => {
+    const awaitingApproval: {
+      key: string;
+      title: string;
+      subtitle: string;
+      tag: string;
+      to: string;
+    }[] = [];
 
-  const statusDistribution = useMemo(() => {
-    const counts = new Map<string, number>();
-    scopedParcels.forEach((p) => {
-      counts.set(p.acquisitionStatus, (counts.get(p.acquisitionStatus) || 0) + 1);
+    const delayedStages: {
+      key: string;
+      title: string;
+      subtitle: string;
+      tag: string;
+      to: string;
+      dueDate: string;
+    }[] = [];
+
+    workflows.forEach((wf) => {
+      if (!filteredProjectIds.has(wf.projectId)) return;
+      const proj = projectById.get(wf.projectId);
+      if (!proj) return;
+
+      wf.stages.forEach((stage) => {
+        if (stage.status === 'pending_approval') {
+          awaitingApproval.push({
+            key: `app-${wf.projectId}-${stage.stageNumber}`,
+            title: `Stage ${String(stage.stageNumber).padStart(2, '0')} · ${stage.title}`,
+            subtitle: `${proj.title} · ${proj.districts.join(', ')}`,
+            tag: stage.responsibleOfficer.split(' ')[0] || 'Review',
+            to: `/app/projects/${proj.id}?stage=${stage.stageNumber}`,
+          });
+        }
+        const due = getDueStatus(stage.dueDate, stage.status);
+        if (due.tone === 'overdue') {
+          delayedStages.push({
+            key: `dly-${wf.projectId}-${stage.stageNumber}`,
+            title: `Stage ${String(stage.stageNumber).padStart(2, '0')} · ${stage.title}`,
+            subtitle: `${proj.code} · ${proj.districts.join(', ')}`,
+            tag: due.label,
+            dueDate: stage.dueDate,
+            to: `/app/projects/${proj.id}?stage=${stage.stageNumber}`,
+          });
+        }
+      });
     });
-    return Array.from(counts.entries())
-      .map(([name, value]) => ({
-        name,
-        value,
-        pct: scopedParcels.length > 0 ? Math.round((value / scopedParcels.length) * 100) : 0,
-        color: STATUS_COLORS[name as keyof typeof STATUS_COLORS]?.stroke || '#64748B',
+
+    delayedStages.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+
+    const pendingVerificationItems = filteredVerifications.filter(
+      (v) => v.status === 'Pending' || v.status === 'Clarification Needed'
+    );
+
+    const unresolvedGrievances = filteredGrievances
+      .filter((g) => g.status !== 'Resolved')
+      .sort((a, b) => {
+        const rank = (p: string) => (p === 'High' ? 0 : p === 'Medium' ? 1 : 2);
+        return rank(a.priority) - rank(b.priority);
+      });
+
+    return {
+      awaitingApproval,
+      pendingVerificationItems,
+      delayedStages,
+      unresolvedGrievances,
+    };
+  }, [workflows, filteredProjectIds, projectById, filteredVerifications, filteredGrievances]);
+
+  // --- SECTION 3: PROJECT MONITORING ---
+  const districtScaleFactor = useMemo(() => {
+    if (districtFilter === 'All') return 1;
+    const total = Math.max(1, roleParcels.length);
+    const matched = roleParcels.filter((p) => p.district === districtFilter).length;
+    return Math.max(0.15, matched / total);
+  }, [districtFilter, roleParcels]);
+
+  const chartData = useMemo(() => {
+    const sliceCount =
+      dateRange === '7d' ? 3 : dateRange === '30d' ? 4 : dateRange === '90d' ? 6 : 12;
+    return PROGRESS_TIMELINE_DATA.slice(-sliceCount).map((row) => ({
+      ...row,
+      verified: Math.round(row.verified * districtScaleFactor),
+      acquired: Math.round(row.acquired * districtScaleFactor),
+      disbursedCr: Number((row.disbursedCr * districtScaleFactor).toFixed(1)),
+    }));
+  }, [dateRange, districtScaleFactor]);
+
+  const monitoredProjects = useMemo(() => {
+    return filteredProjects
+      .map((proj) => {
+        const wf = workflowByProject.get(proj.id);
+        const completed = wf
+          ? wf.stages.filter((s) => s.status === 'completed').length
+          : 0;
+        const pct = Math.round((completed / 12) * 100);
+        const activeStage = wf
+          ? wf.stages.find((s) => s.stageNumber === wf.currentStage)
+          : undefined;
+        const lastStamp = wf?.history?.[0]?.timestamp || proj.targetCompletion;
+        const areaPct =
+          proj.areaRequiredHa > 0
+            ? Math.round((proj.areaAcquiredHa / proj.areaRequiredHa) * 100)
+            : 0;
+        return {
+          proj,
+          wf,
+          pct,
+          areaPct,
+          activeStage,
+          lastStamp,
+        };
+      })
+      .sort((a, b) => parseDateMs(b.lastStamp) - parseDateMs(a.lastStamp));
+  }, [filteredProjects, workflowByProject]);
+
+  const districtRows = useMemo(() => {
+    const map = new Map<
+      string,
+      { district: string; parcels: number; acquired: number; areaHa: number; pendingLakhs: number }
+    >();
+    const source = roleParcels.filter((p) => withinDate(p.lastUpdated));
+    source.forEach((p) => {
+      const existing = map.get(p.district) || {
+        district: p.district,
+        parcels: 0,
+        acquired: 0,
+        areaHa: 0,
+        pendingLakhs: 0,
+      };
+      existing.parcels += 1;
+      if (['Acquired', 'Disbursed'].includes(p.acquisitionStatus)) existing.acquired += 1;
+      existing.areaHa += p.areaHectares;
+      existing.pendingLakhs += Math.max(0, p.assessedAmountLakhs - p.disbursedAmountLakhs);
+      map.set(p.district, existing);
+    });
+    return Array.from(map.values())
+      .map((r) => ({
+        ...r,
+        acquiredPct: r.parcels > 0 ? Math.round((r.acquired / r.parcels) * 100) : 0,
       }))
-      .sort((a, b) => b.value - a.value);
-  }, [scopedParcels]);
+      .sort((a, b) => b.parcels - a.parcels);
+  }, [roleParcels, cutoffMs]);
 
-  const pendingApprovals = useMemo(
-    () =>
-      verifications
-        .filter((v) => v.status === 'Pending' || v.status === 'Clarification Needed')
-        .slice(0, 4),
-    [verifications]
-  );
+  const upcomingDeadlines = useMemo(() => {
+    const items: {
+      key: string;
+      stageLabel: string;
+      projectCode: string;
+      district: string;
+      dueDate: string;
+      tone: 'overdue' | 'due_soon' | 'on_track' | 'done' | 'neutral';
+      dueLabel: string;
+      to: string;
+    }[] = [];
 
-  const roleNotifications = useMemo(
-    () =>
-      notifications
-        .filter(
-          (n) =>
-            n.targetRoles.includes(role) ||
-            (role === 'state_admin' && n.targetRoles.includes('admin'))
-        )
-        .slice(0, 5),
-    [notifications, role]
-  );
+    workflows.forEach((wf) => {
+      if (!filteredProjectIds.has(wf.projectId)) return;
+      const proj = projectById.get(wf.projectId);
+      if (!proj) return;
+      wf.stages.forEach((stage) => {
+        if (stage.status === 'completed') return;
+        const due = getDueStatus(stage.dueDate, stage.status);
+        if (due.tone === 'overdue' || due.tone === 'due_soon' || stage.stageNumber === wf.currentStage) {
+          items.push({
+            key: `dl-${wf.projectId}-${stage.stageNumber}`,
+            stageLabel: `Stage ${String(stage.stageNumber).padStart(2, '0')} · ${stage.title}`,
+            projectCode: proj.code,
+            district: proj.districts[0] || '',
+            dueDate: stage.dueDate,
+            tone: due.tone,
+            dueLabel: due.label,
+            to: `/app/projects/${proj.id}?stage=${stage.stageNumber}`,
+          });
+        }
+      });
+    });
 
-  const wfMap = useMemo(() => new Map(workflows.map((w) => [w.projectId, w])), [workflows]);
+    return items
+      .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+      .slice(0, 5);
+  }, [workflows, filteredProjectIds, projectById]);
+
+  // --- SECTION 4: RECENT ACTIVITY FEED ---
+  const unifiedFeed = useMemo<FeedItem[]>(() => {
+    const items: FeedItem[] = [];
+
+    // Status changes from activity log & workflow audit logs
+    activities.forEach((act) => {
+      if (!matchesDistrict(act.district) || !withinDate(act.timestamp)) return;
+      if (isCitizen && act.parcelCode && !citizenParcelCodes.has(act.parcelCode)) return;
+      const parcel = act.parcelCode ? parcelByCode.get(act.parcelCode) : undefined;
+      const lower = `${act.action} ${act.detail}`.toLowerCase();
+      let category: FeedItem['category'] = 'status';
+      let categoryLabel = 'Status change';
+      let to = parcel ? `/app/map?parcel=${parcel.id}` : '/app/audit';
+
+      if (lower.includes('compensat') || lower.includes('disburs') || lower.includes('payment')) {
+        category = 'compensation';
+        categoryLabel = 'Compensation';
+        to = '/app/compensation';
+      } else if (lower.includes('document') || lower.includes('upload') || lower.includes('deed')) {
+        category = 'documents';
+        categoryLabel = 'Document';
+        to = '/app/documents';
+      } else if (lower.includes('application') || lower.includes('submitted') || lower.includes('grievance')) {
+        category = 'applications';
+        categoryLabel = 'Application';
+        to = lower.includes('grievance') ? '/app/grievances' : '/app/verification';
+      }
+
+      items.push({
+        id: `act-${act.id}`,
+        category,
+        categoryLabel,
+        title: act.action,
+        subtitle: `${act.actor} · ${act.detail}`,
+        date: act.timestamp,
+        district: act.district,
+        to,
+        meta: act.parcelCode || act.district,
+      });
+    });
+
+    // Compensation updates
+    filteredCompensations.slice(0, 6).forEach((c) => {
+      items.push({
+        id: `comp-${c.id}`,
+        category: 'compensation',
+        categoryLabel: 'Compensation',
+        title: `${c.paymentStage || c.status} · ${c.ownerName}`,
+        subtitle: `${c.parcelCode} · Disbursed ${formatINRFromLakhs(c.disbursedLakhs)} of ${formatINRFromLakhs(c.totalAssessedLakhs)}`,
+        date: c.paymentDate || c.awardDate,
+        district: c.district,
+        to: '/app/compensation',
+        meta: c.paymentRef || c.district,
+      });
+    });
+
+    // Document submissions
+    filteredDocuments.slice(0, 6).forEach((d) => {
+      items.push({
+        id: `doc-${d.id}`,
+        category: 'documents',
+        categoryLabel: 'Document',
+        title: d.title,
+        subtitle: `${d.uploadedBy} · ${d.category} (${d.fileSize})`,
+        date: d.uploadedDate,
+        district: d.district,
+        to: '/app/documents',
+        meta: d.status,
+      });
+    });
+
+    // New verification applications & grievances
+    filteredVerifications.slice(0, 5).forEach((v) => {
+      items.push({
+        id: `ver-${v.id}`,
+        category: 'applications',
+        categoryLabel: 'Application',
+        title: `Ownership verification · ${v.ownerName}`,
+        subtitle: `${v.parcelCode} · Khasra ${v.khasraNo} · ${v.status}`,
+        date: v.submittedDate,
+        district: v.district,
+        to: isCitizen ? `/app/map?parcel=${v.parcelId}` : '/app/verification',
+        meta: v.status,
+      });
+    });
+
+    filteredGrievances.slice(0, 4).forEach((g) => {
+      items.push({
+        id: `grv-${g.id}`,
+        category: 'applications',
+        categoryLabel: 'Grievance',
+        title: g.subject,
+        subtitle: `${g.ticketNo} · ${g.claimantName} · ${g.category}`,
+        date: g.submittedDate,
+        district: g.district,
+        to: '/app/grievances',
+        meta: g.status,
+      });
+    });
+
+    return items.sort((a, b) => parseDateMs(b.date) - parseDateMs(a.date));
+  }, [
+    activities,
+    filteredCompensations,
+    filteredDocuments,
+    filteredVerifications,
+    filteredGrievances,
+    districtFilter,
+    cutoffMs,
+    isCitizen,
+    citizenParcelCodes,
+    parcelByCode,
+  ]);
+
+  const visibleFeed = useMemo(() => {
+    const list =
+      activityTab === 'all'
+        ? unifiedFeed
+        : unifiedFeed.filter((item) => item.category === activityTab);
+    return list.slice(0, 8);
+  }, [unifiedFeed, activityTab]);
+
+  const hasActiveFilters = dateRange !== 'all' || districtFilter !== 'All';
+  const totalActionCount =
+    actionQueues.awaitingApproval.length +
+    actionQueues.pendingVerificationItems.length +
+    actionQueues.delayedStages.length +
+    actionQueues.unresolvedGrievances.length;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
+      {/* Executive Header with Global Date & District Filters */}
       <PageHeader
         title={
-          role === 'citizen'
+          isCitizen
             ? 'Landholding Overview'
             : role === 'agency'
             ? 'Corridor Readiness'
@@ -152,534 +605,868 @@ export const DashboardHome: React.FC = () => {
             ? 'State Acquisition Overview'
             : 'National Acquisition Overview'
         }
-        description={`${currentProfile.label} · ${currentProfile.jurisdiction}`}
+        description={`${currentProfile.label} · ${currentProfile.jurisdiction}${
+          hasActiveFilters
+            ? ` · Filtered${districtFilter !== 'All' ? ` (${districtFilter})` : ''}${
+                dateRange !== 'all'
+                  ? ` · ${DATE_RANGE_OPTIONS.find((o) => o.value === dateRange)?.label}`
+                  : ''
+              }`
+            : ''
+        }`}
         actions={
-          role === 'citizen' ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="relative inline-flex items-center">
+              <span className="sr-only">Filter by date range</span>
+              <Calendar className="w-3.5 h-3.5 text-[#64748B] absolute left-2.5 pointer-events-none" />
+              <select
+                value={dateRange}
+                onChange={(e) => setDateRange(e.target.value as DateRangeKey)}
+                className="h-8 pl-8 pr-7 text-[12px] font-medium bg-white border border-[#0B1524]/12 rounded-[4px] text-[#0B1524] hover:border-[#0B1524]/25 focus:outline-none focus:border-[#0F6B5C] transition-colors cursor-pointer"
+              >
+                {DATE_RANGE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="relative inline-flex items-center">
+              <span className="sr-only">Filter by district</span>
+              <MapPin className="w-3.5 h-3.5 text-[#64748B] absolute left-2.5 pointer-events-none" />
+              <select
+                value={districtFilter}
+                onChange={(e) => setDistrictFilter(e.target.value)}
+                className="h-8 pl-8 pr-7 text-[12px] font-medium bg-white border border-[#0B1524]/12 rounded-[4px] text-[#0B1524] hover:border-[#0B1524]/25 focus:outline-none focus:border-[#0F6B5C] transition-colors cursor-pointer"
+              >
+                <option value="All">All districts</option>
+                {availableDistricts.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={() => {
+                  setDateRange('all');
+                  setDistrictFilter('All');
+                }}
+                className="inline-flex items-center gap-1 h-8 px-2.5 text-[12px] font-medium text-[#64748B] hover:text-[#0B1524] bg-white border border-[#0B1524]/10 rounded-[4px] transition-colors whitespace-nowrap"
+              >
+                <RotateCcw className="w-3 h-3" />
+                Reset
+              </button>
+            )}
+
             <Link
-              to="/app/grievances"
-              className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#162336] transition-colors whitespace-nowrap"
+              to={isCitizen ? '/app/grievances' : '/app/map'}
+              className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#162336] transition-colors whitespace-nowrap"
             >
-              Submit Grievance
+              {isCitizen ? 'Submit Grievance' : 'Open GIS Map'}
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
-          ) : (
-            <>
-              <Link
-                to="/app/records"
-                className="inline-flex items-center h-8 px-3 text-[12.5px] font-medium bg-white border border-[#0B1524]/12 text-[#0B1524] rounded-[4px] hover:bg-[#F6F6F4] transition-colors whitespace-nowrap"
-              >
-                Land Records
-              </Link>
-              <Link
-                to="/app/map"
-                className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#162336] transition-colors whitespace-nowrap"
-              >
-                Open GIS Map
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
-            </>
-          )
+          </div>
         }
       />
 
-      {/* Unified Hairline Summary Strip (Replaces 7 repetitive KPI cards) */}
-      <section
-        aria-label="Key acquisition summaries"
-        className="bg-white border border-[#0B1524]/8 rounded-[6px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#0B1524]/8 overflow-hidden"
-      >
-        <Link
-          to="/app/records"
-          className="p-4 sm:p-5 hover:bg-[#FBFBFA] transition-colors flex flex-col justify-between group"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-[12px] font-medium text-[#64748B]">Acquisition Progress</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#CBD5E1] group-hover:text-[#0F6B5C] transition-colors" />
-          </div>
-          <div className="mt-2.5 flex items-baseline gap-2">
-            <span className="font-display text-[24px] font-bold tracking-tight text-[#0B1524] tabular-nums leading-none">
-              <AnimatedNumber value={metrics.acquisitionPct} suffix="%" />
-            </span>
-            <span className="font-mono-num text-[11.5px] text-[#64748B]">
-              {metrics.acquiredCount}/{metrics.totalParcels} parcels
-            </span>
-          </div>
-          <div className="mt-3 h-1 bg-[#ECECE8] rounded-[1px] overflow-hidden">
-            <div
-              className="h-full bg-[#0F6B5C] transition-all duration-500"
-              style={{ width: `${metrics.acquisitionPct}%` }}
-            />
-          </div>
-        </Link>
+      {/* 1. OVERVIEW */}
+      <section aria-labelledby="section-overview" className="space-y-2">
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <h2
+            id="section-overview"
+            className="text-[11px] font-semibold uppercase tracking-[0.09em] text-[#64748B]"
+          >
+            Overview
+          </h2>
+          <span className="text-[11px] font-mono-num text-[#7A8594]">
+            {overview.parcelCount} parcels in view
+          </span>
+        </div>
 
-        <Link
-          to={role === 'citizen' ? '/app/records' : '/app/verification'}
-          className="p-4 sm:p-5 hover:bg-[#FBFBFA] transition-colors flex flex-col justify-between group"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-[12px] font-medium text-[#64748B]">Pending Approvals</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#CBD5E1] group-hover:text-[#0F6B5C] transition-colors" />
-          </div>
-          <div className="mt-2.5 flex items-baseline gap-2">
-            <span className="font-display text-[24px] font-bold tracking-tight text-[#0B1524] tabular-nums leading-none">
-              <AnimatedNumber value={metrics.pendingVerification + metrics.pendingWorkflowGates} />
-            </span>
-            <span className="text-[11.5px] text-[#B45309] font-medium">
-              {metrics.pendingVerification} verification
-            </span>
-          </div>
-          <p className="mt-3 text-[11.5px] text-[#64748B] truncate">
-            {metrics.pendingWorkflowGates} stage gate{metrics.pendingWorkflowGates === 1 ? '' : 's'} ·{' '}
-            {metrics.disputedCount} disputed
-          </p>
-        </Link>
-
-        <Link
-          to="/app/compensation"
-          className="p-4 sm:p-5 hover:bg-[#FBFBFA] transition-colors flex flex-col justify-between group"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-[12px] font-medium text-[#64748B]">Compensation Disbursed</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#CBD5E1] group-hover:text-[#0F6B5C] transition-colors" />
-          </div>
-          <div className="mt-2.5 flex items-baseline gap-2">
-            <span className="font-mono-num text-[21px] font-semibold tracking-tight text-[#0B1524] leading-none">
-              {formatINRFromLakhs(metrics.disbursedLakhs)}
-            </span>
-            <span className="font-mono-num text-[11.5px] text-[#0F6B5C] font-medium">
-              {metrics.disbursedPct}%
-            </span>
-          </div>
-          <p className="mt-3 text-[11.5px] text-[#64748B] font-mono-num truncate">
-            Pending {formatINRFromLakhs(metrics.pendingLakhs)}
-          </p>
-        </Link>
-
-        <Link
-          to="/app/grievances"
-          className="p-4 sm:p-5 hover:bg-[#FBFBFA] transition-colors flex flex-col justify-between group"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-[12px] font-medium text-[#64748B]">Open Grievances</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#CBD5E1] group-hover:text-[#0F6B5C] transition-colors" />
-          </div>
-          <div className="mt-2.5 flex items-baseline gap-2">
-            <span className="font-display text-[24px] font-bold tracking-tight text-[#0B1524] tabular-nums leading-none">
-              <AnimatedNumber value={metrics.openGrievances} />
-            </span>
-            {metrics.highPriorityGrievances > 0 && (
-              <span className="text-[11.5px] text-[#B91C1C] font-medium">
-                {metrics.highPriorityGrievances} high priority
+        <div className="bg-white border border-[#0B1524]/8 rounded-[6px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#0B1524]/8 overflow-hidden">
+          <Link
+            to="/app/projects"
+            className="p-4 hover:bg-[#FBFBFA] transition-colors flex flex-col justify-between group"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12px] font-medium text-[#526071]">
+                Active acquisition projects
               </span>
-            )}
-          </div>
-          <p className="mt-3 text-[11.5px] text-[#64748B] truncate">
-            Active across {projects.length} corridors (demo)
-          </p>
-        </Link>
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#CBD5E1] group-hover:text-[#0F6B5C] transition-colors shrink-0" />
+            </div>
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="font-display text-[26px] font-bold tracking-tight text-[#0B1524] tabular-nums leading-none">
+                <AnimatedNumber value={overview.activeProjects} />
+              </span>
+              <span className="text-[11.5px] font-mono-num text-[#7A8594]">
+                of {overview.totalProjects} total
+              </span>
+            </div>
+            <p className="mt-2.5 text-[11.5px] text-[#64748B] truncate">
+              {overview.handoverProjects > 0
+                ? `${overview.handoverProjects} in handover stage`
+                : 'Active corridor execution'}
+            </p>
+          </Link>
+
+          <Link
+            to="/app/records"
+            className="p-4 hover:bg-[#FBFBFA] transition-colors flex flex-col justify-between group"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12px] font-medium text-[#526071]">
+                Land area under acquisition
+              </span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#CBD5E1] group-hover:text-[#0F6B5C] transition-colors shrink-0" />
+            </div>
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="font-display text-[26px] font-bold tracking-tight text-[#0B1524] tabular-nums leading-none">
+                {overview.totalAreaHa.toFixed(1)}
+              </span>
+              <span className="text-[11.5px] font-mono-num text-[#7A8594]">
+                ha · {overview.areaPct}% acquired
+              </span>
+            </div>
+            <div className="mt-3 h-1 bg-[#ECECE8] rounded-[1px] overflow-hidden">
+              <div
+                className="h-full bg-[#0F6B5C] transition-all duration-500"
+                style={{ width: `${overview.areaPct}%` }}
+              />
+            </div>
+          </Link>
+
+          <Link
+            to={isCitizen ? '/app/records' : '/app/verification'}
+            className="p-4 hover:bg-[#FBFBFA] transition-colors flex flex-col justify-between group"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12px] font-medium text-[#526071]">
+                Pending verification
+              </span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#CBD5E1] group-hover:text-[#0F6B5C] transition-colors shrink-0" />
+            </div>
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="font-display text-[26px] font-bold tracking-tight text-[#0B1524] tabular-nums leading-none">
+                <AnimatedNumber value={overview.pendingVerificationCount} />
+              </span>
+              {overview.disputedCount > 0 && (
+                <span className="text-[11.5px] font-medium text-[#B91C1C]">
+                  {overview.disputedCount} disputed
+                </span>
+              )}
+            </div>
+            <p className="mt-2.5 text-[11.5px] text-[#64748B] truncate">
+              {overview.pendingVerificationCount === 0
+                ? 'All parcels in scope verified'
+                : 'Awaiting record or eKYC check'}
+            </p>
+          </Link>
+
+          <Link
+            to="/app/compensation"
+            className="p-4 hover:bg-[#FBFBFA] transition-colors flex flex-col justify-between group"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12px] font-medium text-[#526071]">
+                Compensation pending
+              </span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#CBD5E1] group-hover:text-[#0F6B5C] transition-colors shrink-0" />
+            </div>
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="font-mono-num text-[22px] font-semibold tracking-tight text-[#0B1524] leading-none">
+                {formatINRFromLakhs(overview.pendingLakhs)}
+              </span>
+              <span className="text-[11.5px] font-mono-num text-[#0F6B5C] font-medium">
+                {overview.disbursedPct}% paid
+              </span>
+            </div>
+            <p className="mt-2.5 text-[11.5px] text-[#64748B] font-mono-num truncate">
+              Disbursed {formatINRFromLakhs(overview.disbursedLakhs)}
+            </p>
+          </Link>
+        </div>
       </section>
 
-      {/* Primary Data Row: Progress Chart + Verification & Status Breakdown */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-8 bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-[#0B1524]/7">
-            <div>
-              <h2 className="font-display text-[14.5px] font-semibold text-[#0B1524]">
-                {chartMetric === 'parcels' ? 'Acquisition progress' : 'Compensation disbursement'}
-              </h2>
-              <p className="text-[12px] text-[#64748B] mt-0.5">
-                {chartMetric === 'parcels'
-                  ? 'Cumulative verified and acquired parcels over time'
-                  : 'Cumulative demo disbursement trend (₹ Crore)'}
-              </p>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <div className="flex items-center p-0.5 bg-[#F3F3F0] rounded-[4px]">
-                {(['parcels', 'disbursed'] as const).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => setChartMetric(m)}
-                    className={`px-2.5 py-1 text-[11.5px] font-medium rounded-[3px] transition-colors whitespace-nowrap ${
-                      chartMetric === m
-                        ? 'bg-white text-[#0B1524]'
-                        : 'text-[#64748B] hover:text-[#0B1524]'
-                    }`}
-                  >
-                    {m === 'parcels' ? 'Parcels' : '₹ Cr'}
-                  </button>
-                ))}
-              </div>
-              <div className="flex items-center p-0.5 bg-[#F3F3F0] rounded-[4px]">
-                {(['6m', '12m'] as const).map((r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    onClick={() => setChartRange(r)}
-                    className={`px-2 py-1 text-[11.5px] font-medium rounded-[3px] transition-colors whitespace-nowrap ${
-                      chartRange === r
-                        ? 'bg-white text-[#0B1524]'
-                        : 'text-[#64748B] hover:text-[#0B1524]'
-                    }`}
-                  >
-                    {r.toUpperCase()}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="h-[250px] w-full mt-4">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData} margin={{ top: 6, right: 10, left: -18, bottom: 0 }}>
-                <CartesianGrid
-                  strokeDasharray="2 3"
-                  stroke="rgba(11,21,36,0.07)"
-                  vertical={false}
-                />
-                <XAxis
-                  dataKey="month"
-                  tick={{ fill: '#64748B', fontSize: 11 }}
-                  axisLine={{ stroke: 'rgba(11,21,36,0.08)' }}
-                  tickLine={false}
-                />
-                <YAxis
-                  tick={{ fill: '#64748B', fontSize: 11 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  content={
-                    <ChartTooltip unit={chartMetric === 'disbursed' ? 'Cr' : 'parcels'} />
-                  }
-                />
-                {chartMetric === 'parcels' ? (
-                  <>
-                    <Area
-                      type="monotone"
-                      dataKey="verified"
-                      name="Verified"
-                      stroke="#0B1524"
-                      strokeWidth={1.75}
-                      fill="#0B1524"
-                      fillOpacity={0.04}
-                      activeDot={{ r: 3.5, fill: '#0B1524', strokeWidth: 0 }}
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="acquired"
-                      name="Acquired"
-                      stroke="#0F6B5C"
-                      strokeWidth={2}
-                      fill="#0F6B5C"
-                      fillOpacity={0.08}
-                      activeDot={{ r: 3.5, fill: '#0F6B5C', strokeWidth: 0 }}
-                    />
-                  </>
-                ) : (
-                  <Area
-                    type="monotone"
-                    dataKey="disbursedCr"
-                    name="Disbursed"
-                    stroke="#0F6B5C"
-                    strokeWidth={2}
-                    fill="#0F6B5C"
-                    fillOpacity={0.08}
-                    activeDot={{ r: 3.5, fill: '#0F6B5C', strokeWidth: 0 }}
-                  />
-                )}
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+      {/* 2. ACTION REQUIRED */}
+      <section aria-labelledby="section-action-required" className="space-y-2">
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <h2
+            id="section-action-required"
+            className="text-[11px] font-semibold uppercase tracking-[0.09em] text-[#64748B]"
+          >
+            Action Required
+          </h2>
+          <span className="text-[11px] font-mono-num text-[#7A8594]">
+            {totalActionCount} open item{totalActionCount === 1 ? '' : 's'}
+          </span>
         </div>
 
-        {/* Land Verification & Status Breakdown */}
-        <div className="lg:col-span-4 bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5 flex flex-col">
-          <div className="pb-3.5 border-b border-[#0B1524]/7 flex items-baseline justify-between gap-2">
-            <div>
-              <h2 className="font-display text-[14.5px] font-semibold text-[#0B1524]">
-                Verification & status
-              </h2>
-              <p className="text-[12px] text-[#64748B] mt-0.5">
-                {metrics.verifiedPct}% ownership verified
-              </p>
+        <div className="bg-white border border-[#0B1524]/8 rounded-[6px] grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[#0B1524]/8 overflow-hidden">
+          {/* Bucket 1: Applications awaiting approval */}
+          <div className="flex flex-col min-w-0 md:border-b xl:border-b-0 border-[#0B1524]/8">
+            <div className="px-4 py-3 border-b border-[#0B1524]/7 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[12.5px] font-semibold text-[#0B1524] truncate">
+                  Awaiting approval
+                </p>
+                <p className="text-[11px] text-[#7A8594]">Workflow stage gates</p>
+              </div>
+              <span
+                className={`font-mono-num text-[14px] font-semibold tabular-nums ${
+                  actionQueues.awaitingApproval.length > 0 ? 'text-[#B45309]' : 'text-[#94A3B8]'
+                }`}
+              >
+                {actionQueues.awaitingApproval.length}
+              </span>
             </div>
-            <span className="font-mono-num text-[12px] text-[#64748B]">
-              {metrics.totalParcels} total
-            </span>
+            <div className="divide-y divide-[#0B1524]/6 flex-1">
+              {actionQueues.awaitingApproval.length === 0 ? (
+                <p className="px-4 py-6 text-[12px] text-[#7A8594]">
+                  No stage approvals pending.
+                </p>
+              ) : (
+                actionQueues.awaitingApproval.slice(0, 3).map((item) => (
+                  <Link
+                    key={item.key}
+                    to={item.to}
+                    className="block px-4 py-2.5 hover:bg-[#FBFBFA] transition-colors group"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[12px] font-medium text-[#0B1524] group-hover:text-[#0F6B5C] truncate">
+                        {item.title}
+                      </p>
+                      <ArrowUpRight className="w-3 h-3 text-[#CBD5E1] group-hover:text-[#0F6B5C] shrink-0" />
+                    </div>
+                    <p className="text-[11px] text-[#64748B] truncate mt-0.5">{item.subtitle}</p>
+                  </Link>
+                ))
+              )}
+            </div>
+            <Link
+              to="/app/workflow"
+              className="px-4 py-2 border-t border-[#0B1524]/6 text-[11.5px] font-medium text-[#0F6B5C] hover:bg-[#FBFBFA] inline-flex items-center justify-between transition-colors"
+            >
+              <span>Review approvals</span>
+              <ArrowRight className="w-3 h-3" />
+            </Link>
           </div>
 
-          <ul className="divide-y divide-[#0B1524]/6 flex-1 mt-1">
-            {statusDistribution.map((item) => (
-              <li key={item.name} className="py-2.5">
-                <Link to="/app/records" className="block group">
-                  <div className="flex items-center justify-between gap-2 text-[12px] mb-1.5">
-                    <StatusText label={item.name} color={item.color} />
-                    <span className="font-mono-num text-[#0B1524] font-medium">
-                      {item.value}{' '}
-                      <span className="text-[#94A3B8] font-normal">({item.pct}%)</span>
-                    </span>
+          {/* Bucket 2: Pending ownership verification */}
+          <div className="flex flex-col min-w-0 md:border-b xl:border-b-0 border-[#0B1524]/8">
+            <div className="px-4 py-3 border-b border-[#0B1524]/7 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[12.5px] font-semibold text-[#0B1524] truncate">
+                  Ownership verification
+                </p>
+                <p className="text-[11px] text-[#7A8594]">Pending title & eKYC</p>
+              </div>
+              <span
+                className={`font-mono-num text-[14px] font-semibold tabular-nums ${
+                  actionQueues.pendingVerificationItems.length > 0
+                    ? 'text-[#0B1524]'
+                    : 'text-[#94A3B8]'
+                }`}
+              >
+                {actionQueues.pendingVerificationItems.length}
+              </span>
+            </div>
+            <div className="divide-y divide-[#0B1524]/6 flex-1">
+              {actionQueues.pendingVerificationItems.length === 0 ? (
+                <p className="px-4 py-6 text-[12px] text-[#7A8594]">
+                  All submitted records verified.
+                </p>
+              ) : (
+                actionQueues.pendingVerificationItems.slice(0, 3).map((v) => (
+                  <div
+                    key={v.id}
+                    className="px-4 py-2.5 flex items-center justify-between gap-2 hover:bg-[#FBFBFA] transition-colors"
+                  >
+                    <Link
+                      to={isCitizen ? `/app/map?parcel=${v.parcelId}` : '/app/verification'}
+                      className="min-w-0 flex-1 group"
+                    >
+                      <p className="text-[12px] font-medium text-[#0B1524] group-hover:text-[#0F6B5C] truncate">
+                        {v.ownerName}
+                      </p>
+                      <p className="text-[11px] text-[#64748B] truncate mt-0.5 font-mono-num">
+                        {v.parcelCode} · {v.district}
+                      </p>
+                    </Link>
+                    {!isCitizen && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateVerification(
+                            v.id,
+                            'Verified',
+                            'Approved from executive dashboard.'
+                          )
+                        }
+                        title={`Approve ${v.ownerName}`}
+                        aria-label={`Approve ${v.ownerName}`}
+                        className="h-6 w-6 rounded-[4px] bg-[#EFF5F3] text-[#0F6B5C] hover:bg-[#0F6B5C] hover:text-white inline-flex items-center justify-center shrink-0 transition-colors"
+                      >
+                        <Check className="w-3 h-3" />
+                      </button>
+                    )}
                   </div>
-                  <div className="h-1 bg-[#F1F1EE] rounded-[1px] overflow-hidden">
-                    <div
-                      className="h-full transition-all duration-300"
-                      style={{ width: `${item.pct}%`, backgroundColor: item.color }}
-                    />
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
+                ))
+              )}
+            </div>
+            <Link
+              to={isCitizen ? '/app/records' : '/app/verification'}
+              className="px-4 py-2 border-t border-[#0B1524]/6 text-[11.5px] font-medium text-[#0F6B5C] hover:bg-[#FBFBFA] inline-flex items-center justify-between transition-colors"
+            >
+              <span>{isCitizen ? 'My records' : 'Open queue'}</span>
+              <ArrowRight className="w-3 h-3" />
+            </Link>
+          </div>
 
-      {/* Operational Row: Active Projects + Approvals | Notifications & Recent Activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-7 space-y-4">
-          {/* Active Projects Table */}
-          {role !== 'citizen' && (
-            <section className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
-              <div className="px-4 sm:px-5 py-3.5 border-b border-[#0B1524]/7 flex items-center justify-between gap-3">
-                <h2 className="font-display text-[14.5px] font-semibold text-[#0B1524]">
-                  Active projects
-                </h2>
+          {/* Bucket 3: Delayed acquisition stages */}
+          <div className="flex flex-col min-w-0">
+            <div className="px-4 py-3 border-b border-[#0B1524]/7 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[12.5px] font-semibold text-[#0B1524] truncate">
+                  Delayed stages
+                </p>
+                <p className="text-[11px] text-[#7A8594]">Past scheduled due date</p>
+              </div>
+              <span
+                className={`font-mono-num text-[14px] font-semibold tabular-nums ${
+                  actionQueues.delayedStages.length > 0 ? 'text-[#B91C1C]' : 'text-[#94A3B8]'
+                }`}
+              >
+                {actionQueues.delayedStages.length}
+              </span>
+            </div>
+            <div className="divide-y divide-[#0B1524]/6 flex-1">
+              {actionQueues.delayedStages.length === 0 ? (
+                <p className="px-4 py-6 text-[12px] text-[#7A8594]">
+                  No overdue stages in scope.
+                </p>
+              ) : (
+                actionQueues.delayedStages.slice(0, 3).map((item) => (
+                  <Link
+                    key={item.key}
+                    to={item.to}
+                    className="block px-4 py-2.5 hover:bg-[#FBFBFA] transition-colors group"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[12px] font-medium text-[#0B1524] group-hover:text-[#0F6B5C] truncate">
+                        {item.title}
+                      </p>
+                      <span className="text-[10.5px] font-mono-num font-medium text-[#B91C1C] shrink-0">
+                        {item.tag}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#64748B] truncate mt-0.5">{item.subtitle}</p>
+                  </Link>
+                ))
+              )}
+            </div>
+            <Link
+              to="/app/workflow"
+              className="px-4 py-2 border-t border-[#0B1524]/6 text-[11.5px] font-medium text-[#0F6B5C] hover:bg-[#FBFBFA] inline-flex items-center justify-between transition-colors"
+            >
+              <span>Track workflows</span>
+              <ArrowRight className="w-3 h-3" />
+            </Link>
+          </div>
+
+          {/* Bucket 4: Unresolved grievances */}
+          <div className="flex flex-col min-w-0">
+            <div className="px-4 py-3 border-b border-[#0B1524]/7 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[12.5px] font-semibold text-[#0B1524] truncate">
+                  Unresolved grievances
+                </p>
+                <p className="text-[11px] text-[#7A8594]">Open citizen objections</p>
+              </div>
+              <span
+                className={`font-mono-num text-[14px] font-semibold tabular-nums ${
+                  actionQueues.unresolvedGrievances.length > 0
+                    ? 'text-[#B91C1C]'
+                    : 'text-[#94A3B8]'
+                }`}
+              >
+                {actionQueues.unresolvedGrievances.length}
+              </span>
+            </div>
+            <div className="divide-y divide-[#0B1524]/6 flex-1">
+              {actionQueues.unresolvedGrievances.length === 0 ? (
+                <p className="px-4 py-6 text-[12px] text-[#7A8594]">
+                  No unresolved grievances.
+                </p>
+              ) : (
+                actionQueues.unresolvedGrievances.slice(0, 3).map((g) => (
+                  <Link
+                    key={g.id}
+                    to="/app/grievances"
+                    className="block px-4 py-2.5 hover:bg-[#FBFBFA] transition-colors group"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[12px] font-medium text-[#0B1524] group-hover:text-[#0F6B5C] truncate">
+                        {g.subject}
+                      </p>
+                      <span
+                        className={`text-[10.5px] font-medium shrink-0 ${
+                          g.priority === 'High'
+                            ? 'text-[#B91C1C]'
+                            : g.priority === 'Medium'
+                            ? 'text-[#B45309]'
+                            : 'text-[#64748B]'
+                        }`}
+                      >
+                        {g.priority}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#64748B] truncate mt-0.5 font-mono-num">
+                      {g.ticketNo} · {g.district}
+                    </p>
+                  </Link>
+                ))
+              )}
+            </div>
+            <Link
+              to="/app/grievances"
+              className="px-4 py-2 border-t border-[#0B1524]/6 text-[11.5px] font-medium text-[#0F6B5C] hover:bg-[#FBFBFA] inline-flex items-center justify-between transition-colors"
+            >
+              <span>Resolve grievances</span>
+              <ArrowRight className="w-3 h-3" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. PROJECT MONITORING */}
+      <section aria-labelledby="section-monitoring" className="space-y-2">
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <h2
+            id="section-monitoring"
+            className="text-[11px] font-semibold uppercase tracking-[0.09em] text-[#64748B]"
+          >
+            Project Monitoring
+          </h2>
+          <Link
+            to="/app/reports"
+            className="text-[11.5px] font-medium text-[#0F6B5C] hover:text-[#0B5448] inline-flex items-center gap-1"
+          >
+            National analytics
+            <ArrowRight className="w-3 h-3" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          {/* Left: Acquisition Progress Chart + Recently Updated Projects */}
+          <div className="lg:col-span-8 space-y-4">
+            <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-[#0B1524]/7">
+                <div>
+                  <h3 className="font-display text-[14px] font-semibold text-[#0B1524]">
+                    {chartMetric === 'parcels'
+                      ? 'Acquisition progress'
+                      : 'Compensation disbursement trend'}
+                  </h3>
+                  <p className="text-[11.5px] text-[#64748B] mt-0.5">
+                    {districtFilter === 'All'
+                      ? 'Cumulative trend across all districts (demo)'
+                      : `Scaled view for ${districtFilter} district (demo)`}
+                  </p>
+                </div>
+                <div className="flex items-center p-0.5 bg-[#F3F3F0] rounded-[4px] self-start sm:self-auto">
+                  {(['parcels', 'disbursed'] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setChartMetric(m)}
+                      className={`px-2.5 py-1 text-[11.5px] font-medium rounded-[3px] transition-colors whitespace-nowrap ${
+                        chartMetric === m
+                          ? 'bg-white text-[#0B1524]'
+                          : 'text-[#64748B] hover:text-[#0B1524]'
+                      }`}
+                    >
+                      {m === 'parcels' ? 'Parcels' : '₹ Cr'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="h-[220px] w-full mt-3.5">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={chartData} margin={{ top: 6, right: 10, left: -18, bottom: 0 }}>
+                    <CartesianGrid
+                      strokeDasharray="2 3"
+                      stroke="rgba(11,21,36,0.07)"
+                      vertical={false}
+                    />
+                    <XAxis
+                      dataKey="month"
+                      tick={{ fill: '#64748B', fontSize: 11 }}
+                      axisLine={{ stroke: 'rgba(11,21,36,0.08)' }}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      tick={{ fill: '#64748B', fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip
+                      content={
+                        <ChartTooltip unit={chartMetric === 'disbursed' ? 'Cr' : 'parcels'} />
+                      }
+                    />
+                    {chartMetric === 'parcels' ? (
+                      <>
+                        <Area
+                          type="monotone"
+                          dataKey="verified"
+                          name="Verified"
+                          stroke="#0B1524"
+                          strokeWidth={1.6}
+                          fill="#0B1524"
+                          fillOpacity={0.04}
+                          activeDot={{ r: 3.5, fill: '#0B1524', strokeWidth: 0 }}
+                        />
+                        <Area
+                          type="monotone"
+                          dataKey="acquired"
+                          name="Acquired"
+                          stroke="#0F6B5C"
+                          strokeWidth={2}
+                          fill="#0F6B5C"
+                          fillOpacity={0.08}
+                          activeDot={{ r: 3.5, fill: '#0F6B5C', strokeWidth: 0 }}
+                        />
+                      </>
+                    ) : (
+                      <Area
+                        type="monotone"
+                        dataKey="disbursedCr"
+                        name="Disbursed"
+                        stroke="#0F6B5C"
+                        strokeWidth={2}
+                        fill="#0F6B5C"
+                        fillOpacity={0.08}
+                        activeDot={{ r: 3.5, fill: '#0F6B5C', strokeWidth: 0 }}
+                      />
+                    )}
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* Recently updated projects */}
+            <div className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
+              <div className="px-4 sm:px-5 py-3 border-b border-[#0B1524]/7 flex items-center justify-between gap-2">
+                <h3 className="font-display text-[14px] font-semibold text-[#0B1524]">
+                  Recently updated projects
+                </h3>
                 <Link
                   to="/app/projects"
-                  className="text-[12px] font-medium text-[#0F6B5C] hover:text-[#0B5448] inline-flex items-center gap-1"
+                  className="text-[11.5px] font-medium text-[#0F6B5C] hover:text-[#0B5448] inline-flex items-center gap-1"
                 >
                   All projects
                   <ArrowRight className="w-3 h-3" />
                 </Link>
               </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-[#0B1524]/7 bg-[#FBFBFA] text-[11px] font-medium text-[#64748B]">
-                      <th className="py-2 px-4 sm:px-5 whitespace-nowrap">Project</th>
-                      <th className="py-2 px-3 whitespace-nowrap">District</th>
-                      <th className="py-2 px-3 whitespace-nowrap">Stage</th>
-                      <th className="py-2 px-4 sm:px-5 text-right whitespace-nowrap">Progress</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#0B1524]/6 text-[12.5px]">
-                    {projects.slice(0, 4).map((proj) => {
-                      const wf = wfMap.get(proj.id);
-                      const completed = wf
-                        ? wf.stages.filter((s) => s.status === 'completed').length
-                        : 0;
-                      const pct = Math.round((completed / 12) * 100);
-                      return (
-                        <tr key={proj.id} className="hover:bg-[#FBFBFA] transition-colors">
-                          <td className="py-2.5 px-4 sm:px-5">
-                            <Link
-                              to={`/app/projects/${proj.id}`}
-                              className="font-medium text-[#0B1524] hover:text-[#0F6B5C] transition-colors block truncate max-w-[240px]"
-                            >
-                              {proj.title}
-                            </Link>
-                            <span className="font-mono-num text-[11px] text-[#7A8594]">
-                              {proj.code}
-                            </span>
-                          </td>
-                          <td className="py-2.5 px-3 text-[#526071] whitespace-nowrap">
-                            {proj.districts.join(', ')}
-                          </td>
-                          <td className="py-2.5 px-3 text-[#526071] whitespace-nowrap">
-                            {wf ? `Stage ${String(wf.currentStage).padStart(2, '0')}/12` : proj.status}
-                          </td>
-                          <td className="py-2.5 px-4 sm:px-5 text-right whitespace-nowrap">
-                            <div className="inline-flex items-center gap-2">
-                              <div className="w-16 h-1 bg-[#ECECE8] rounded-[1px] overflow-hidden hidden sm:block">
-                                <div
-                                  className="h-full bg-[#0F6B5C]"
-                                  style={{ width: `${pct}%` }}
-                                />
-                              </div>
-                              <span className="font-mono-num text-[11.5px] font-medium text-[#0B1524] w-8 text-right">
-                                {pct}%
+
+              {monitoredProjects.length === 0 ? (
+                <p className="px-5 py-8 text-[12.5px] text-[#7A8594]">
+                  No projects match the selected district filter.
+                </p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-[#0B1524]/7 bg-[#FBFBFA] text-[11px] font-medium text-[#64748B]">
+                        <th className="py-2 px-4 sm:px-5 whitespace-nowrap">Project</th>
+                        <th className="py-2 px-3 whitespace-nowrap">District</th>
+                        <th className="py-2 px-3 whitespace-nowrap">Active stage</th>
+                        <th className="py-2 px-3 whitespace-nowrap">Updated</th>
+                        <th className="py-2 px-4 sm:px-5 text-right whitespace-nowrap">Progress</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#0B1524]/6 text-[12.5px]">
+                      {monitoredProjects.map(({ proj, wf, pct, activeStage, lastStamp }) => {
+                        const meta = activeStage ? STAGE_STATUS_META[activeStage.status] : null;
+                        return (
+                          <tr key={proj.id} className="hover:bg-[#FBFBFA] transition-colors">
+                            <td className="py-2.5 px-4 sm:px-5">
+                              <Link
+                                to={`/app/projects/${proj.id}`}
+                                className="font-medium text-[#0B1524] hover:text-[#0F6B5C] transition-colors block truncate max-w-[230px]"
+                              >
+                                {proj.title}
+                              </Link>
+                              <span className="font-mono-num text-[11px] text-[#7A8594]">
+                                {proj.code}
                               </span>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          )}
-
-          {/* Pending Approvals / Citizen Parcels */}
-          <section className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
-            <div className="px-4 sm:px-5 py-3.5 border-b border-[#0B1524]/7 flex items-center justify-between gap-3">
-              <h2 className="font-display text-[14.5px] font-semibold text-[#0B1524]">
-                {role === 'citizen' ? 'My land parcels' : 'Pending approvals'}
-              </h2>
-              <Link
-                to={role === 'citizen' ? '/app/records' : '/app/verification'}
-                className="text-[12px] font-medium text-[#0F6B5C] hover:text-[#0B5448] inline-flex items-center gap-1"
-              >
-                View all
-                <ArrowRight className="w-3 h-3" />
-              </Link>
+                            </td>
+                            <td className="py-2.5 px-3 text-[#526071] whitespace-nowrap">
+                              {proj.districts.join(', ')}
+                            </td>
+                            <td className="py-2.5 px-3 whitespace-nowrap">
+                              <Link
+                                to={
+                                  wf
+                                    ? `/app/projects/${proj.id}?stage=${wf.currentStage}`
+                                    : `/app/projects/${proj.id}`
+                                }
+                                className="inline-flex items-center gap-1.5 text-[12px] text-[#334155] hover:text-[#0F6B5C]"
+                              >
+                                {meta && (
+                                  <span
+                                    className="w-1.5 h-1.5 rounded-full shrink-0"
+                                    style={{ backgroundColor: meta.color }}
+                                  />
+                                )}
+                                <span className="font-mono-num">
+                                  {wf ? `S${String(wf.currentStage).padStart(2, '0')}/12` : proj.status}
+                                </span>
+                              </Link>
+                            </td>
+                            <td className="py-2.5 px-3 font-mono-num text-[11.5px] text-[#64748B] whitespace-nowrap">
+                              {formatShortMonthDay(lastStamp)}
+                            </td>
+                            <td className="py-2.5 px-4 sm:px-5 text-right whitespace-nowrap">
+                              <div className="inline-flex items-center gap-2">
+                                <div className="w-14 h-1 bg-[#ECECE8] rounded-[1px] overflow-hidden hidden sm:block">
+                                  <div
+                                    className="h-full bg-[#0F6B5C]"
+                                    style={{ width: `${pct}%` }}
+                                  />
+                                </div>
+                                <span className="font-mono-num text-[11.5px] font-medium text-[#0B1524] w-8 text-right">
+                                  {pct}%
+                                </span>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
-
-            {role === 'citizen' ? (
-              <div className="divide-y divide-[#0B1524]/6">
-                {scopedParcels.map((p) => (
-                  <Link
-                    key={p.id}
-                    to={`/app/map?parcel=${p.id}`}
-                    className="px-4 sm:px-5 py-3 flex items-center justify-between gap-3 hover:bg-[#FBFBFA] transition-colors"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-mono-num text-[12px] font-medium text-[#0B1524]">
-                        {p.parcelCode}
-                      </p>
-                      <p className="text-[12px] text-[#64748B] truncate">
-                        {p.village}, {p.tehsil} · Khasra {p.khasraNo}
-                      </p>
-                    </div>
-                    <StatusText
-                      label={p.acquisitionStatus}
-                      color={STATUS_COLORS[p.acquisitionStatus].stroke}
-                    />
-                  </Link>
-                ))}
-              </div>
-            ) : pendingApprovals.length === 0 ? (
-              <p className="text-[12.5px] text-[#64748B] py-9 text-center">
-                All verification items have been reviewed.
-              </p>
-            ) : (
-              <div className="divide-y divide-[#0B1524]/6">
-                {pendingApprovals.map((item) => (
-                  <div
-                    key={item.id}
-                    className="px-4 sm:px-5 py-3 flex items-center justify-between gap-3 hover:bg-[#FBFBFA] transition-colors"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-[13px] font-medium text-[#0B1524] truncate">
-                        {item.ownerName}
-                      </p>
-                      <p className="text-[11.5px] text-[#64748B] mt-0.5 truncate">
-                        <span className="font-mono-num">{item.parcelCode}</span> · Khasra{' '}
-                        {item.khasraNo} · {item.district}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          updateVerification(item.id, 'Verified', 'Approved from dashboard queue.')
-                        }
-                        title="Verify and approve"
-                        aria-label={`Verify ${item.ownerName}`}
-                        className="h-7 px-2 rounded-[4px] bg-[#EFF5F3] text-[#0F6B5C] hover:bg-[#0F6B5C] hover:text-white inline-flex items-center gap-1 text-[11.5px] font-medium transition-colors"
-                      >
-                        <Check className="w-3 h-3" />
-                        <span className="hidden sm:inline">Approve</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          updateVerification(
-                            item.id,
-                            'Clarification Needed',
-                            'Returned for review.'
-                          )
-                        }
-                        title="Request clarification"
-                        aria-label={`Request clarification for ${item.ownerName}`}
-                        className="h-7 w-7 rounded-[4px] border border-[#0B1524]/10 text-[#64748B] hover:text-[#B45309] hover:border-[#B45309]/40 inline-flex items-center justify-center transition-colors"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-        </div>
-
-        {/* Right Rail: Tabbed Critical Notifications / Recent Activities */}
-        <section className="lg:col-span-5 bg-white border border-[#0B1524]/8 rounded-[6px] flex flex-col overflow-hidden">
-          <div className="px-4 sm:px-5 pt-3 border-b border-[#0B1524]/8 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-4">
-              <button
-                type="button"
-                onClick={() => setFeedTab('notifications')}
-                className={`pb-2.5 text-[13px] font-medium border-b-2 transition-colors whitespace-nowrap ${
-                  feedTab === 'notifications'
-                    ? 'border-[#0F6B5C] text-[#0B1524]'
-                    : 'border-transparent text-[#64748B] hover:text-[#0B1524]'
-                }`}
-              >
-                Notifications
-              </button>
-              <button
-                type="button"
-                onClick={() => setFeedTab('activity')}
-                className={`pb-2.5 text-[13px] font-medium border-b-2 transition-colors whitespace-nowrap ${
-                  feedTab === 'activity'
-                    ? 'border-[#0F6B5C] text-[#0B1524]'
-                    : 'border-transparent text-[#64748B] hover:text-[#0B1524]'
-                }`}
-              >
-                Recent activity
-              </button>
-            </div>
-            <Link
-              to={feedTab === 'notifications' ? '/app/notifications' : '/app/audit'}
-              className="pb-2.5 text-[11.5px] font-medium text-[#0F6B5C] hover:text-[#0B5448] whitespace-nowrap"
-            >
-              {feedTab === 'notifications' ? 'Inbox' : 'Audit log'}
-            </Link>
           </div>
 
-          {feedTab === 'notifications' ? (
-            <div className="divide-y divide-[#0B1524]/6 flex-1">
-              {roleNotifications.map((n) => (
+          {/* Right: District-wise Status + Upcoming Deadlines */}
+          <div className="lg:col-span-4 space-y-4">
+            <div className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
+              <div className="px-4 py-3 border-b border-[#0B1524]/7 flex items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-display text-[14px] font-semibold text-[#0B1524]">
+                    District-wise status
+                  </h3>
+                  <p className="text-[11px] text-[#7A8594]">Click a district to filter view</p>
+                </div>
+                {districtFilter !== 'All' && (
+                  <button
+                    type="button"
+                    onClick={() => setDistrictFilter('All')}
+                    className="text-[11px] font-medium text-[#0F6B5C] hover:text-[#0B5448]"
+                  >
+                    Show all
+                  </button>
+                )}
+              </div>
+
+              {districtRows.length === 0 ? (
+                <p className="px-4 py-6 text-[12px] text-[#7A8594]">
+                  No district records in the selected date window.
+                </p>
+              ) : (
+                <ul className="divide-y divide-[#0B1524]/6">
+                  {districtRows.map((row) => {
+                    const isSelected = districtFilter === row.district;
+                    return (
+                      <li key={row.district}>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDistrictFilter(isSelected ? 'All' : row.district)
+                          }
+                          className={`w-full text-left px-4 py-3 transition-colors ${
+                            isSelected ? 'bg-[#EFF5F3]' : 'hover:bg-[#FBFBFA]'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2 text-[12.5px]">
+                            <span className="font-medium text-[#0B1524] flex items-center gap-1.5">
+                              {row.district}
+                              {isSelected && (
+                                <Check className="w-3 h-3 text-[#0F6B5C]" />
+                              )}
+                            </span>
+                            <span className="font-mono-num text-[11.5px] font-medium text-[#0B1524]">
+                              {row.acquiredPct}%
+                            </span>
+                          </div>
+                          <div className="mt-1.5 h-1 bg-[#ECECE8] rounded-[1px] overflow-hidden">
+                            <div
+                              className="h-full bg-[#0F6B5C] transition-all duration-300"
+                              style={{ width: `${row.acquiredPct}%` }}
+                            />
+                          </div>
+                          <div className="mt-1.5 flex items-center justify-between text-[11px] text-[#64748B] font-mono-num">
+                            <span>
+                              {row.acquired}/{row.parcels} parcels · {row.areaHa.toFixed(1)} ha
+                            </span>
+                            <span>Pending {formatINRFromLakhs(row.pendingLakhs)}</span>
+                          </div>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+
+            <div className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
+              <div className="px-4 py-3 border-b border-[#0B1524]/7 flex items-center justify-between gap-2">
+                <h3 className="font-display text-[14px] font-semibold text-[#0B1524]">
+                  Upcoming deadlines
+                </h3>
+                <Link
+                  to="/app/workflow"
+                  className="text-[11.5px] font-medium text-[#0F6B5C] hover:text-[#0B5448]"
+                >
+                  Schedule
+                </Link>
+              </div>
+              {upcomingDeadlines.length === 0 ? (
+                <p className="px-4 py-6 text-[12px] text-[#7A8594]">
+                  No pending deadlines in view.
+                </p>
+              ) : (
+                <ul className="divide-y divide-[#0B1524]/6">
+                  {upcomingDeadlines.map((dl) => (
+                    <li key={dl.key}>
+                      <Link
+                        to={dl.to}
+                        className="block px-4 py-2.5 hover:bg-[#FBFBFA] transition-colors group"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[12px] font-medium text-[#0B1524] group-hover:text-[#0F6B5C] truncate">
+                            {dl.stageLabel}
+                          </span>
+                          <span
+                            className={`text-[10.5px] font-mono-num font-medium shrink-0 ${
+                              dl.tone === 'overdue'
+                                ? 'text-[#B91C1C]'
+                                : dl.tone === 'due_soon'
+                                ? 'text-[#B45309]'
+                                : 'text-[#64748B]'
+                            }`}
+                          >
+                            {dl.dueLabel}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[#64748B] font-mono-num mt-0.5 truncate">
+                          {dl.projectCode} · {dl.district} · Due {dl.dueDate}
+                        </p>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. RECENT ACTIVITY */}
+      <section aria-labelledby="section-recent-activity" className="space-y-2">
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <h2
+            id="section-recent-activity"
+            className="text-[11px] font-semibold uppercase tracking-[0.09em] text-[#64748B]"
+          >
+            Recent Activity
+          </h2>
+          <Link
+            to="/app/audit"
+            className="text-[11.5px] font-medium text-[#0F6B5C] hover:text-[#0B5448] inline-flex items-center gap-1"
+          >
+            Audit trail
+            <ArrowRight className="w-3 h-3" />
+          </Link>
+        </div>
+
+        <div className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
+          <div className="px-4 sm:px-5 pt-2.5 border-b border-[#0B1524]/8 flex items-center gap-5 overflow-x-auto">
+            {ACTIVITY_TABS.map((tab) => {
+              const active = activityTab === tab.id;
+              return (
                 <button
-                  key={n.id}
+                  key={tab.id}
                   type="button"
-                  onClick={() => markNotificationRead(n.id)}
-                  className={`w-full text-left px-4 sm:px-5 py-3 transition-colors ${
-                    n.read ? 'hover:bg-[#FBFBFA]' : 'bg-[#F5FAF8] hover:bg-[#ECF5F1]'
+                  onClick={() => setActivityTab(tab.id)}
+                  className={`pb-2.5 text-[12.5px] font-medium border-b-2 transition-colors whitespace-nowrap ${
+                    active
+                      ? 'border-[#0F6B5C] text-[#0B1524]'
+                      : 'border-transparent text-[#64748B] hover:text-[#0B1524]'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="font-medium text-[#0F6B5C]">{n.category}</span>
-                    <span className="font-mono-num text-[#7A8594]">{n.date}</span>
-                  </div>
-                  <p
-                    className={`text-[12.5px] mt-1 leading-snug ${
-                      n.read ? 'text-[#526071]' : 'text-[#0B1524] font-semibold'
-                    }`}
-                  >
-                    {n.title}
-                  </p>
-                  <p className="text-[11.5px] text-[#64748B] mt-0.5 line-clamp-2">{n.message}</p>
+                  {tab.label}
                 </button>
-              ))}
-            </div>
+              );
+            })}
+          </div>
+
+          {visibleFeed.length === 0 ? (
+            <p className="px-5 py-9 text-[12.5px] text-[#7A8594]">
+              No activity recorded for the selected filters.
+            </p>
           ) : (
-            <ol className="divide-y divide-[#0B1524]/6 flex-1">
-              {activities.slice(0, 6).map((act) => (
-                <li key={act.id} className="px-4 sm:px-5 py-3">
-                  <div className="flex items-center justify-between gap-2 text-[11px] text-[#7A8594]">
-                    <span className="font-medium text-[#526071] truncate">{act.actor}</span>
-                    <span className="font-mono-num shrink-0">{act.timestamp}</span>
-                  </div>
-                  <p className="text-[12.5px] font-medium text-[#0B1524] mt-0.5 leading-snug">
-                    {act.action}
-                  </p>
-                  <p className="text-[11.5px] text-[#64748B] mt-0.5 leading-snug">{act.detail}</p>
+            <ul className="divide-y divide-[#0B1524]/6">
+              {visibleFeed.map((item) => (
+                <li key={item.id}>
+                  <Link
+                    to={item.to}
+                    className="px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[#FBFBFA] transition-colors group"
+                  >
+                    <div className="flex items-start gap-3 min-w-0">
+                      <span className="mt-0.5 text-[#64748B] group-hover:text-[#0F6B5C] shrink-0">
+                        {item.category === 'compensation' ? (
+                          <IndianRupee className="w-3.5 h-3.5" />
+                        ) : item.category === 'documents' ? (
+                          <FileText className="w-3.5 h-3.5" />
+                        ) : (
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        )}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[12.5px] font-medium text-[#0B1524] group-hover:text-[#0F6B5C] truncate">
+                          {item.title}
+                        </p>
+                        <p className="text-[11.5px] text-[#64748B] truncate mt-0.5">
+                          {item.subtitle}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 pl-6 sm:pl-0 shrink-0 text-[11px] font-mono-num text-[#7A8594]">
+                      <span className="text-[#526071] font-sans font-medium">
+                        {item.categoryLabel}
+                      </span>
+                      <span className="hidden md:inline truncate max-w-[110px]">
+                        {item.meta}
+                      </span>
+                      <span>{shortDate(item.date)}</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-[#CBD5E1] group-hover:text-[#0F6B5C] transition-colors" />
+                    </div>
+                  </Link>
                 </li>
               ))}
-            </ol>
+            </ul>
           )}
-        </section>
-      </div>
+        </div>
+      </section>
     </div>
   );
 };
