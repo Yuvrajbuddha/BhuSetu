@@ -1,40 +1,55 @@
 import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import {
-  ArrowUpRight,
-  RotateCcw,
-  Search,
-} from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
 import { useBhuSetu } from '../../context/BhuSetuContext';
 import {
   STAGE_STATUS_META,
   WORKFLOW_STAGE_TEMPLATES,
   getDueStatus,
 } from '../../data/workflowData';
-import { EmptyState, PageHeader, StatusText } from '../../components/shared/Primitives';
-import type { WorkflowStageStatus } from '../../types/bhusetu';
+import { Drawer, PageHeader } from '../../components/shared/Primitives';
+import {
+  DataTable,
+  DataTableColumn,
+  RowActionItem,
+  StatusBadge,
+} from '../../components/shared/DataTable';
+import type { AcquisitionProject, ProjectWorkflowRecord, WorkflowStageInstance, WorkflowStageStatus } from '../../types/bhusetu';
 
 type TrackerFilter = 'all' | 'pending_approval' | 'overdue' | 'in_progress';
 
+interface WorkflowTrackerRow {
+  project: AcquisitionProject;
+  wf: ProjectWorkflowRecord | undefined;
+  stages: WorkflowStageInstance[];
+  currentStageNum: number;
+  currentStage: WorkflowStageInstance | undefined;
+  completedCount: number;
+  pendingApprovals: WorkflowStageInstance[];
+  overdueStages: WorkflowStageInstance[];
+  progressPct: number;
+}
+
 export const WorkflowTrackingPage: React.FC = () => {
   const { projects, workflows } = useBhuSetu();
-  const [query, setQuery] = useState('');
+  const navigate = useNavigate();
+
   const [stageFilter, setStageFilter] = useState<'all' | number>('all');
   const [statusFilter, setStatusFilter] = useState<TrackerFilter>('all');
+  const [selectedRow, setSelectedRow] = useState<WorkflowTrackerRow | null>(null);
 
   const wfMap = useMemo(() => {
-    const map = new Map<string, (typeof workflows)[number]>();
+    const map = new Map<string, ProjectWorkflowRecord>();
     workflows.forEach((wf) => map.set(wf.projectId, wf));
     return map;
   }, [workflows]);
 
-  const rows = useMemo(() => {
+  const rows = useMemo<WorkflowTrackerRow[]>(() => {
     return projects.map((project) => {
       const wf = wfMap.get(project.id);
       const stages = wf?.stages ?? [];
       const currentStageNum = wf?.currentStage ?? 1;
-      const currentStage =
-        stages.find((s) => s.stageNumber === currentStageNum) || stages[0];
+      const currentStage = stages.find((s) => s.stageNumber === currentStageNum) || stages[0];
       const completedCount = stages.filter((s) => s.status === 'completed').length;
       const pendingApprovals = stages.filter((s) => s.status === 'pending_approval');
       const overdueStages = stages.filter(
@@ -66,7 +81,6 @@ export const WorkflowTrackingPage: React.FC = () => {
   }, [rows]);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
     return rows.filter((r) => {
       if (stageFilter !== 'all' && r.currentStageNum !== stageFilter) return false;
       if (statusFilter === 'pending_approval' && r.pendingApprovals.length === 0) return false;
@@ -77,24 +91,154 @@ export const WorkflowTrackingPage: React.FC = () => {
       ) {
         return false;
       }
-      if (!q) return true;
-      return (
-        r.project.title.toLowerCase().includes(q) ||
-        r.project.code.toLowerCase().includes(q) ||
-        r.project.districts.join(' ').toLowerCase().includes(q) ||
-        (r.currentStage?.responsibleOfficer ?? '').toLowerCase().includes(q) ||
-        (r.currentStage?.title ?? '').toLowerCase().includes(q)
-      );
+      return true;
     });
-  }, [rows, query, stageFilter, statusFilter]);
+  }, [rows, stageFilter, statusFilter]);
 
-  const hasFilters = query.trim() !== '' || stageFilter !== 'all' || statusFilter !== 'all';
+  const hasFilters = stageFilter !== 'all' || statusFilter !== 'all';
 
   const resetFilters = () => {
-    setQuery('');
     setStageFilter('all');
     setStatusFilter('all');
   };
+
+  const columns = useMemo<DataTableColumn<WorkflowTrackerRow>[]>(
+    () => [
+      {
+        id: 'project',
+        label: 'Project',
+        sortable: true,
+        hideable: false,
+        sortValue: (r) => r.project.title,
+        exportValue: (r) => `${r.project.code} - ${r.project.title}`,
+        render: (r) => (
+          <div className="min-w-[210px]">
+            <p className="font-medium text-[#0B1524]">{r.project.title}</p>
+            <p className="font-mono-num text-[11px] text-[#7A8594] mt-0.5">
+              {r.project.code} · {r.project.districts.join(', ')}
+            </p>
+          </div>
+        ),
+      },
+      {
+        id: 'currentStage',
+        label: 'Current Stage',
+        sortable: true,
+        sortValue: (r) => r.currentStageNum,
+        exportValue: (r) =>
+          `Stage ${String(r.currentStageNum).padStart(2, '0')} - ${r.currentStage?.title ?? ''}`,
+        render: (r) => {
+          const stageMeta = r.currentStage
+            ? STAGE_STATUS_META[r.currentStage.status]
+            : STAGE_STATUS_META.pending;
+          return (
+            <div className="whitespace-nowrap space-y-1">
+              <p className="text-[#0B1524] font-medium">
+                {String(r.currentStageNum).padStart(2, '0')}. {r.currentStage?.shortTitle ?? '—'}
+              </p>
+              <StatusBadge label={stageMeta.label} color={stageMeta.color} />
+            </div>
+          );
+        },
+      },
+      {
+        id: 'progress',
+        label: '12-Stage Progress',
+        sortable: true,
+        sortValue: (r) => r.progressPct,
+        exportValue: (r) => `${r.completedCount}/12 (${r.progressPct}%)`,
+        render: (r) => (
+          <div className="min-w-[190px]">
+            <div className="flex items-center gap-0.5 mb-1" aria-label="Stage progress matrix">
+              {WORKFLOW_STAGE_TEMPLATES.map((tpl) => {
+                const st = r.stages.find((s) => s.stageNumber === tpl.stageNumber);
+                const status: WorkflowStageStatus = st?.status ?? 'pending';
+                const fill =
+                  status === 'completed'
+                    ? '#0F6B5C'
+                    : status === 'in_progress'
+                    ? '#2563EB'
+                    : status === 'pending_approval'
+                    ? '#D97706'
+                    : status === 'revision_needed'
+                    ? '#DC2626'
+                    : '#E6E6E1';
+                return (
+                  <span
+                    key={tpl.stageNumber}
+                    title={`${String(tpl.stageNumber).padStart(2, '0')}. ${tpl.title} — ${
+                      STAGE_STATUS_META[status].label
+                    }`}
+                    className="h-2 flex-1 rounded-[1px]"
+                    style={{ backgroundColor: fill }}
+                  />
+                );
+              })}
+            </div>
+            <p className="font-mono-num text-[11px] text-[#64748B] tabular-nums">
+              {r.completedCount}/12 complete ({r.progressPct}%)
+            </p>
+          </div>
+        ),
+      },
+      {
+        id: 'officer',
+        label: 'Responsible Officer',
+        sortable: true,
+        sortValue: (r) => r.currentStage?.responsibleOfficer ?? '',
+        exportValue: (r) => r.currentStage?.responsibleOfficer ?? '—',
+        render: (r) => (
+          <div className="whitespace-nowrap">
+            <p className="text-[#0B1524] font-medium">
+              {r.currentStage?.responsibleOfficer ?? '—'}
+            </p>
+            <p className="text-[11px] text-[#7A8594]">{r.currentStage?.department ?? ''}</p>
+          </div>
+        ),
+      },
+      {
+        id: 'dueDate',
+        label: 'Due Date',
+        sortable: true,
+        sortValue: (r) => r.currentStage?.dueDate ?? '9999-99-99',
+        exportValue: (r) => r.currentStage?.dueDate ?? '—',
+        render: (r) => {
+          const due = r.currentStage
+            ? getDueStatus(r.currentStage.dueDate, r.currentStage.status)
+            : { label: '—', tone: 'neutral' as const };
+          const dueColor =
+            due.tone === 'overdue'
+              ? 'text-[#B91C1C] font-semibold'
+              : due.tone === 'due_soon'
+              ? 'text-[#B45309] font-medium'
+              : 'text-[#64748B]';
+          return (
+            <div className="whitespace-nowrap font-mono-num text-[11.5px]">
+              <p className="text-[#0B1524]">{r.currentStage?.dueDate ?? '—'}</p>
+              <p className={dueColor}>{due.label}</p>
+            </div>
+          );
+        },
+      },
+    ],
+    []
+  );
+
+  const rowActions = (row: WorkflowTrackerRow): RowActionItem[] => [
+    {
+      label: 'View stage summary',
+      onSelect: () => setSelectedRow(row),
+    },
+    {
+      label: 'Open active stage',
+      tone: 'accent',
+      onSelect: () => navigate(`/app/projects/${row.project.id}?stage=${row.currentStageNum}`),
+    },
+    {
+      label: 'Open project overview',
+      onSelect: () => navigate(`/app/projects/${row.project.id}`),
+    },
+  ];
 
   return (
     <div className="space-y-5">
@@ -115,37 +259,37 @@ export const WorkflowTrackingPage: React.FC = () => {
       {/* Unified hairline KPI strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#0B1524]/8 border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
         <div className="bg-white p-4">
-          <p className="text-[11.5px] font-medium text-[#5F6B7A]">Tracked Projects</p>
+          <p className="text-[11.5px] font-medium text-[#64748B]">Tracked Projects</p>
           <p className="font-display text-[22px] font-bold text-[#0B1524] mt-1 tabular-nums leading-tight">
             {rows.length}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-0.5">12 mandatory stages each</p>
+          <p className="text-[11px] text-[#7A8594] mt-0.5">12 mandatory stages each</p>
         </div>
         <div className="bg-white p-4">
-          <p className="text-[11.5px] font-medium text-[#5F6B7A]">Average Completion</p>
+          <p className="text-[11.5px] font-medium text-[#64748B]">Average Completion</p>
           <p className="font-display text-[22px] font-bold text-[#0F6B5C] mt-1 tabular-nums leading-tight">
             {summary.avgPct}%
           </p>
-          <p className="text-[11px] text-[#64748B] mt-0.5">Across active corridors</p>
+          <p className="text-[11px] text-[#7A8594] mt-0.5">Across active corridors</p>
         </div>
         <div className="bg-white p-4">
-          <p className="text-[11.5px] font-medium text-[#5F6B7A]">Pending Approvals</p>
+          <p className="text-[11.5px] font-medium text-[#64748B]">Pending Approvals</p>
           <p className="font-display text-[22px] font-bold text-[#B45309] mt-1 tabular-nums leading-tight">
             {summary.totalPending}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-0.5">Awaiting officer sign-off</p>
+          <p className="text-[11px] text-[#7A8594] mt-0.5">Awaiting officer sign-off</p>
         </div>
         <div className="bg-white p-4">
-          <p className="text-[11.5px] font-medium text-[#5F6B7A]">Overdue Stages</p>
+          <p className="text-[11.5px] font-medium text-[#64748B]">Overdue Stages</p>
           <p className="font-display text-[22px] font-bold text-[#B91C1C] mt-1 tabular-nums leading-tight">
             {summary.totalOverdue}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-0.5">Past target due date</p>
+          <p className="text-[11px] text-[#7A8594] mt-0.5">Past target due date</p>
         </div>
       </div>
 
       {/* Underline filter tabs */}
-      <div className="flex items-center gap-1 overflow-x-auto border-b border-[#0B1524]/8">
+      <div className="flex items-center gap-4 overflow-x-auto border-b border-[#0B1524]/8">
         {(
           [
             { id: 'all', label: 'All Projects' },
@@ -158,10 +302,10 @@ export const WorkflowTrackingPage: React.FC = () => {
             key={tab.id}
             type="button"
             onClick={() => setStatusFilter(tab.id)}
-            className={`px-3 py-2 text-[12.5px] font-medium border-b-2 whitespace-nowrap transition-colors ${
+            className={`pb-2.5 text-[12.5px] font-medium border-b-2 whitespace-nowrap transition-colors ${
               statusFilter === tab.id
-                ? 'border-[#0F6B5C] text-[#0B1524] font-semibold'
-                : 'border-transparent text-[#5F6B7A] hover:text-[#0B1524]'
+                ? 'border-[#0F6B5C] text-[#0B1524]'
+                : 'border-transparent text-[#64748B] hover:text-[#0B1524]'
             }`}
           >
             {tab.label}
@@ -169,26 +313,24 @@ export const WorkflowTrackingPage: React.FC = () => {
         ))}
       </div>
 
-      {/* Compact filter toolbar */}
-      <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-        <div className="relative flex-1 min-w-0">
-          <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-2.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search project ID, title, district, stage, or officer..."
-            className="w-full h-8 pl-8 pr-3 text-[12.5px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] focus:outline-none focus:border-[#0F6B5C]"
-          />
-        </div>
-        <div className="flex items-center gap-2">
+      <DataTable
+        data={filtered}
+        rowKey={(r) => r.project.id}
+        columns={columns}
+        searchPlaceholder="Search project, district, stage, or officer…"
+        searchAccessor={(r) =>
+          `${r.project.title} ${r.project.code} ${r.project.districts.join(' ')} ${
+            r.currentStage?.responsibleOfficer ?? ''
+          } ${r.currentStage?.title ?? ''}`
+        }
+        filters={
           <select
             value={stageFilter}
             onChange={(e) =>
               setStageFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))
             }
             aria-label="Filter by active stage"
-            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524] focus:border-[#0F6B5C]"
+            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:outline-none focus:border-[#0F6B5C]"
           >
             <option value="all">All Active Stages</option>
             {WORKFLOW_STAGE_TEMPLATES.map((tpl) => (
@@ -197,150 +339,21 @@ export const WorkflowTrackingPage: React.FC = () => {
               </option>
             ))}
           </select>
-          {hasFilters && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="inline-flex items-center gap-1 h-8 px-2.5 text-[12px] font-medium text-[#5A6577] hover:text-[#0B1524] rounded-[4px] hover:bg-[#F1F1EE] whitespace-nowrap"
-            >
-              <RotateCcw className="w-3 h-3" />
-              Clear
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* 12-Stage Workflow Matrix Table */}
-      {filtered.length === 0 ? (
-        <EmptyState
-          title="No project workflows match"
-          description="Try clearing the search query or adjusting the active stage and status filters."
-          action={
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12px] font-semibold bg-[#0B1524] text-white rounded-[4px]"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Reset Filters
-            </button>
-          }
-        />
-      ) : (
-        <div className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-[#0B1524]/8 bg-[#F8F8F6] text-[11px] font-semibold text-[#5F6B7A]">
-                  <th className="py-2 px-3.5 whitespace-nowrap">Project</th>
-                  <th className="py-2 px-3.5 whitespace-nowrap">Current Stage</th>
-                  <th className="py-2 px-3.5 whitespace-nowrap">12-Stage Progress</th>
-                  <th className="py-2 px-3.5 whitespace-nowrap">Responsible Officer</th>
-                  <th className="py-2 px-3.5 whitespace-nowrap">Due Date</th>
-                  <th className="py-2 px-3.5 whitespace-nowrap text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#0B1524]/6 text-[12.5px]">
-                {filtered.map((row) => {
-                  const stageMeta = row.currentStage
-                    ? STAGE_STATUS_META[row.currentStage.status]
-                    : STAGE_STATUS_META.pending;
-                  const due = row.currentStage
-                    ? getDueStatus(row.currentStage.dueDate, row.currentStage.status)
-                    : { label: '—', tone: 'neutral' as const };
-                  const dueColor =
-                    due.tone === 'overdue'
-                      ? 'text-[#B91C1C] font-semibold'
-                      : due.tone === 'due_soon'
-                      ? 'text-[#B45309] font-medium'
-                      : 'text-[#5F6B7A]';
-
-                  return (
-                    <tr key={row.project.id} className="hover:bg-[#F7F7F4] transition-colors">
-                      <td className="py-3 px-3.5 min-w-[200px]">
-                        <Link
-                          to={`/app/projects/${row.project.id}`}
-                          className="font-semibold text-[#0B1524] hover:text-[#0F6B5C] transition-colors"
-                        >
-                          {row.project.title}
-                        </Link>
-                        <p className="font-mono-num text-[11px] text-[#64748B] mt-0.5">
-                          {row.project.code} · {row.project.districts.join(', ')}
-                        </p>
-                      </td>
-                      <td className="py-3 px-3.5 whitespace-nowrap">
-                        <p className="text-[#0B1524] font-medium">
-                          {String(row.currentStageNum).padStart(2, '0')}.{' '}
-                          {row.currentStage?.title ?? '—'}
-                        </p>
-                        <div className="mt-0.5">
-                          <StatusText label={stageMeta.label} color={stageMeta.color} />
-                        </div>
-                      </td>
-                      <td className="py-3 px-3.5 min-w-[220px]">
-                        <div className="flex items-center gap-0.5 mb-1.5" aria-label="Stage progress matrix">
-                          {WORKFLOW_STAGE_TEMPLATES.map((tpl) => {
-                            const st = row.stages.find(
-                              (s) => s.stageNumber === tpl.stageNumber
-                            );
-                            const status: WorkflowStageStatus = st?.status ?? 'pending';
-                            const fill =
-                              status === 'completed'
-                                ? '#0F6B5C'
-                                : status === 'in_progress'
-                                ? '#2563EB'
-                                : status === 'pending_approval'
-                                ? '#D97706'
-                                : status === 'revision_needed'
-                                ? '#DC2626'
-                                : '#E6E6E1';
-                            return (
-                              <Link
-                                key={tpl.stageNumber}
-                                to={`/app/projects/${row.project.id}?stage=${tpl.stageNumber}`}
-                                title={`${String(tpl.stageNumber).padStart(2, '0')}. ${tpl.title} — ${
-                                  STAGE_STATUS_META[status].label
-                                }`}
-                                className="h-2.5 flex-1 rounded-[1px] transition-opacity hover:opacity-75"
-                                style={{ backgroundColor: fill }}
-                              />
-                            );
-                          })}
-                        </div>
-                        <p className="font-mono-num text-[11px] text-[#64748B] tabular-nums">
-                          {row.completedCount}/12 complete ({row.progressPct}%)
-                        </p>
-                      </td>
-                      <td className="py-3 px-3.5 whitespace-nowrap">
-                        <p className="text-[#0B1524] font-medium">
-                          {row.currentStage?.responsibleOfficer ?? '—'}
-                        </p>
-                        <p className="text-[11px] text-[#64748B]">
-                          {row.currentStage?.department ?? ''}
-                        </p>
-                      </td>
-                      <td className="py-3 px-3.5 whitespace-nowrap font-mono-num text-[11.5px]">
-                        <p className="text-[#0B1524]">{row.currentStage?.dueDate ?? '—'}</p>
-                        <p className={dueColor}>{due.label}</p>
-                      </td>
-                      <td className="py-3 px-3.5 text-right whitespace-nowrap">
-                        <Link
-                          to={`/app/projects/${row.project.id}?stage=${row.currentStageNum}`}
-                          className="inline-flex items-center gap-1 h-7 px-2.5 rounded-[4px] bg-white border border-[#0B1524]/12 hover:bg-[#F4F4F1] text-[11.5px] font-medium text-[#0B1524] transition-colors"
-                        >
-                          Open Stage
-                          <ArrowUpRight className="w-3 h-3 text-[#0F6B5C]" />
-                        </Link>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Compact stage legend */}
-          <div className="px-3.5 py-2.5 border-t border-[#0B1524]/8 bg-[#F8F8F6] flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#5F6B7A]">
+        }
+        hasActiveFilters={hasFilters}
+        onResetFilters={resetFilters}
+        defaultSortKey="progress"
+        defaultSortDir="desc"
+        selectable
+        rowActions={rowActions}
+        onRowClick={(row) => setSelectedRow(row)}
+        activeRowKey={selectedRow?.project.id || null}
+        exportFileName="bhusetu-workflow-tracking.csv"
+        itemLabel="projects"
+        emptyTitle="No project workflows match"
+        emptyDescription="Try clearing the search query or adjusting the active stage and status filters."
+        footerExtra={
+          <div className="px-3.5 py-2 border-t border-[#0B1524]/6 bg-[#FBFBFA] flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#64748B]">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2.5 h-2 rounded-[1px] bg-[#0F6B5C]" />
               Completed
@@ -362,8 +375,61 @@ export const WorkflowTrackingPage: React.FC = () => {
               Not Started
             </span>
           </div>
-        </div>
-      )}
+        }
+      />
+
+      {/* Workflow Stage Summary Drawer */}
+      <Drawer
+        open={selectedRow !== null}
+        onClose={() => setSelectedRow(null)}
+        title={selectedRow?.project.title || ''}
+        subtitle={
+          selectedRow
+            ? `${selectedRow.project.code} · ${selectedRow.project.districts.join(', ')}`
+            : ''
+        }
+      >
+        {selectedRow && (
+          <div className="space-y-5 text-[13px]">
+            <div className="flex items-center justify-between pb-4 border-b border-[#0B1524]/8">
+              <span className="font-mono-num text-[12px] text-[#526071]">
+                {selectedRow.completedCount}/12 stages complete ({selectedRow.progressPct}%)
+              </span>
+              <Link
+                to={`/app/projects/${selectedRow.project.id}?stage=${selectedRow.currentStageNum}`}
+                className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#0F6B5C] hover:text-[#0B5448]"
+              >
+                Open workspace
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            <ol className="divide-y divide-[#0B1524]/6">
+              {WORKFLOW_STAGE_TEMPLATES.map((tpl) => {
+                const st = selectedRow.stages.find((s) => s.stageNumber === tpl.stageNumber);
+                const status: WorkflowStageStatus = st?.status ?? 'pending';
+                const meta = STAGE_STATUS_META[status];
+                return (
+                  <li key={tpl.stageNumber} className="py-2.5 flex items-center justify-between gap-3">
+                    <Link
+                      to={`/app/projects/${selectedRow.project.id}?stage=${tpl.stageNumber}`}
+                      className="min-w-0 flex-1 group"
+                    >
+                      <p className="text-[12.5px] font-medium text-[#0B1524] group-hover:text-[#0F6B5C] truncate">
+                        {String(tpl.stageNumber).padStart(2, '0')}. {tpl.title}
+                      </p>
+                      <p className="text-[11px] font-mono-num text-[#7A8594]">
+                        {st?.responsibleOfficer || '—'} · Due {st?.dueDate || '—'}
+                      </p>
+                    </Link>
+                    <StatusBadge label={meta.label} color={meta.color} />
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        )}
+      </Drawer>
     </div>
   );
 };

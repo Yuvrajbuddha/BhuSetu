@@ -42,10 +42,12 @@ import {
   StatusText,
 } from '../../components/shared/Primitives';
 import {
-  PaginationBar,
-  SortDirection,
-  SortableTh,
-} from '../../components/shared/DataTableParts';
+  DataTable,
+  DataTableColumn,
+  RowActionItem,
+  StatusBadge,
+} from '../../components/shared/DataTable';
+import { SortDirection } from '../../components/shared/DataTableParts';
 
 type CompSortKey =
   | 'parcelCode'
@@ -597,254 +599,195 @@ export const CompensationPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Filter Toolbar */}
-      <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-2.5 flex flex-col md:flex-row items-stretch md:items-center gap-2">
-        <div className="relative flex-1">
-          <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-2.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Search beneficiary, parcel ID, Khasra, village, or mock reference..."
-            className="w-full h-8 pl-8 pr-3 text-[12.5px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] focus:outline-none focus:border-[#0F6B5C]"
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            value={districtFilter}
-            onChange={(e) => {
-              setDistrictFilter(e.target.value);
-              setPage(1);
-            }}
-            aria-label="Filter by district"
-            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524] focus:border-[#0F6B5C]"
-          >
-            <option value="All">All Districts</option>
-            {districts.map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
-          </select>
-          <select
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value as 'All' | PaymentStageStatus);
-              setPage(1);
-            }}
-            aria-label="Filter by payment status"
-            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524] focus:border-[#0F6B5C]"
-          >
-            <option value="All">All Payment Statuses</option>
-            {PAYMENT_STAGES.map((st) => (
-              <option key={st} value={st}>
-                {st}
-              </option>
-            ))}
-          </select>
-          {hasFilters && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="inline-flex items-center gap-1 h-8 px-2.5 text-[12px] font-medium text-[#5A6577] hover:text-[#0B1524] rounded-[4px] hover:bg-[#F1F1EE] transition-colors whitespace-nowrap"
-            >
-              <RotateCcw className="w-3 h-3" />
-              Clear
-            </button>
-          )}
-        </div>
-      </div>
-
       {/* Compensation Ledger Table */}
-      {filteredAndSorted.length === 0 ? (
-        <EmptyState
-          title="No compensation records match"
-          description="Try clearing your search query or adjusting the district and payment status filters."
-          action={
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#152338]"
+      <DataTable
+        data={filteredAndSorted}
+        rowKey={(row) => row.rec.id}
+        searchValue={query}
+        onSearchChange={(q) => {
+          setQuery(q);
+          setPage(1);
+        }}
+        searchPlaceholder="Search beneficiary, parcel ID, Khasra, village, or reference…"
+        filters={
+          <>
+            <select
+              value={districtFilter}
+              onChange={(e) => {
+                setDistrictFilter(e.target.value);
+                setPage(1);
+              }}
+              aria-label="Filter by district"
+              className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:outline-none focus:border-[#0F6B5C]"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Reset Filters
-            </button>
-          }
-        />
-      ) : (
-        <div className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-[#0B1524]/8 bg-[#F8F8F6]">
-                  <SortableTh
-                    label="Parcel ID"
-                    sortKey="parcelCode"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                  />
-                  <SortableTh
-                    label="Beneficiary"
-                    sortKey="ownerName"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                  />
-                  <SortableTh
-                    label="Assessed"
-                    sortKey="totalAssessedLakhs"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                    align="right"
-                  />
-                  <SortableTh
-                    label="Approved"
-                    sortKey="approvedLakhs"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                    align="right"
-                  />
-                  <SortableTh
-                    label="Disbursed"
-                    sortKey="disbursedLakhs"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                    align="right"
-                  />
-                  <SortableTh
-                    label="Outstanding"
-                    sortKey="outstandingLakhs"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                    align="right"
-                  />
-                  <SortableTh
-                    label="Payment Status"
-                    sortKey="paymentStage"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                  />
-                  <SortableTh
-                    label="Ref & Date"
-                    sortKey="paymentDate"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                  />
-                  <th className="py-2.5 px-4 whitespace-nowrap text-right text-[11.5px] font-semibold tracking-[0.01em] text-[#5F6B7A]">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#0B1524]/6 text-[13px]">
-                {paginatedRows.map((row) => {
-                  const {
-                    rec,
-                    approvedLakhs,
-                    outstandingLakhs,
-                    paymentStage,
-                    paymentDateDisplay,
-                  } = row;
-                  const meta = PAYMENT_STAGE_META[paymentStage];
-                  return (
-                    <tr
-                      key={rec.id}
-                      onClick={() => openBeneficiaryDrawer(rec)}
-                      className="hover:bg-[#F7F7F4] transition-colors cursor-pointer"
-                    >
-                      <td className="py-3 px-4 font-mono-num text-[12px] font-medium text-[#0B1524] whitespace-nowrap">
-                        {rec.parcelCode}
-                      </td>
-                      <td className="py-3 px-4 whitespace-nowrap">
-                        <p className="font-medium text-[#0B1524]">{rec.ownerName}</p>
-                        <p className="text-[11.5px] text-[#5F6B7A]">
-                          {rec.village}, {rec.district}
-                        </p>
-                      </td>
-                      <td className="py-3 px-4 font-mono-num text-right text-[#0B1524] font-medium whitespace-nowrap">
-                        {formatINRFromLakhs(rec.totalAssessedLakhs)}
-                      </td>
-                      <td className="py-3 px-4 font-mono-num text-right text-[#2563EB] whitespace-nowrap">
-                        {formatINRFromLakhs(approvedLakhs)}
-                      </td>
-                      <td className="py-3 px-4 font-mono-num text-right font-semibold text-[#0F6B5C] whitespace-nowrap">
-                        {formatINRFromLakhs(rec.disbursedLakhs)}
-                      </td>
-                      <td className="py-3 px-4 font-mono-num text-right text-[#B45309] whitespace-nowrap">
-                        {formatINRFromLakhs(outstandingLakhs)}
-                      </td>
-                      <td className="py-3 px-4 whitespace-nowrap">
-                        <StatusText label={paymentStage} color={meta.color} />
-                      </td>
-                      <td className="py-3 px-4 whitespace-nowrap">
-                        <p className="font-mono-num text-[11.5px] text-[#334155]">
-                          {rec.paymentRef}
-                        </p>
-                        <p className="text-[11px] text-[#64748B] font-mono-num">
-                          {paymentDateDisplay}
-                        </p>
-                      </td>
-                      <td
-                        className="py-3 px-4 text-right whitespace-nowrap"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <div className="inline-flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => openBeneficiaryDrawer(rec)}
-                            title="View beneficiary profile"
-                            className="inline-flex items-center gap-1 h-7 px-2 text-[11.5px] font-medium text-[#0B1524] bg-white border border-[#0B1524]/12 rounded-[4px] hover:bg-[#F4F4F1] transition-colors"
-                          >
-                            <User className="w-3 h-3" />
-                            Profile
-                          </button>
-                          {canManage && outstandingLakhs > 0.01 && (
-                            <button
-                              type="button"
-                              onClick={() => openDisburseModal(rec)}
-                              title="Record mock disbursement"
-                              className="inline-flex items-center gap-1 h-7 px-2 text-[11.5px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#152338] transition-colors"
-                            >
-                              <IndianRupee className="w-3 h-3" />
-                              Disburse
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => handleDownloadReceipt(rec)}
-                            title="Download demo receipt"
-                            aria-label={`Download demo receipt for ${rec.ownerName}`}
-                            className="inline-flex items-center justify-center w-7 h-7 text-[#475569] bg-white border border-[#0B1524]/12 rounded-[4px] hover:text-[#0B1524] hover:bg-[#F4F4F1] transition-colors"
-                          >
-                            <Download className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          <PaginationBar
-            totalItems={filteredAndSorted.length}
-            page={safePage}
-            pageSize={pageSize}
-            onPageChange={setPage}
-            onPageSizeChange={setPageSize}
-            itemLabel="records"
-          />
-        </div>
-      )}
+              <option value="All">All Districts</option>
+              {districts.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value as 'All' | PaymentStageStatus);
+                setPage(1);
+              }}
+              aria-label="Filter by payment status"
+              className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:outline-none focus:border-[#0F6B5C]"
+            >
+              <option value="All">All Payment Statuses</option>
+              {PAYMENT_STAGES.map((st) => (
+                <option key={st} value={st}>
+                  {st}
+                </option>
+              ))}
+            </select>
+          </>
+        }
+        hasActiveFilters={hasFilters}
+        onResetFilters={resetFilters}
+        defaultSortKey="parcelCode"
+        defaultSortDir="asc"
+        selectable
+        exportFileName="bhusetu-compensation-ledger.csv"
+        itemLabel="records"
+        activeRowKey={selectedRow?.rec.id || null}
+        onRowClick={(row) => openBeneficiaryDrawer(row.rec)}
+        emptyTitle="No compensation records match"
+        emptyDescription="Try clearing your search query or adjusting the district and payment status filters."
+        columns={
+          [
+            {
+              id: 'parcelCode',
+              label: 'Parcel ID',
+              sortable: true,
+              hideable: false,
+              sortValue: (row) => row.rec.parcelCode,
+              exportValue: (row) => row.rec.parcelCode,
+              render: (row) => (
+                <span className="font-mono-num text-[12px] font-medium text-[#0B1524] whitespace-nowrap">
+                  {row.rec.parcelCode}
+                </span>
+              ),
+            },
+            {
+              id: 'ownerName',
+              label: 'Beneficiary',
+              sortable: true,
+              sortValue: (row) => row.rec.ownerName,
+              exportValue: (row) => `${row.rec.ownerName} (${row.rec.village}, ${row.rec.district})`,
+              render: (row) => (
+                <div className="whitespace-nowrap">
+                  <p className="font-medium text-[#0B1524]">{row.rec.ownerName}</p>
+                  <p className="text-[11px] text-[#7A8594]">
+                    {row.rec.village}, {row.rec.district}
+                  </p>
+                </div>
+              ),
+            },
+            {
+              id: 'totalAssessedLakhs',
+              label: 'Assessed',
+              align: 'right',
+              sortable: true,
+              sortValue: (row) => row.rec.totalAssessedLakhs,
+              exportValue: (row) => row.rec.totalAssessedLakhs,
+              render: (row) => (
+                <span className="font-mono-num text-[#0B1524] font-medium whitespace-nowrap">
+                  {formatINRFromLakhs(row.rec.totalAssessedLakhs)}
+                </span>
+              ),
+            },
+            {
+              id: 'approvedLakhs',
+              label: 'Approved',
+              align: 'right',
+              sortable: true,
+              sortValue: (row) => row.approvedLakhs,
+              exportValue: (row) => row.approvedLakhs,
+              render: (row) => (
+                <span className="font-mono-num text-[#2563EB] whitespace-nowrap">
+                  {formatINRFromLakhs(row.approvedLakhs)}
+                </span>
+              ),
+            },
+            {
+              id: 'disbursedLakhs',
+              label: 'Disbursed',
+              align: 'right',
+              sortable: true,
+              sortValue: (row) => row.rec.disbursedLakhs,
+              exportValue: (row) => row.rec.disbursedLakhs,
+              render: (row) => (
+                <span className="font-mono-num font-semibold text-[#0F6B5C] whitespace-nowrap">
+                  {formatINRFromLakhs(row.rec.disbursedLakhs)}
+                </span>
+              ),
+            },
+            {
+              id: 'outstandingLakhs',
+              label: 'Outstanding',
+              align: 'right',
+              sortable: true,
+              sortValue: (row) => row.outstandingLakhs,
+              exportValue: (row) => row.outstandingLakhs,
+              render: (row) => (
+                <span className="font-mono-num text-[#B45309] whitespace-nowrap">
+                  {formatINRFromLakhs(row.outstandingLakhs)}
+                </span>
+              ),
+            },
+            {
+              id: 'paymentStage',
+              label: 'Payment Status',
+              sortable: true,
+              sortValue: (row) => row.paymentStage,
+              exportValue: (row) => row.paymentStage,
+              render: (row) => (
+                <StatusBadge
+                  label={row.paymentStage}
+                  color={PAYMENT_STAGE_META[row.paymentStage].color}
+                />
+              ),
+            },
+            {
+              id: 'paymentDate',
+              label: 'Ref & Date',
+              sortable: true,
+              sortValue: (row) => row.paymentDateDisplay,
+              exportValue: (row) => `${row.rec.paymentRef} (${row.paymentDateDisplay})`,
+              render: (row) => (
+                <div className="whitespace-nowrap">
+                  <p className="font-mono-num text-[11.5px] text-[#334155]">
+                    {row.rec.paymentRef}
+                  </p>
+                  <p className="text-[11px] text-[#7A8594] font-mono-num">
+                    {row.paymentDateDisplay}
+                  </p>
+                </div>
+              ),
+            },
+          ] as DataTableColumn<(typeof filteredAndSorted)[number]>[]
+        }
+        rowActions={(row): RowActionItem[] => [
+          {
+            label: 'View beneficiary profile',
+            onSelect: () => openBeneficiaryDrawer(row.rec),
+          },
+          {
+            label: 'Record disbursement',
+            tone: 'accent',
+            hidden: !canManage || row.outstandingLakhs <= 0.01,
+            onSelect: () => openDisburseModal(row.rec),
+          },
+          {
+            label: 'Download receipt',
+            dividerBefore: true,
+            onSelect: () => handleDownloadReceipt(row.rec),
+          },
+        ]}
+      />
 
       {/* Beneficiary Profile Drawer */}
       <Drawer

@@ -27,6 +27,7 @@ import { DocumentCategory } from '../../types/bhusetu';
 import { STAGE_STATUS_META, getDueStatus } from '../../data/workflowData';
 import { STATUS_COLORS, formatHectares, formatINRFromCr } from '../../utils/format';
 import { EmptyState, Modal, PageHeader, StatusText } from '../../components/shared/Primitives';
+import { StatusBadge } from '../../components/shared/DataTable';
 
 const DOC_CATEGORIES: DocumentCategory[] = [
   'Khatauni Extract',
@@ -880,7 +881,7 @@ export const ProjectDetailPage: React.FC = () => {
                           {formatHectares(p.areaHectares)}
                         </td>
                         <td className="py-2.5 px-4 whitespace-nowrap">
-                          <StatusText
+                          <StatusBadge
                             label={p.acquisitionStatus}
                             color={STATUS_COLORS[p.acquisitionStatus].stroke}
                           />

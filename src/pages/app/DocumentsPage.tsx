@@ -1,19 +1,21 @@
 import React, { useMemo, useState } from 'react';
-import { Check, RotateCcw, Search, Upload, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Upload } from 'lucide-react';
 import { useBhuSetu } from '../../context/BhuSetuContext';
 import { DocumentCategory, DocumentItem } from '../../types/bhusetu';
 import {
   ConfirmDialog,
-  EmptyState,
+  Drawer,
   Modal,
   PageHeader,
-  StatusText,
 } from '../../components/shared/Primitives';
 import {
-  PaginationBar,
-  SortDirection,
-  SortableTh,
-} from '../../components/shared/DataTableParts';
+  BulkActionItem,
+  DataTable,
+  DataTableColumn,
+  RowActionItem,
+  StatusBadge,
+} from '../../components/shared/DataTable';
 
 const CATEGORIES: ('All' | DocumentCategory)[] = [
   'All',
@@ -26,19 +28,23 @@ const CATEGORIES: ('All' | DocumentCategory)[] = [
   'Bank Mandate',
 ];
 
-type DocSortKey = 'title' | 'category' | 'parcelCode' | 'uploadedDate' | 'status';
+function docStatusColor(status: DocumentItem['status']): string {
+  if (status === 'Verified') return '#0F6B5C';
+  if (status === 'Rejected') return '#B91C1C';
+  return '#B45309';
+}
 
 export const DocumentsPage: React.FC = () => {
-  const { documents, parcels, role, addDocument, updateDocumentStatus } = useBhuSetu();
+  const { documents, parcels, role, addDocument, updateDocumentStatus, pushToast } = useBhuSetu();
+  const navigate = useNavigate();
+
   const [category, setCategory] = useState<'All' | DocumentCategory>('All');
-  const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
-  const [sortKey, setSortKey] = useState<DocSortKey>('uploadedDate');
-  const [sortDir, setSortDir] = useState<SortDirection>('desc');
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(8);
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [selectedDoc, setSelectedDoc] = useState<DocumentItem | null>(null);
   const [rejectTarget, setRejectTarget] = useState<DocumentItem | null>(null);
+
+  const canReview = role === 'admin' || role === 'state_admin' || role === 'officer';
 
   const [form, setForm] = useState({
     title: '',
@@ -49,51 +55,162 @@ export const DocumentsPage: React.FC = () => {
     notes: '',
   });
 
-  const hasFilters = category !== 'All' || query.trim() !== '' || statusFilter !== 'All';
+  const filteredDocuments = useMemo(() => {
+    return documents.filter((d) => {
+      if (category !== 'All' && d.category !== category) return false;
+      if (statusFilter !== 'All' && d.status !== statusFilter) return false;
+      return true;
+    });
+  }, [documents, category, statusFilter]);
+
+  const hasFilters = category !== 'All' || statusFilter !== 'All';
 
   const resetFilters = () => {
     setCategory('All');
-    setQuery('');
     setStatusFilter('All');
-    setPage(1);
   };
 
-  const handleSort = (key: string) => {
-    const typed = key as DocSortKey;
-    if (sortKey === typed) {
-      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
-    } else {
-      setSortKey(typed);
-      setSortDir('asc');
-    }
-    setPage(1);
-  };
-
-  const filteredAndSorted = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const list = documents.filter((d) => {
-      if (category !== 'All' && d.category !== category) return false;
-      if (statusFilter !== 'All' && d.status !== statusFilter) return false;
-      if (!q) return true;
-      return (
-        d.title.toLowerCase().includes(q) ||
-        d.fileName.toLowerCase().includes(q) ||
-        d.parcelCode.toLowerCase().includes(q) ||
-        d.uploadedBy.toLowerCase().includes(q)
-      );
-    });
-    return [...list].sort((a, b) => {
-      const cmp = String(a[sortKey]).localeCompare(String(b[sortKey]), 'en', { numeric: true });
-      return sortDir === 'asc' ? cmp : -cmp;
-    });
-  }, [documents, category, query, statusFilter, sortKey, sortDir]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredAndSorted.length / pageSize));
-  const safePage = Math.min(page, totalPages);
-  const paginatedRows = useMemo(
-    () => filteredAndSorted.slice((safePage - 1) * pageSize, safePage * pageSize),
-    [filteredAndSorted, safePage, pageSize]
+  const columns = useMemo<DataTableColumn<DocumentItem>[]>(
+    () => [
+      {
+        id: 'title',
+        label: 'Document',
+        sortable: true,
+        hideable: false,
+        sortValue: (d) => d.title,
+        exportValue: (d) => d.title,
+        render: (d) => (
+          <div className="min-w-[200px]">
+            <p className="font-medium text-[#0B1524] truncate max-w-[280px]">{d.title}</p>
+            <p className="font-mono-num text-[11px] text-[#7A8594] truncate max-w-[260px]">
+              {d.fileName}
+            </p>
+          </div>
+        ),
+      },
+      {
+        id: 'category',
+        label: 'Category',
+        sortable: true,
+        sortValue: (d) => d.category,
+        exportValue: (d) => d.category,
+        render: (d) => <span className="text-[#526071] whitespace-nowrap">{d.category}</span>,
+      },
+      {
+        id: 'parcelCode',
+        label: 'Parcel ID',
+        sortable: true,
+        sortValue: (d) => d.parcelCode,
+        exportValue: (d) => d.parcelCode,
+        render: (d) => (
+          <span className="font-mono-num text-[12px] text-[#0B1524] whitespace-nowrap">
+            {d.parcelCode}
+          </span>
+        ),
+      },
+      {
+        id: 'district',
+        label: 'District',
+        sortable: true,
+        defaultHidden: true,
+        sortValue: (d) => d.district,
+        exportValue: (d) => d.district,
+        render: (d) => <span className="text-[#526071] whitespace-nowrap">{d.district}</span>,
+      },
+      {
+        id: 'uploadedDate',
+        label: 'Uploaded',
+        sortable: true,
+        sortValue: (d) => d.uploadedDate,
+        exportValue: (d) => `${d.uploadedBy} (${d.uploadedDate})`,
+        render: (d) => (
+          <div className="whitespace-nowrap">
+            <p className="text-[#0B1524]">{d.uploadedBy}</p>
+            <p className="font-mono-num text-[11px] text-[#7A8594]">{d.uploadedDate}</p>
+          </div>
+        ),
+      },
+      {
+        id: 'fileSize',
+        label: 'Size',
+        align: 'right',
+        sortable: true,
+        sortValue: (d) => d.fileSize,
+        exportValue: (d) => d.fileSize,
+        render: (d) => (
+          <span className="font-mono-num text-[11.5px] text-[#64748B] whitespace-nowrap">
+            {d.fileSize}
+          </span>
+        ),
+      },
+      {
+        id: 'status',
+        label: 'Status',
+        sortable: true,
+        sortValue: (d) => d.status,
+        exportValue: (d) => d.status,
+        render: (d) => <StatusBadge label={d.status} color={docStatusColor(d.status)} />,
+      },
+    ],
+    []
   );
+
+  const bulkActions = useMemo<BulkActionItem<DocumentItem>[]>(() => {
+    if (!canReview) return [];
+    return [
+      {
+        label: 'Verify selected',
+        tone: 'accent',
+        onSelect: (rows) => {
+          rows.forEach((doc) => updateDocumentStatus(doc.id, 'Verified'));
+          pushToast(
+            'Documents verified',
+            `${rows.length} document${rows.length === 1 ? '' : 's'} marked Verified.`,
+            'success'
+          );
+        },
+      },
+      {
+        label: 'Reject selected',
+        tone: 'danger',
+        onSelect: (rows) => {
+          rows.forEach((doc) => updateDocumentStatus(doc.id, 'Rejected'));
+          pushToast(
+            'Documents rejected',
+            `${rows.length} document${rows.length === 1 ? '' : 's'} marked Rejected.`,
+            'warning'
+          );
+        },
+      },
+    ];
+  }, [canReview, updateDocumentStatus, pushToast]);
+
+  const rowActions = (doc: DocumentItem): RowActionItem[] => [
+    {
+      label: 'View details',
+      onSelect: () => setSelectedDoc(doc),
+    },
+    {
+      label: 'Open linked parcel',
+      onSelect: () => {
+        const match = parcels.find((p) => p.parcelCode === doc.parcelCode);
+        navigate(match ? `/app/map?parcel=${match.id}` : '/app/records');
+      },
+    },
+    {
+      label: 'Verify document',
+      tone: 'accent',
+      dividerBefore: true,
+      hidden: !canReview || doc.status === 'Verified',
+      onSelect: () => updateDocumentStatus(doc.id, 'Verified'),
+    },
+    {
+      label: 'Reject document',
+      tone: 'danger',
+      hidden: !canReview || doc.status === 'Rejected',
+      onSelect: () => setRejectTarget(doc),
+    },
+  ];
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -147,10 +264,7 @@ export const DocumentsPage: React.FC = () => {
           <button
             key={c}
             type="button"
-            onClick={() => {
-              setCategory(c);
-              setPage(1);
-            }}
+            onClick={() => setCategory(c)}
             className={`pb-2.5 text-[12.5px] font-medium border-b-2 whitespace-nowrap transition-colors ${
               category === c
                 ? 'border-[#0F6B5C] text-[#0B1524]'
@@ -162,189 +276,110 @@ export const DocumentsPage: React.FC = () => {
         ))}
       </div>
 
-      {/* Search & Status Toolbar */}
-      <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-        <div className="relative flex-1">
-          <Search className="w-3.5 h-3.5 text-[#7A8594] absolute left-2.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Search title, filename, parcel ID, or uploader…"
-            className="w-full h-8 pl-8 pr-3 text-[12.5px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] focus:bg-white focus:outline-none focus:border-[#0F6B5C]"
-          />
-        </div>
-        <div className="flex items-center gap-2">
+      <DataTable
+        data={filteredDocuments}
+        rowKey={(d) => d.id}
+        columns={columns}
+        searchPlaceholder="Search title, filename, parcel ID, or uploader…"
+        searchAccessor={(d) =>
+          `${d.title} ${d.fileName} ${d.parcelCode} ${d.uploadedBy} ${d.category} ${d.district}`
+        }
+        filters={
           <select
             value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              setPage(1);
-            }}
+            onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter by verification status"
-            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:border-[#0F6B5C]"
+            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:outline-none focus:border-[#0F6B5C]"
           >
             <option value="All">All Statuses</option>
             <option value="Verified">Verified</option>
             <option value="Pending Review">Pending Review</option>
             <option value="Rejected">Rejected</option>
           </select>
-          {hasFilters && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="inline-flex items-center gap-1 h-8 px-2.5 text-[12px] font-medium text-[#64748B] hover:text-[#0B1524] rounded-[4px] hover:bg-[#F3F3F0] whitespace-nowrap"
-            >
-              <RotateCcw className="w-3 h-3" />
-              Clear
-            </button>
-          )}
-        </div>
-      </div>
+        }
+        hasActiveFilters={hasFilters}
+        onResetFilters={resetFilters}
+        defaultSortKey="uploadedDate"
+        defaultSortDir="desc"
+        selectable
+        bulkActions={bulkActions}
+        rowActions={rowActions}
+        onRowClick={(doc) => setSelectedDoc(doc)}
+        activeRowKey={selectedDoc?.id || null}
+        exportFileName="bhusetu-documents-demo.csv"
+        itemLabel="documents"
+        emptyTitle="No documents match your filter"
+        emptyDescription="Try another document category or clear the search query to view all uploaded records."
+      />
 
-      {filteredAndSorted.length === 0 ? (
-        <EmptyState
-          title="No documents match your filter"
-          description="Try another document category or clear the search query to view all uploaded records."
-          action={
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#162336]"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Reset Filters
-            </button>
-          }
-        />
-      ) : (
-        <div className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-[#0B1524]/8 bg-[#FBFBFA]">
-                  <SortableTh
-                    label="Document"
-                    sortKey="title"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                  />
-                  <SortableTh
-                    label="Category"
-                    sortKey="category"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                  />
-                  <SortableTh
-                    label="Parcel ID"
-                    sortKey="parcelCode"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                  />
-                  <SortableTh
-                    label="Uploaded"
-                    sortKey="uploadedDate"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                  />
-                  <th className="py-2.5 px-4 whitespace-nowrap text-[11.5px] font-semibold tracking-[0.01em] text-[#5F6B7A]">
-                    Size
-                  </th>
-                  <SortableTh
-                    label="Status"
-                    sortKey="status"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                  />
-                  {(role === 'admin' || role === 'state_admin' || role === 'officer') && (
-                    <th className="py-2.5 px-4 text-right whitespace-nowrap text-[11.5px] font-semibold tracking-[0.01em] text-[#5F6B7A]">
-                      Review
-                    </th>
-                  )}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#0B1524]/6 text-[13px]">
-                {paginatedRows.map((doc) => {
-                  const color =
-                    doc.status === 'Verified'
-                      ? '#0F6B5C'
-                      : doc.status === 'Rejected'
-                      ? '#B91C1C'
-                      : '#B45309';
-                  return (
-                    <tr key={doc.id} className="hover:bg-[#FBFBFA] transition-colors">
-                      <td className="py-2.5 px-3.5">
-                        <p className="font-medium text-[#0B1524]">{doc.title}</p>
-                        <p className="font-mono-num text-[11px] text-[#7A8594] truncate max-w-[260px]">
-                          {doc.fileName}
-                        </p>
-                      </td>
-                      <td className="py-2.5 px-3.5 text-[#526071] whitespace-nowrap text-[12.5px]">
-                        {doc.category}
-                      </td>
-                      <td className="py-2.5 px-3.5 font-mono-num text-[12px] text-[#0B1524] whitespace-nowrap">
-                        {doc.parcelCode}
-                      </td>
-                      <td className="py-2.5 px-3.5 whitespace-nowrap text-[12.5px]">
-                        <p className="text-[#0B1524]">{doc.uploadedBy}</p>
-                        <p className="font-mono-num text-[11px] text-[#7A8594]">
-                          {doc.uploadedDate}
-                        </p>
-                      </td>
-                      <td className="py-2.5 px-3.5 font-mono-num text-[11.5px] text-[#64748B] whitespace-nowrap">
-                        {doc.fileSize}
-                      </td>
-                      <td className="py-2.5 px-3.5 whitespace-nowrap">
-                        <StatusText label={doc.status} color={color} />
-                      </td>
-                      {(role === 'admin' || role === 'state_admin' || role === 'officer') && (
-                        <td className="py-2.5 px-3.5 text-right whitespace-nowrap">
-                          <div className="inline-flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => updateDocumentStatus(doc.id, 'Verified')}
-                              title="Verify document"
-                              aria-label={`Verify ${doc.title}`}
-                              className="h-7 w-7 inline-flex items-center justify-center rounded-[4px] bg-[#EFF5F3] text-[#0F6B5C] hover:bg-[#0F6B5C] hover:text-white transition-colors"
-                            >
-                              <Check className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setRejectTarget(doc)}
-                              title="Reject document"
-                              aria-label={`Reject ${doc.title}`}
-                              className="h-7 w-7 inline-flex items-center justify-center rounded-[4px] border border-[#0B1524]/10 text-[#64748B] hover:text-[#B91C1C] hover:border-[#B91C1C]/35 hover:bg-[#FEF2F2] transition-colors"
-                            >
-                              <X className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </td>
-                      )}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+      {/* Document Detail Drawer */}
+      <Drawer
+        open={selectedDoc !== null}
+        onClose={() => setSelectedDoc(null)}
+        title={selectedDoc?.title || ''}
+        subtitle={selectedDoc ? `${selectedDoc.parcelCode} · ${selectedDoc.category}` : ''}
+      >
+        {selectedDoc && (
+          <div className="space-y-5 text-[13px]">
+            <div className="flex items-center justify-between pb-4 border-b border-[#0B1524]/8">
+              <StatusBadge label={selectedDoc.status} color={docStatusColor(selectedDoc.status)} />
+              <span className="font-mono-num text-[11.5px] text-[#64748B]">
+                {selectedDoc.fileSize}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <p className="text-[11.5px] text-[#64748B]">Filename</p>
+                <p className="font-mono-num text-[12px] text-[#0B1524] mt-0.5 break-all">
+                  {selectedDoc.fileName}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11.5px] text-[#64748B]">District</p>
+                <p className="font-medium text-[#0B1524] mt-0.5">{selectedDoc.district}</p>
+              </div>
+              <div>
+                <p className="text-[11.5px] text-[#64748B]">Uploaded by</p>
+                <p className="font-medium text-[#0B1524] mt-0.5">{selectedDoc.uploadedBy}</p>
+              </div>
+              <div>
+                <p className="text-[11.5px] text-[#64748B]">Upload date</p>
+                <p className="font-mono-num text-[#0B1524] mt-0.5">{selectedDoc.uploadedDate}</p>
+              </div>
+            </div>
+
+            <div>
+              <p className="text-[11.5px] text-[#64748B] mb-1">Notes</p>
+              <p className="text-[#526071] leading-relaxed">
+                {selectedDoc.notes || 'No reviewer notes attached.'}
+              </p>
+            </div>
+
+            {canReview && (
+              <div className="pt-4 border-t border-[#0B1524]/8 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    updateDocumentStatus(selectedDoc.id, 'Verified');
+                    setSelectedDoc({ ...selectedDoc, status: 'Verified' });
+                  }}
+                  className="h-8 px-3.5 text-[12px] font-semibold bg-[#0F6B5C] text-white rounded-[4px] hover:bg-[#0B5448] transition-colors"
+                >
+                  Verify Document
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRejectTarget(selectedDoc)}
+                  className="h-8 px-3.5 text-[12px] font-medium text-[#B91C1C] bg-[#FEF2F2] border border-[#B91C1C]/20 rounded-[4px] hover:bg-[#FEE2E2] transition-colors"
+                >
+                  Reject
+                </button>
+              </div>
+            )}
           </div>
-          <PaginationBar
-            totalItems={filteredAndSorted.length}
-            page={safePage}
-            pageSize={pageSize}
-            onPageChange={setPage}
-            onPageSizeChange={setPageSize}
-            itemLabel="documents"
-          />
-        </div>
-      )}
+        )}
+      </Drawer>
 
       {/* Upload Modal */}
       <Modal
@@ -443,7 +478,12 @@ export const DocumentsPage: React.FC = () => {
         open={rejectTarget !== null}
         onClose={() => setRejectTarget(null)}
         onConfirm={() => {
-          if (rejectTarget) updateDocumentStatus(rejectTarget.id, 'Rejected');
+          if (rejectTarget) {
+            updateDocumentStatus(rejectTarget.id, 'Rejected');
+            if (selectedDoc?.id === rejectTarget.id) {
+              setSelectedDoc({ ...rejectTarget, status: 'Rejected' });
+            }
+          }
         }}
         title="Reject document?"
         description={

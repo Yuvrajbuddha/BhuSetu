@@ -34,7 +34,12 @@ import {
   EmptyState,
   PageHeader,
 } from '../../components/shared/Primitives';
-import { PaginationBar } from '../../components/shared/DataTableParts';
+import {
+  DataTable,
+  DataTableColumn,
+  RowActionItem,
+  StatusBadge,
+} from '../../components/shared/DataTable';
 
 type AuditViewTab = 'timeline' | 'logs' | 'status' | 'documents';
 
@@ -656,84 +661,116 @@ export const AuditTrailPage: React.FC = () => {
           ))}
         </div>
       ) : (
-        <div className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-[#0B1524]/8 bg-[#F8F8F6] text-[11px] font-semibold text-[#5F6B7A]">
-                  <th className="py-2 px-3.5 whitespace-nowrap">Timestamp / ID</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Actor & Role</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Action / Category</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Record & Project</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Previous → Updated</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#0B1524]/6 text-[12.5px]">
-                {paginatedRows.map((rec) => {
-                  const meta = AUDIT_CATEGORY_META[rec.category];
+        <DataTable
+          data={filteredRecords}
+          rowKey={(rec) => rec.id}
+          defaultSortKey="timestamp"
+          defaultSortDir="desc"
+          selectable
+          exportFileName="bhusetu-audit-trail-export.csv"
+          itemLabel="audit entries"
+          activeRowKey={selected?.id || null}
+          onRowClick={(rec) => setSelected(rec)}
+          emptyTitle="No audit records match"
+          emptyDescription="Adjust filters or search terms above to view audit history."
+          columns={
+            [
+              {
+                id: 'timestamp',
+                label: 'Timestamp / ID',
+                sortable: true,
+                hideable: false,
+                sortValue: (rec) => rec.timestamp,
+                exportValue: (rec) => `${rec.timestamp} (${rec.id})`,
+                render: (rec) => {
                   const { date, time } = formatTimestamp(rec.timestamp);
                   return (
-                    <tr
-                      key={rec.id}
-                      tabIndex={0}
-                      role="button"
-                      onClick={() => setSelected(rec)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          setSelected(rec);
-                        }
-                      }}
-                      className="hover:bg-[#F7F7F4] focus:bg-[#F7F7F4] focus:outline-none focus:ring-1 focus:ring-inset focus:ring-[#0F6B5C] cursor-pointer transition-colors align-top"
-                    >
-                      <td className="py-3 px-4 whitespace-nowrap">
-                        <p className="font-medium text-[#0B1524]">{date}</p>
-                        <p className="font-mono-num text-[11px] text-[#64748B]">
-                          {time} · {rec.id}
-                        </p>
-                      </td>
-                      <td className="py-3 px-4">
-                        <p className="font-semibold text-[#0B1524] whitespace-nowrap">{rec.actorName}</p>
-                        <p className="text-[11px] text-[#5A6577] whitespace-nowrap">
-                          {PORTAL_BY_ROLE.get(rec.actorRole)?.shortTitle ?? rec.actorRole} ·{' '}
-                          <span className="font-mono-num">{rec.userId}</span>
-                        </p>
-                      </td>
-                      <td className="py-3 px-4">
-                        <span
-                          className="inline-block px-2 py-0.5 rounded-[4px] text-[11px] font-semibold whitespace-nowrap"
-                          style={{ color: meta.color, backgroundColor: meta.bg }}
-                        >
-                          {meta.label}
-                        </span>
-                        <p className="font-mono-num text-[11px] text-[#64748B] mt-1">{rec.action}</p>
-                      </td>
-                      <td className="py-3 px-4">
-                        <p className="font-medium text-[#0B1524]">{rec.recordLabel}</p>
-                        {rec.projectCode && (
-                          <p className="font-mono-num text-[11px] text-[#64748B] mt-0.5">
-                            {rec.projectCode}
-                          </p>
-                        )}
-                      </td>
-                      <td className="py-3 px-4 min-w-[240px]">
-                        <DiffChips previousValue={rec.previousValue} updatedValue={rec.updatedValue} />
-                      </td>
-                    </tr>
+                    <div className="whitespace-nowrap">
+                      <p className="font-medium text-[#0B1524]">{date}</p>
+                      <p className="font-mono-num text-[11px] text-[#7A8594]">
+                        {time} · {rec.id}
+                      </p>
+                    </div>
                   );
-                })}
-              </tbody>
-            </table>
-          </div>
-          <PaginationBar
-            totalItems={filteredRecords.length}
-            page={safePage}
-            pageSize={pageSize}
-            onPageChange={setPage}
-            onPageSizeChange={setPageSize}
-            itemLabel="audit entries"
-          />
-        </div>
+                },
+              },
+              {
+                id: 'actor',
+                label: 'Actor & Role',
+                sortable: true,
+                sortValue: (rec) => rec.actorName,
+                exportValue: (rec) => `${rec.actorName} (${rec.actorRole})`,
+                render: (rec) => (
+                  <div className="whitespace-nowrap">
+                    <p className="font-medium text-[#0B1524]">{rec.actorName}</p>
+                    <p className="text-[11px] text-[#7A8594]">
+                      {PORTAL_BY_ROLE.get(rec.actorRole)?.shortTitle ?? rec.actorRole} ·{' '}
+                      <span className="font-mono-num">{rec.userId}</span>
+                    </p>
+                  </div>
+                ),
+              },
+              {
+                id: 'category',
+                label: 'Action / Category',
+                sortable: true,
+                sortValue: (rec) => rec.action,
+                exportValue: (rec) => `${AUDIT_CATEGORY_META[rec.category].label}: ${rec.action}`,
+                render: (rec) => {
+                  const meta = AUDIT_CATEGORY_META[rec.category];
+                  return (
+                    <div>
+                      <StatusBadge label={meta.label} color={meta.color} />
+                      <p className="font-mono-num text-[11px] text-[#7A8594] mt-1">{rec.action}</p>
+                    </div>
+                  );
+                },
+              },
+              {
+                id: 'record',
+                label: 'Record & Project',
+                sortable: true,
+                sortValue: (rec) => rec.recordLabel,
+                exportValue: (rec) =>
+                  rec.projectCode ? `${rec.recordLabel} (${rec.projectCode})` : rec.recordLabel,
+                render: (rec) => (
+                  <div>
+                    <p className="font-medium text-[#0B1524]">{rec.recordLabel}</p>
+                    {rec.projectCode && (
+                      <p className="font-mono-num text-[11px] text-[#7A8594] mt-0.5">
+                        {rec.projectCode}
+                      </p>
+                    )}
+                  </div>
+                ),
+              },
+              {
+                id: 'diff',
+                label: 'Previous → Updated',
+                sortable: false,
+                exportValue: (rec) =>
+                  `${rec.previousValue ?? '—'} → ${rec.updatedValue ?? '—'}`,
+                render: (rec) => (
+                  <div className="min-w-[220px]">
+                    <DiffChips previousValue={rec.previousValue} updatedValue={rec.updatedValue} />
+                  </div>
+                ),
+              },
+            ] as DataTableColumn<AuditRecord>[]
+          }
+          rowActions={(rec): RowActionItem[] => [
+            {
+              label: 'Inspect audit entry',
+              onSelect: () => setSelected(rec),
+            },
+            {
+              label: 'Copy entry ID',
+              onSelect: () => {
+                navigator.clipboard?.writeText(rec.id).catch(() => {});
+              },
+            },
+          ]}
+        />
       )}
 
       {/* Read-Only Audit Record Detail Drawer */}

@@ -39,7 +39,8 @@ import {
   PageHeader,
   StatusText,
 } from '../../components/shared/Primitives';
-import { SortDirection, SortableTh } from '../../components/shared/DataTableParts';
+import { DataTable, DataTableColumn } from '../../components/shared/DataTable';
+import { SortDirection } from '../../components/shared/DataTableParts';
 
 type StateSortKey =
   | 'state'
@@ -1187,154 +1188,167 @@ export const ReportsPage: React.FC = () => {
           </div>
 
           {/* Sortable State-Wise Performance Table */}
-          <div className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
-            <div className="px-4 py-3 border-b border-[#0B1524]/8 bg-[#F8F8F6] flex flex-wrap items-center justify-between gap-2">
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
               <div>
                 <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">
                   State-Wise Acquisition Statistics (Demo)
                 </h2>
-                <p className="text-[12px] text-[#5F6B7A]">
-                  Click any column header to sort, or click a state row to filter all charts.
+                <p className="text-[12px] text-[#64748B]">
+                  Sort any column, toggle visible metrics, or click a state row to filter charts.
                 </p>
               </div>
-              <span className="font-mono-num text-[11px] text-[#64748B]">
+              <span className="font-mono-num text-[11px] text-[#7A8594]">
                 {stateRows.length} {stateRows.length === 1 ? 'state' : 'states'} ·{' '}
                 {filteredRecords.length} project entries
               </span>
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-[#0B1524]/8 bg-[#F8F8F6]">
-                    <SortableTh
-                      label="State"
-                      sortKey="state"
-                      activeKey={sortKey}
-                      direction={sortDir}
-                      onSort={handleSort}
-                    />
-                    <SortableTh
-                      label="Parcels"
-                      sortKey="parcels"
-                      activeKey={sortKey}
-                      direction={sortDir}
-                      onSort={handleSort}
-                      align="right"
-                    />
-                    <SortableTh
-                      label="Area (ha)"
-                      sortKey="areaHa"
-                      activeKey={sortKey}
-                      direction={sortDir}
-                      onSort={handleSort}
-                      align="right"
-                    />
-                    <SortableTh
-                      label="Completion"
-                      sortKey="completionPct"
-                      activeKey={sortKey}
-                      direction={sortDir}
-                      onSort={handleSort}
-                      align="right"
-                    />
-                    <SortableTh
-                      label="Pending Verif."
-                      sortKey="pendingVerif"
-                      activeKey={sortKey}
-                      direction={sortDir}
-                      onSort={handleSort}
-                      align="right"
-                    />
-                    <SortableTh
-                      label="Disbursed (₹ Cr)"
-                      sortKey="disbursedCr"
-                      activeKey={sortKey}
-                      direction={sortDir}
-                      onSort={handleSort}
-                      align="right"
-                    />
-                    <SortableTh
-                      label="Pending (₹ Cr)"
-                      sortKey="pendingCr"
-                      activeKey={sortKey}
-                      direction={sortDir}
-                      onSort={handleSort}
-                      align="right"
-                    />
-                    <SortableTh
-                      label="Delayed"
-                      sortKey="delayedProjects"
-                      activeKey={sortKey}
-                      direction={sortDir}
-                      onSort={handleSort}
-                      align="right"
-                    />
-                    <SortableTh
-                      label="Grievance Closure"
-                      sortKey="grvClosurePct"
-                      activeKey={sortKey}
-                      direction={sortDir}
-                      onSort={handleSort}
-                      align="right"
-                    />
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#0B1524]/6 text-[13px]">
-                  {stateRows.map((row) => (
-                    <tr
-                      key={row.state}
-                      onClick={() =>
-                        handleStateChange(stateFilter === row.state ? 'All' : row.state)
-                      }
-                      className={`cursor-pointer transition-colors ${
-                        stateFilter === row.state
-                          ? 'bg-[#EFF5F3]'
-                          : 'hover:bg-[#F7F7F4]'
-                      }`}
-                    >
-                      <td className="py-3 px-4 whitespace-nowrap">
+
+            <DataTable
+              data={stateRows}
+              rowKey={(row) => row.state}
+              searchPlaceholder="Search state…"
+              searchAccessor={(row) => row.state}
+              defaultSortKey="completionPct"
+              defaultSortDir="desc"
+              defaultPageSize={12}
+              pageSizeOptions={[8, 12, 20, 40]}
+              selectable
+              exportFileName="bhusetu-state-statistics-demo.csv"
+              itemLabel="states"
+              activeRowKey={stateFilter === 'All' ? null : stateFilter}
+              onRowClick={(row) =>
+                handleStateChange(stateFilter === row.state ? 'All' : row.state)
+              }
+              columns={
+                [
+                  {
+                    id: 'state',
+                    label: 'State',
+                    sortable: true,
+                    hideable: false,
+                    sortValue: (row) => row.state,
+                    exportValue: (row) => row.state,
+                    render: (row) => (
+                      <div className="whitespace-nowrap">
                         <p className="font-semibold text-[#0B1524]">{row.state}</p>
-                        <p className="text-[11px] text-[#64748B]">
+                        <p className="text-[11px] text-[#7A8594]">
                           {row.districtCount} districts · {row.projectCount} projects
                         </p>
-                      </td>
-                      <td className="py-3 px-4 font-mono-num text-right text-[#0B1524]">
+                      </div>
+                    ),
+                  },
+                  {
+                    id: 'parcels',
+                    label: 'Parcels',
+                    align: 'right',
+                    sortable: true,
+                    sortValue: (row) => row.parcels,
+                    exportValue: (row) => row.parcels,
+                    render: (row) => (
+                      <span className="font-mono-num text-[#0B1524]">
                         {row.parcels.toLocaleString('en-IN')}
-                      </td>
-                      <td className="py-3 px-4 font-mono-num text-right text-[#0B1524]">
-                        {row.areaHa.toFixed(1)}
-                      </td>
-                      <td className="py-3 px-4 font-mono-num text-right font-semibold text-[#0F6B5C]">
+                      </span>
+                    ),
+                  },
+                  {
+                    id: 'areaHa',
+                    label: 'Area (ha)',
+                    align: 'right',
+                    sortable: true,
+                    sortValue: (row) => row.areaHa,
+                    exportValue: (row) => Number(row.areaHa.toFixed(1)),
+                    render: (row) => (
+                      <span className="font-mono-num text-[#0B1524]">{row.areaHa.toFixed(1)}</span>
+                    ),
+                  },
+                  {
+                    id: 'completionPct',
+                    label: 'Completion',
+                    align: 'right',
+                    sortable: true,
+                    sortValue: (row) => row.completionPct,
+                    exportValue: (row) => `${row.completionPct.toFixed(1)}%`,
+                    render: (row) => (
+                      <span className="font-mono-num font-semibold text-[#0F6B5C]">
                         {row.completionPct.toFixed(1)}%
-                      </td>
-                      <td className="py-3 px-4 font-mono-num text-right text-[#2563EB]">
+                      </span>
+                    ),
+                  },
+                  {
+                    id: 'pendingVerif',
+                    label: 'Pending Verif.',
+                    align: 'right',
+                    sortable: true,
+                    sortValue: (row) => row.pendingVerif,
+                    exportValue: (row) => row.pendingVerif,
+                    render: (row) => (
+                      <span className="font-mono-num text-[#2563EB]">
                         {row.pendingVerif.toLocaleString('en-IN')}
-                      </td>
-                      <td className="py-3 px-4 font-mono-num text-right font-semibold text-[#0F6B5C]">
+                      </span>
+                    ),
+                  },
+                  {
+                    id: 'disbursedCr',
+                    label: 'Disbursed (₹ Cr)',
+                    align: 'right',
+                    sortable: true,
+                    sortValue: (row) => row.disbursedCr,
+                    exportValue: (row) => Number(row.disbursedCr.toFixed(1)),
+                    render: (row) => (
+                      <span className="font-mono-num font-semibold text-[#0F6B5C]">
                         ₹{row.disbursedCr.toFixed(1)}
-                      </td>
-                      <td className="py-3 px-4 font-mono-num text-right text-[#B45309]">
+                      </span>
+                    ),
+                  },
+                  {
+                    id: 'pendingCr',
+                    label: 'Pending (₹ Cr)',
+                    align: 'right',
+                    sortable: true,
+                    sortValue: (row) => row.pendingCr,
+                    exportValue: (row) => Number(row.pendingCr.toFixed(1)),
+                    render: (row) => (
+                      <span className="font-mono-num text-[#B45309]">
                         ₹{row.pendingCr.toFixed(1)}
-                      </td>
-                      <td className="py-3 px-4 font-mono-num text-right">
-                        <span
-                          className={
-                            row.delayedProjects > 0
-                              ? 'font-semibold text-[#B91C1C]'
-                              : 'text-[#64748B]'
-                          }
-                        >
-                          {row.delayedProjects}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 font-mono-num text-right text-[#0B1524]">
+                      </span>
+                    ),
+                  },
+                  {
+                    id: 'delayedProjects',
+                    label: 'Delayed',
+                    align: 'right',
+                    sortable: true,
+                    sortValue: (row) => row.delayedProjects,
+                    exportValue: (row) => row.delayedProjects,
+                    render: (row) => (
+                      <span
+                        className={`font-mono-num ${
+                          row.delayedProjects > 0
+                            ? 'font-semibold text-[#B91C1C]'
+                            : 'text-[#64748B]'
+                        }`}
+                      >
+                        {row.delayedProjects}
+                      </span>
+                    ),
+                  },
+                  {
+                    id: 'grvClosurePct',
+                    label: 'Grievance Closure',
+                    align: 'right',
+                    sortable: true,
+                    sortValue: (row) => row.grvClosurePct,
+                    exportValue: (row) => `${row.grvClosurePct.toFixed(1)}%`,
+                    render: (row) => (
+                      <span className="font-mono-num text-[#0B1524]">
                         {row.grvClosurePct.toFixed(1)}%
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                      </span>
+                    ),
+                  },
+                ] as DataTableColumn<(typeof stateRows)[number]>[]
+              }
+            />
           </div>
         </>
       )}

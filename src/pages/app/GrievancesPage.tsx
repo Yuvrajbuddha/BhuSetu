@@ -1,29 +1,21 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Plus, RotateCcw, Search } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Plus } from 'lucide-react';
 import { useBhuSetu } from '../../context/BhuSetuContext';
 import { GrievanceItem, GrievanceStatus } from '../../types/bhusetu';
 import { GRIEVANCE_COLOR } from '../../utils/format';
 import {
   Drawer,
-  EmptyState,
   Modal,
   PageHeader,
-  StatusText,
 } from '../../components/shared/Primitives';
 import {
-  PaginationBar,
-  SortDirection,
-  SortableTh,
-} from '../../components/shared/DataTableParts';
-
-type GrievanceSortKey =
-  | 'ticketNo'
-  | 'subject'
-  | 'category'
-  | 'priority'
-  | 'status'
-  | 'submittedDate';
+  BulkActionItem,
+  DataTable,
+  DataTableColumn,
+  RowActionItem,
+  StatusBadge,
+} from '../../components/shared/DataTable';
 
 const PRIORITY_RANK: Record<GrievanceItem['priority'], number> = {
   Standard: 1,
@@ -32,20 +24,26 @@ const PRIORITY_RANK: Record<GrievanceItem['priority'], number> = {
 };
 
 export const GrievancesPage: React.FC = () => {
-  const { grievances, parcels, role, currentProfile, addGrievance, updateGrievanceStatus } =
-    useBhuSetu();
+  const {
+    grievances,
+    parcels,
+    role,
+    currentProfile,
+    addGrievance,
+    updateGrievanceStatus,
+    pushToast,
+  } = useBhuSetu();
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+
   const [statusFilter, setStatusFilter] = useState<'All' | GrievanceStatus>('All');
   const [priorityFilter, setPriorityFilter] = useState('All');
-  const [query, setQuery] = useState('');
-  const [sortKey, setSortKey] = useState<GrievanceSortKey>('submittedDate');
-  const [sortDir, setSortDir] = useState<SortDirection>('desc');
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(8);
 
   const [selected, setSelected] = useState<GrievanceItem | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [officerNote, setOfficerNote] = useState('');
+
+  const canManage = role === 'admin' || role === 'state_admin' || role === 'officer';
 
   const [form, setForm] = useState({
     parcelCode: searchParams.get('parcel') || parcels[0]?.parcelCode || 'UP-LKO-MHL-104',
@@ -64,55 +62,184 @@ export const GrievancesPage: React.FC = () => {
     }
   }, [searchParams]);
 
-  const hasFilters = statusFilter !== 'All' || priorityFilter !== 'All' || query.trim() !== '';
+  const filteredGrievances = useMemo(() => {
+    return grievances.filter((g) => {
+      if (statusFilter !== 'All' && g.status !== statusFilter) return false;
+      if (priorityFilter !== 'All' && g.priority !== priorityFilter) return false;
+      return true;
+    });
+  }, [grievances, statusFilter, priorityFilter]);
+
+  const hasFilters = statusFilter !== 'All' || priorityFilter !== 'All';
 
   const resetFilters = () => {
     setStatusFilter('All');
     setPriorityFilter('All');
-    setQuery('');
-    setPage(1);
   };
 
-  const handleSort = (key: string) => {
-    const typed = key as GrievanceSortKey;
-    if (sortKey === typed) {
-      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
-    } else {
-      setSortKey(typed);
-      setSortDir('asc');
-    }
-    setPage(1);
-  };
-
-  const filteredAndSorted = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const list = grievances.filter((g) => {
-      if (statusFilter !== 'All' && g.status !== statusFilter) return false;
-      if (priorityFilter !== 'All' && g.priority !== priorityFilter) return false;
-      if (!q) return true;
-      return (
-        g.ticketNo.toLowerCase().includes(q) ||
-        g.subject.toLowerCase().includes(q) ||
-        g.claimantName.toLowerCase().includes(q) ||
-        g.parcelCode.toLowerCase().includes(q) ||
-        g.category.toLowerCase().includes(q)
-      );
-    });
-    return [...list].sort((a, b) => {
-      const cmp =
-        sortKey === 'priority'
-          ? PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority]
-          : String(a[sortKey]).localeCompare(String(b[sortKey]), 'en', { numeric: true });
-      return sortDir === 'asc' ? cmp : -cmp;
-    });
-  }, [grievances, statusFilter, priorityFilter, query, sortKey, sortDir]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredAndSorted.length / pageSize));
-  const safePage = Math.min(page, totalPages);
-  const paginatedRows = useMemo(
-    () => filteredAndSorted.slice((safePage - 1) * pageSize, safePage * pageSize),
-    [filteredAndSorted, safePage, pageSize]
+  const columns = useMemo<DataTableColumn<GrievanceItem>[]>(
+    () => [
+      {
+        id: 'ticketNo',
+        label: 'Ticket',
+        sortable: true,
+        hideable: false,
+        sortValue: (g) => g.ticketNo,
+        exportValue: (g) => g.ticketNo,
+        render: (g) => (
+          <span className="font-mono-num text-[12px] font-medium text-[#0B1524] whitespace-nowrap">
+            {g.ticketNo}
+          </span>
+        ),
+      },
+      {
+        id: 'subject',
+        label: 'Subject & Claimant',
+        sortable: true,
+        sortValue: (g) => g.subject,
+        exportValue: (g) => `${g.subject} (${g.claimantName})`,
+        render: (g) => (
+          <div className="min-w-[200px]">
+            <p className="font-medium text-[#0B1524] truncate max-w-[300px]">{g.subject}</p>
+            <p className="text-[11px] text-[#7A8594]">
+              {g.claimantName} · {g.district}
+            </p>
+          </div>
+        ),
+      },
+      {
+        id: 'parcelCode',
+        label: 'Parcel',
+        sortable: true,
+        sortValue: (g) => g.parcelCode,
+        exportValue: (g) => g.parcelCode,
+        render: (g) => (
+          <span className="font-mono-num text-[12px] text-[#526071] whitespace-nowrap">
+            {g.parcelCode}
+          </span>
+        ),
+      },
+      {
+        id: 'category',
+        label: 'Category',
+        sortable: true,
+        sortValue: (g) => g.category,
+        exportValue: (g) => g.category,
+        render: (g) => <span className="text-[#526071] whitespace-nowrap">{g.category}</span>,
+      },
+      {
+        id: 'priority',
+        label: 'Priority',
+        sortable: true,
+        sortValue: (g) => PRIORITY_RANK[g.priority],
+        exportValue: (g) => g.priority,
+        render: (g) => {
+          const color =
+            g.priority === 'High'
+              ? '#B91C1C'
+              : g.priority === 'Medium'
+              ? '#B45309'
+              : '#64748B';
+          return (
+            <span className="text-[12px] font-medium whitespace-nowrap" style={{ color }}>
+              {g.priority}
+            </span>
+          );
+        },
+      },
+      {
+        id: 'assignedTo',
+        label: 'Assigned Officer',
+        sortable: true,
+        defaultHidden: true,
+        sortValue: (g) => g.assignedTo,
+        exportValue: (g) => g.assignedTo,
+        render: (g) => <span className="text-[#526071] whitespace-nowrap">{g.assignedTo}</span>,
+      },
+      {
+        id: 'status',
+        label: 'Status',
+        sortable: true,
+        sortValue: (g) => g.status,
+        exportValue: (g) => g.status,
+        render: (g) => <StatusBadge label={g.status} color={GRIEVANCE_COLOR[g.status].dot} />,
+      },
+      {
+        id: 'submittedDate',
+        label: 'Submitted',
+        sortable: true,
+        sortValue: (g) => g.submittedDate,
+        exportValue: (g) => g.submittedDate,
+        render: (g) => (
+          <span className="font-mono-num text-[11.5px] text-[#64748B] whitespace-nowrap">
+            {g.submittedDate}
+          </span>
+        ),
+      },
+    ],
+    []
   );
+
+  const bulkActions = useMemo<BulkActionItem<GrievanceItem>[]>(() => {
+    if (!canManage) return [];
+    return [
+      {
+        label: 'Mark In Review',
+        onSelect: (rows) => {
+          rows.forEach((g) => updateGrievanceStatus(g.id, 'In Review', 'Bulk status update.'));
+          pushToast(
+            'Tickets updated',
+            `${rows.length} grievance${rows.length === 1 ? '' : 's'} moved to In Review.`,
+            'info'
+          );
+        },
+      },
+      {
+        label: 'Mark Resolved',
+        tone: 'accent',
+        onSelect: (rows) => {
+          rows.forEach((g) => updateGrievanceStatus(g.id, 'Resolved', 'Resolved in bulk review.'));
+          pushToast(
+            'Tickets resolved',
+            `${rows.length} grievance${rows.length === 1 ? '' : 's'} marked Resolved.`,
+            'success'
+          );
+        },
+      },
+    ];
+  }, [canManage, updateGrievanceStatus, pushToast]);
+
+  const rowActions = (g: GrievanceItem): RowActionItem[] => [
+    {
+      label: 'View case timeline',
+      onSelect: () => setSelected(g),
+    },
+    {
+      label: 'Open linked parcel',
+      onSelect: () => {
+        const match = parcels.find((p) => p.parcelCode === g.parcelCode);
+        navigate(match ? `/app/map?parcel=${match.id}` : '/app/records');
+      },
+    },
+    {
+      label: 'Mark In Review',
+      dividerBefore: true,
+      hidden: !canManage || g.status === 'In Review',
+      onSelect: () => updateGrievanceStatus(g.id, 'In Review', 'Moved to review from table.'),
+    },
+    {
+      label: 'Schedule Hearing',
+      hidden: !canManage || g.status === 'Hearing Scheduled',
+      onSelect: () =>
+        updateGrievanceStatus(g.id, 'Hearing Scheduled', 'Hearing scheduled from table.'),
+    },
+    {
+      label: 'Mark Resolved',
+      tone: 'accent',
+      hidden: !canManage || g.status === 'Resolved',
+      onSelect: () => updateGrievanceStatus(g.id, 'Resolved', 'Resolved from table.'),
+    },
+  ];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -134,7 +261,7 @@ export const GrievancesPage: React.FC = () => {
   const applyStatusUpdate = (next: GrievanceStatus) => {
     if (!selected) return;
     updateGrievanceStatus(selected.id, next, officerNote);
-    const updated = {
+    setSelected({
       ...selected,
       status: next,
       timeline: [
@@ -145,26 +272,20 @@ export const GrievancesPage: React.FC = () => {
           text: officerNote.trim() || `Status updated to ${next}.`,
         },
       ],
-    };
-    setSelected(updated);
+    });
     setOfficerNote('');
   };
 
   return (
     <div className="space-y-5">
       <PageHeader
-        breadcrumbs={[
-          { label: 'BhuSetu', to: '/app' },
-          { label: 'Governance' },
-          { label: 'Grievances' },
-        ]}
         title="Grievance Redressal"
         description="Register valuation disputes, boundary mismatches, or payment queries with transparent hearing timelines."
         actions={
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-semibold bg-[#0B1524] text-[#FAF9F6] rounded-[4px] hover:bg-[#152338] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#162336] transition-colors whitespace-nowrap shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
             Submit Grievance
@@ -173,19 +294,16 @@ export const GrievancesPage: React.FC = () => {
       />
 
       {/* Underline Status Tabs */}
-      <div className="flex items-center gap-1 overflow-x-auto border-b border-[#0B1524]/8">
+      <div className="flex items-center gap-4 overflow-x-auto border-b border-[#0B1524]/8">
         {(['All', 'Open', 'In Review', 'Hearing Scheduled', 'Resolved'] as const).map((s) => (
           <button
             key={s}
             type="button"
-            onClick={() => {
-              setStatusFilter(s);
-              setPage(1);
-            }}
-            className={`px-3 py-2 text-[12.5px] font-medium border-b-2 whitespace-nowrap transition-colors ${
+            onClick={() => setStatusFilter(s)}
+            className={`pb-2.5 text-[12.5px] font-medium border-b-2 whitespace-nowrap transition-colors ${
               statusFilter === s
-                ? 'border-[#0F6B5C] text-[#0B1524] font-semibold'
-                : 'border-transparent text-[#5F6B7A] hover:text-[#0B1524]'
+                ? 'border-[#0F6B5C] text-[#0B1524]'
+                : 'border-transparent text-[#64748B] hover:text-[#0B1524]'
             }`}
           >
             {s}
@@ -193,161 +311,41 @@ export const GrievancesPage: React.FC = () => {
         ))}
       </div>
 
-      {/* Search & Priority Toolbar */}
-      <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-        <div className="relative flex-1">
-          <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-2.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Search ticket number, subject, claimant, or parcel ID..."
-            className="w-full h-8 pl-8 pr-3 text-[12.5px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] focus:outline-none focus:border-[#0F6B5C]"
-          />
-        </div>
-        <div className="flex items-center gap-2">
+      <DataTable
+        data={filteredGrievances}
+        rowKey={(g) => g.id}
+        columns={columns}
+        searchPlaceholder="Search ticket, subject, claimant, or parcel…"
+        searchAccessor={(g) =>
+          `${g.ticketNo} ${g.subject} ${g.claimantName} ${g.parcelCode} ${g.category} ${g.district}`
+        }
+        filters={
           <select
             value={priorityFilter}
-            onChange={(e) => {
-              setPriorityFilter(e.target.value);
-              setPage(1);
-            }}
+            onChange={(e) => setPriorityFilter(e.target.value)}
             aria-label="Filter by priority"
-            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524] focus:border-[#0F6B5C]"
+            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:outline-none focus:border-[#0F6B5C]"
           >
             <option value="All">All Priorities</option>
             <option value="High">High</option>
             <option value="Medium">Medium</option>
             <option value="Standard">Standard</option>
           </select>
-          {hasFilters && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="inline-flex items-center gap-1 h-8 px-2.5 text-[12px] font-medium text-[#5A6577] hover:text-[#0B1524] rounded-[4px] hover:bg-[#F1F1EE] whitespace-nowrap"
-            >
-              <RotateCcw className="w-3 h-3" />
-              Clear
-            </button>
-          )}
-        </div>
-      </div>
-
-      {filteredAndSorted.length === 0 ? (
-        <EmptyState
-          title="No grievances found"
-          description="No grievance tickets match the active status, priority, or search filters."
-          action={
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#152338]"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Reset Filters
-            </button>
-          }
-        />
-      ) : (
-        <div className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-[#0B1524]/8 bg-[#F8F8F6]">
-                  <SortableTh
-                    label="Ticket"
-                    sortKey="ticketNo"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                  />
-                  <SortableTh
-                    label="Subject & Claimant"
-                    sortKey="subject"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                  />
-                  <th className="py-2.5 px-4 whitespace-nowrap text-[11.5px] font-semibold tracking-[0.01em] text-[#5F6B7A]">
-                    Parcel
-                  </th>
-                  <SortableTh
-                    label="Category"
-                    sortKey="category"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                  />
-                  <SortableTh
-                    label="Priority"
-                    sortKey="priority"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                  />
-                  <SortableTh
-                    label="Status"
-                    sortKey="status"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                  />
-                  <SortableTh
-                    label="Submitted"
-                    sortKey="submittedDate"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                  />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#0B1524]/6 text-[13px]">
-                {paginatedRows.map((g) => (
-                  <tr
-                    key={g.id}
-                    onClick={() => setSelected(g)}
-                    className="hover:bg-[#F7F7F4] cursor-pointer transition-colors"
-                  >
-                    <td className="py-3 px-4 font-mono-num text-[12px] font-medium text-[#0B1524] whitespace-nowrap">
-                      {g.ticketNo}
-                    </td>
-                    <td className="py-3 px-4">
-                      <p className="font-semibold text-[#0B1524]">{g.subject}</p>
-                      <p className="text-[12px] text-[#5F6B7A]">
-                        {g.claimantName} · {g.district}
-                      </p>
-                    </td>
-                    <td className="py-3 px-4 font-mono-num text-[12px] text-[#475569] whitespace-nowrap">
-                      {g.parcelCode}
-                    </td>
-                    <td className="py-3 px-4 text-[#475569] whitespace-nowrap">{g.category}</td>
-                    <td className="py-3 px-4 whitespace-nowrap text-[12.5px] font-medium text-[#334155]">
-                      {g.priority}
-                    </td>
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      <StatusText label={g.status} color={GRIEVANCE_COLOR[g.status].dot} />
-                    </td>
-                    <td className="py-3 px-4 font-mono-num text-[12px] text-[#64748B] whitespace-nowrap">
-                      {g.submittedDate}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <PaginationBar
-            totalItems={filteredAndSorted.length}
-            page={safePage}
-            pageSize={pageSize}
-            onPageChange={setPage}
-            onPageSizeChange={setPageSize}
-            itemLabel="grievances"
-          />
-        </div>
-      )}
+        }
+        hasActiveFilters={hasFilters}
+        onResetFilters={resetFilters}
+        defaultSortKey="submittedDate"
+        defaultSortDir="desc"
+        selectable
+        bulkActions={bulkActions}
+        rowActions={rowActions}
+        onRowClick={(g) => setSelected(g)}
+        activeRowKey={selected?.id || null}
+        exportFileName="bhusetu-grievances-demo.csv"
+        itemLabel="grievances"
+        emptyTitle="No grievances found"
+        emptyDescription="No grievance tickets match the active status, priority, or search filters."
+      />
 
       {/* Grievance Detail Drawer */}
       <Drawer
@@ -359,25 +357,25 @@ export const GrievancesPage: React.FC = () => {
         {selected && (
           <div className="space-y-6">
             <div className="flex items-center justify-between pb-4 border-b border-[#0B1524]/8">
-              <StatusText label={selected.status} color={GRIEVANCE_COLOR[selected.status].dot} />
-              <span className="text-[12px] text-[#5F6B7A]">Priority: {selected.priority}</span>
+              <StatusBadge label={selected.status} color={GRIEVANCE_COLOR[selected.status].dot} />
+              <span className="text-[12px] text-[#64748B]">Priority: {selected.priority}</span>
             </div>
 
             <div>
               <h3 className="font-display text-[17px] font-bold text-[#0B1524]">
                 {selected.subject}
               </h3>
-              <p className="text-[13px] leading-[1.65] text-[#475569] mt-2">
+              <p className="text-[13px] leading-[1.65] text-[#526071] mt-2">
                 {selected.description}
               </p>
-              <p className="text-[12.5px] text-[#5F6B7A] mt-3">
+              <p className="text-[12.5px] text-[#64748B] mt-3">
                 Claimant: <strong className="text-[#0B1524]">{selected.claimantName}</strong> ·
                 Assigned: <strong className="text-[#0B1524]">{selected.assignedTo}</strong>
               </p>
             </div>
 
             <div className="pt-4 border-t border-[#0B1524]/8">
-              <p className="text-[12px] font-semibold text-[#5F6B7A] mb-3">Case Timeline</p>
+              <p className="text-[12px] font-semibold text-[#64748B] mb-3">Case Timeline</p>
               <ol className="space-y-4">
                 {selected.timeline.map((ev, idx) => (
                   <li key={idx} className="relative pl-4 border-l border-[#0B1524]/15">
@@ -391,7 +389,7 @@ export const GrievancesPage: React.FC = () => {
               </ol>
             </div>
 
-            {(role === 'admin' || role === 'state_admin' || role === 'officer') && (
+            {canManage && (
               <div className="pt-4 border-t border-[#0B1524]/8 space-y-3">
                 <label className="block text-[12px] font-medium text-[#334155]">
                   Add Hearing or Resolution Note
@@ -407,21 +405,21 @@ export const GrievancesPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => applyStatusUpdate('In Review')}
-                    className="px-3 py-1.5 text-[12px] font-medium border border-[#0B1524]/15 rounded-md hover:bg-[#F1F1EE]"
+                    className="h-8 px-3 text-[12px] font-medium border border-[#0B1524]/15 rounded-[4px] hover:bg-[#F1F1EE]"
                   >
                     Mark In Review
                   </button>
                   <button
                     type="button"
                     onClick={() => applyStatusUpdate('Hearing Scheduled')}
-                    className="px-3 py-1.5 text-[12px] font-medium border border-[#1E40AF]/25 text-[#1E3A8A] bg-[#EFF6FF] rounded-md"
+                    className="h-8 px-3 text-[12px] font-medium border border-[#1E40AF]/25 text-[#1E3A8A] bg-[#EFF6FF] rounded-[4px]"
                   >
                     Schedule Hearing
                   </button>
                   <button
                     type="button"
                     onClick={() => applyStatusUpdate('Resolved')}
-                    className="px-3 py-1.5 text-[12px] font-semibold bg-[#0F6B5C] text-white rounded-md hover:bg-[#0B5448]"
+                    className="h-8 px-3 text-[12px] font-semibold bg-[#0F6B5C] text-white rounded-[4px] hover:bg-[#0B5448]"
                   >
                     Mark Resolved
                   </button>

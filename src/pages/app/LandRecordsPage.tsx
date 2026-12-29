@@ -1,47 +1,34 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Download, Map as MapIcon, Plus, RotateCcw, Search } from 'lucide-react';
+import { Map as MapIcon, Plus } from 'lucide-react';
 import { useBhuSetu } from '../../context/BhuSetuContext';
 import { AcquisitionStatus, LandClassification, LandParcel } from '../../types/bhusetu';
 import {
   STATUS_COLORS,
-  downloadCSV,
   formatHectares,
   formatINRFromLakhs,
   haToSqm,
 } from '../../utils/format';
 import {
   Drawer,
-  EmptyState,
   Modal,
   PageHeader,
-  StatusText,
 } from '../../components/shared/Primitives';
 import {
-  PaginationBar,
-  SortDirection,
-  SortableTh,
-} from '../../components/shared/DataTableParts';
-
-type ParcelSortKey =
-  | 'parcelCode'
-  | 'ownerName'
-  | 'areaHectares'
-  | 'acquisitionStatus'
-  | 'assessedAmountLakhs';
+  BulkActionItem,
+  DataTable,
+  DataTableColumn,
+  RowActionItem,
+  StatusBadge,
+} from '../../components/shared/DataTable';
 
 export const LandRecordsPage: React.FC = () => {
-  const { parcels, projects, role, addParcel, updateParcelStatus } = useBhuSetu();
+  const { parcels, projects, role, addParcel, updateParcelStatus, pushToast } = useBhuSetu();
   const navigate = useNavigate();
 
-  const [query, setQuery] = useState('');
   const [districtFilter, setDistrictFilter] = useState('All');
   const [classificationFilter, setClassificationFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
-  const [sortKey, setSortKey] = useState<ParcelSortKey>('parcelCode');
-  const [sortDir, setSortDir] = useState<SortDirection>('asc');
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(8);
 
   const [selectedParcel, setSelectedParcel] = useState<LandParcel | null>(null);
   const [addOpen, setAddOpen] = useState(false);
@@ -59,6 +46,8 @@ export const LandRecordsPage: React.FC = () => {
     projectId: projects[0]?.id || 'PRJ-LKO-01',
   });
 
+  const canManage = role === 'admin' || role === 'state_admin' || role === 'officer';
+
   const baseParcels = useMemo(
     () =>
       role === 'citizen'
@@ -67,99 +56,219 @@ export const LandRecordsPage: React.FC = () => {
     [parcels, role]
   );
 
-  const hasFilters =
-    query.trim() !== '' ||
-    districtFilter !== 'All' ||
-    classificationFilter !== 'All' ||
-    statusFilter !== 'All';
+  const districts = useMemo(
+    () => Array.from(new Set(baseParcels.map((p) => p.district))).sort(),
+    [baseParcels]
+  );
 
-  const resetFilters = () => {
-    setQuery('');
-    setDistrictFilter('All');
-    setClassificationFilter('All');
-    setStatusFilter('All');
-    setPage(1);
-  };
-
-  const handleSort = (key: string) => {
-    const typed = key as ParcelSortKey;
-    if (sortKey === typed) {
-      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
-    } else {
-      setSortKey(typed);
-      setSortDir('asc');
-    }
-    setPage(1);
-  };
-
-  const filteredAndSorted = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const filtered = baseParcels.filter((p) => {
+  const filteredParcels = useMemo(() => {
+    return baseParcels.filter((p) => {
       if (districtFilter !== 'All' && p.district !== districtFilter) return false;
       if (classificationFilter !== 'All' && p.classification !== classificationFilter) return false;
       if (statusFilter !== 'All' && p.acquisitionStatus !== statusFilter) return false;
-      if (!q) return true;
-      return (
-        p.parcelCode.toLowerCase().includes(q) ||
-        p.ownerName.toLowerCase().includes(q) ||
-        p.village.toLowerCase().includes(q) ||
-        p.tehsil.toLowerCase().includes(q) ||
-        p.khasraNo.toLowerCase().includes(q) ||
-        p.khataNo.toLowerCase().includes(q)
-      );
+      return true;
     });
+  }, [baseParcels, districtFilter, classificationFilter, statusFilter]);
 
-    return [...filtered].sort((a, b) => {
-      const av = a[sortKey];
-      const bv = b[sortKey];
-      const cmp =
-        typeof av === 'number' && typeof bv === 'number'
-          ? av - bv
-          : String(av).localeCompare(String(bv), 'en', { numeric: true });
-      return sortDir === 'asc' ? cmp : -cmp;
-    });
-  }, [baseParcels, query, districtFilter, classificationFilter, statusFilter, sortKey, sortDir]);
+  const hasFilters =
+    districtFilter !== 'All' || classificationFilter !== 'All' || statusFilter !== 'All';
 
-  const totalPages = Math.max(1, Math.ceil(filteredAndSorted.length / pageSize));
-  const safePage = Math.min(page, totalPages);
-  const paginatedRows = useMemo(
-    () => filteredAndSorted.slice((safePage - 1) * pageSize, safePage * pageSize),
-    [filteredAndSorted, safePage, pageSize]
+  const resetFilters = () => {
+    setDistrictFilter('All');
+    setClassificationFilter('All');
+    setStatusFilter('All');
+  };
+
+  const columns = useMemo<DataTableColumn<LandParcel>[]>(
+    () => [
+      {
+        id: 'parcelCode',
+        label: 'Parcel ID',
+        sortable: true,
+        hideable: false,
+        sortValue: (p) => p.parcelCode,
+        exportValue: (p) => p.parcelCode,
+        render: (p) => (
+          <span className="font-mono-num text-[12px] font-medium text-[#0B1524] whitespace-nowrap">
+            {p.parcelCode}
+          </span>
+        ),
+      },
+      {
+        id: 'ownerName',
+        label: 'Owner',
+        sortable: true,
+        sortValue: (p) => p.ownerName,
+        exportValue: (p) => p.ownerName,
+        render: (p) => (
+          <div className="min-w-[150px]">
+            <p className="font-medium text-[#0B1524] whitespace-nowrap">{p.ownerName}</p>
+            <p className="text-[11px] text-[#7A8594] whitespace-nowrap">
+              {p.village}, {p.district}
+            </p>
+          </div>
+        ),
+      },
+      {
+        id: 'khasra',
+        label: 'Khasra / Khata',
+        sortable: true,
+        sortValue: (p) => p.khasraNo,
+        exportValue: (p) => `${p.khasraNo} / ${p.khataNo}`,
+        render: (p) => (
+          <span className="font-mono-num text-[12px] text-[#526071] whitespace-nowrap">
+            {p.khasraNo} · {p.khataNo}
+          </span>
+        ),
+      },
+      {
+        id: 'tehsil',
+        label: 'Tehsil',
+        sortable: true,
+        defaultHidden: true,
+        sortValue: (p) => p.tehsil,
+        exportValue: (p) => p.tehsil,
+        render: (p) => <span className="text-[#526071] whitespace-nowrap">{p.tehsil}</span>,
+      },
+      {
+        id: 'areaHectares',
+        label: 'Area (ha)',
+        align: 'right',
+        sortable: true,
+        sortValue: (p) => p.areaHectares,
+        exportValue: (p) => p.areaHectares,
+        render: (p) => (
+          <span className="font-mono-num text-[#0B1524] whitespace-nowrap">
+            {p.areaHectares.toFixed(2)}
+          </span>
+        ),
+      },
+      {
+        id: 'classification',
+        label: 'Classification',
+        sortable: true,
+        sortValue: (p) => p.classification,
+        exportValue: (p) => p.classification,
+        render: (p) => <span className="text-[#526071] whitespace-nowrap">{p.classification}</span>,
+      },
+      {
+        id: 'verificationStatus',
+        label: 'Verification',
+        sortable: true,
+        defaultHidden: true,
+        sortValue: (p) => p.verificationStatus,
+        exportValue: (p) => p.verificationStatus,
+        render: (p) => {
+          const color =
+            p.verificationStatus === 'Verified'
+              ? '#0F6B5C'
+              : p.verificationStatus === 'Disputed'
+              ? '#B91C1C'
+              : '#B45309';
+          return <StatusBadge label={p.verificationStatus} color={color} />;
+        },
+      },
+      {
+        id: 'acquisitionStatus',
+        label: 'Status',
+        sortable: true,
+        sortValue: (p) => p.acquisitionStatus,
+        exportValue: (p) => p.acquisitionStatus,
+        render: (p) => (
+          <StatusBadge
+            label={p.acquisitionStatus}
+            color={STATUS_COLORS[p.acquisitionStatus].stroke}
+          />
+        ),
+      },
+      {
+        id: 'assessedAmountLakhs',
+        label: 'Award (Demo)',
+        align: 'right',
+        sortable: true,
+        sortValue: (p) => p.assessedAmountLakhs,
+        exportValue: (p) => p.assessedAmountLakhs,
+        render: (p) => (
+          <span className="font-mono-num text-[#0B1524] whitespace-nowrap">
+            {p.assessedAmountLakhs > 0 ? formatINRFromLakhs(p.assessedAmountLakhs) : '—'}
+          </span>
+        ),
+      },
+      {
+        id: 'lastUpdated',
+        label: 'Updated',
+        sortable: true,
+        defaultHidden: true,
+        sortValue: (p) => p.lastUpdated,
+        exportValue: (p) => p.lastUpdated,
+        render: (p) => (
+          <span className="font-mono-num text-[11.5px] text-[#64748B] whitespace-nowrap">
+            {p.lastUpdated}
+          </span>
+        ),
+      },
+    ],
+    []
   );
 
-  const handleExport = () => {
-    downloadCSV(
-      'bhusetu-land-records-demo.csv',
-      [
-        'Parcel ID',
-        'District',
-        'Tehsil',
-        'Village',
-        'Survey No',
-        'Khasra No',
-        'Khata No',
-        'Owner',
-        'Area (ha)',
-        'Classification',
-        'Acquisition Status',
-        'Assessed (INR Lakhs)',
-      ],
-      filteredAndSorted.map((p) => [
-        p.parcelCode,
-        p.district,
-        p.tehsil,
-        p.village,
-        p.surveyNo,
-        p.khasraNo,
-        p.khataNo,
-        p.ownerName,
-        p.areaHectares,
-        p.classification,
-        p.acquisitionStatus,
-        p.assessedAmountLakhs,
-      ])
-    );
-  };
+  const bulkActions = useMemo<BulkActionItem<LandParcel>[]>(() => {
+    if (!canManage) return [];
+    return [
+      {
+        label: 'Mark Notified',
+        tone: 'default',
+        onSelect: (rows) => {
+          rows.forEach((p) => updateParcelStatus(p.id, 'Notified'));
+          pushToast(
+            'Bulk status updated',
+            `${rows.length} parcel${rows.length === 1 ? '' : 's'} marked Notified.`,
+            'success'
+          );
+        },
+      },
+      {
+        label: 'Mark Under Assessment',
+        tone: 'accent',
+        onSelect: (rows) => {
+          rows.forEach((p) => updateParcelStatus(p.id, 'Under Assessment'));
+          pushToast(
+            'Bulk status updated',
+            `${rows.length} parcel${rows.length === 1 ? '' : 's'} moved to Under Assessment.`,
+            'success'
+          );
+        },
+      },
+    ];
+  }, [canManage, updateParcelStatus, pushToast]);
+
+  const rowActions = (p: LandParcel): RowActionItem[] => [
+    {
+      label: 'View details',
+      onSelect: () => setSelectedParcel(p),
+    },
+    {
+      label: 'Open on GIS map',
+      onSelect: () => navigate(`/app/map?parcel=${p.id}`),
+    },
+    {
+      label: 'Copy parcel ID',
+      onSelect: () => {
+        navigator.clipboard?.writeText(p.parcelCode).catch(() => {});
+        pushToast('Copied', `${p.parcelCode} copied to clipboard.`, 'info');
+      },
+    },
+    {
+      label: 'Raise grievance',
+      dividerBefore: true,
+      onSelect: () => navigate(`/app/grievances?parcel=${p.parcelCode}`),
+    },
+    {
+      label: 'Mark Disputed',
+      tone: 'danger',
+      hidden: !canManage || p.acquisitionStatus === 'Disputed',
+      onSelect: () => updateParcelStatus(p.id, 'Disputed'),
+    },
+  ];
 
   const handleAddSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -193,220 +302,84 @@ export const LandRecordsPage: React.FC = () => {
         title={role === 'citizen' ? 'My Land Records' : 'Digital Land Records'}
         description="Searchable schedule of demo parcels with Khasra, Khata, and acquisition stage tracking."
         actions={
-          <>
+          canManage ? (
             <button
               type="button"
-              onClick={handleExport}
-              className="inline-flex items-center gap-1.5 h-8 px-3 text-[12.5px] font-medium bg-white border border-[#0B1524]/12 rounded-[4px] text-[#0B1524] hover:bg-[#F6F6F4] transition-colors whitespace-nowrap shrink-0"
+              onClick={() => setAddOpen(true)}
+              className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#162336] transition-colors whitespace-nowrap shrink-0"
             >
-              <Download className="w-3.5 h-3.5" />
-              Export CSV
+              <Plus className="w-3.5 h-3.5" />
+              Add Parcel
             </button>
-            {(role === 'admin' || role === 'state_admin' || role === 'officer') && (
-              <button
-                type="button"
-                onClick={() => setAddOpen(true)}
-                className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#162336] transition-colors whitespace-nowrap shrink-0"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Add Parcel
-              </button>
-            )}
-          </>
+          ) : undefined
         }
       />
 
-      {/* Filter Toolbar */}
-      <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-2.5 flex flex-col lg:flex-row items-stretch lg:items-center gap-2">
-        <div className="relative flex-1">
-          <Search className="w-3.5 h-3.5 text-[#7A8594] absolute left-2.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Search owner, village, parcel ID, Khasra, or Khata…"
-            className="w-full h-8 pl-8 pr-3 text-[12.5px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] focus:bg-white focus:outline-none focus:border-[#0F6B5C]"
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            value={districtFilter}
-            onChange={(e) => {
-              setDistrictFilter(e.target.value);
-              setPage(1);
-            }}
-            aria-label="Filter by district"
-            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:border-[#0F6B5C]"
-          >
-            <option value="All">All Districts</option>
-            <option value="Lucknow">Lucknow</option>
-            <option value="Gorakhpur">Gorakhpur</option>
-          </select>
-          <select
-            value={classificationFilter}
-            onChange={(e) => {
-              setClassificationFilter(e.target.value);
-              setPage(1);
-            }}
-            aria-label="Filter by land classification"
-            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:border-[#0F6B5C]"
-          >
-            <option value="All">All Classifications</option>
-            <option value="Agricultural">Agricultural</option>
-            <option value="Commercial">Commercial</option>
-            <option value="Residential">Residential</option>
-            <option value="Industrial">Industrial</option>
-            <option value="Gram Sabha">Gram Sabha</option>
-          </select>
-          <select
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              setPage(1);
-            }}
-            aria-label="Filter by acquisition status"
-            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:border-[#0F6B5C]"
-          >
-            <option value="All">All Statuses</option>
-            {Object.keys(STATUS_COLORS).map((st) => (
-              <option key={st} value={st}>
-                {st}
-              </option>
-            ))}
-          </select>
-          {hasFilters && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="inline-flex items-center gap-1 h-8 px-2.5 text-[12px] font-medium text-[#64748B] hover:text-[#0B1524] rounded-[4px] hover:bg-[#F3F3F0] transition-colors whitespace-nowrap"
+      <DataTable
+        data={filteredParcels}
+        rowKey={(p) => p.id}
+        columns={columns}
+        searchPlaceholder="Search owner, village, Khasra, or Khata…"
+        searchAccessor={(p) =>
+          `${p.parcelCode} ${p.ownerName} ${p.village} ${p.tehsil} ${p.district} ${p.khasraNo} ${p.khataNo} ${p.surveyNo}`
+        }
+        filters={
+          <>
+            <select
+              value={districtFilter}
+              onChange={(e) => setDistrictFilter(e.target.value)}
+              aria-label="Filter by district"
+              className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:outline-none focus:border-[#0F6B5C]"
             >
-              <RotateCcw className="w-3 h-3" />
-              Clear
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Table */}
-      {filteredAndSorted.length === 0 ? (
-        <EmptyState
-          title="No matching parcels found"
-          description="Try broadening your search keywords or resetting district, classification, and status filters."
-          action={
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338] transition-colors"
+              <option value="All">All Districts</option>
+              {districts.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+            <select
+              value={classificationFilter}
+              onChange={(e) => setClassificationFilter(e.target.value)}
+              aria-label="Filter by land classification"
+              className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:outline-none focus:border-[#0F6B5C]"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Reset Filters
-            </button>
-          }
-        />
-      ) : (
-        <div className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-[#0B1524]/8 bg-[#FBFBFA]">
-                  <SortableTh
-                    label="Parcel ID"
-                    sortKey="parcelCode"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                  />
-                  <SortableTh
-                    label="Owner Name"
-                    sortKey="ownerName"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                  />
-                  <th className="py-2.5 px-4 whitespace-nowrap text-[11.5px] font-semibold tracking-[0.01em] text-[#5F6B7A]">
-                    Village / District
-                  </th>
-                  <th className="py-2.5 px-4 whitespace-nowrap text-[11.5px] font-semibold tracking-[0.01em] text-[#5F6B7A]">
-                    Khasra / Khata
-                  </th>
-                  <SortableTh
-                    label="Area (ha)"
-                    sortKey="areaHectares"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                    align="right"
-                  />
-                  <th className="py-2.5 px-4 whitespace-nowrap text-[11.5px] font-semibold tracking-[0.01em] text-[#5F6B7A]">
-                    Classification
-                  </th>
-                  <SortableTh
-                    label="Acquisition Status"
-                    sortKey="acquisitionStatus"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                  />
-                  <SortableTh
-                    label="Award (Demo)"
-                    sortKey="assessedAmountLakhs"
-                    activeKey={sortKey}
-                    direction={sortDir}
-                    onSort={handleSort}
-                    align="right"
-                  />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#0B1524]/6 text-[13px]">
-                {paginatedRows.map((p) => (
-                  <tr
-                    key={p.id}
-                    onClick={() => setSelectedParcel(p)}
-                    className="hover:bg-[#F7F7F4] cursor-pointer transition-colors"
-                  >
-                    <td className="py-3 px-4 font-mono-num text-[12px] font-medium text-[#0B1524] whitespace-nowrap">
-                      {p.parcelCode}
-                    </td>
-                    <td className="py-3 px-4 font-medium text-[#0B1524] whitespace-nowrap">
-                      {p.ownerName}
-                    </td>
-                    <td className="py-3 px-4 text-[#475569] whitespace-nowrap">
-                      {p.village}, {p.district}
-                    </td>
-                    <td className="py-3 px-4 font-mono-num text-[12px] text-[#475569] whitespace-nowrap">
-                      {p.khasraNo} · {p.khataNo}
-                    </td>
-                    <td className="py-3 px-4 font-mono-num text-right text-[#0B1524] whitespace-nowrap">
-                      {p.areaHectares.toFixed(2)}
-                    </td>
-                    <td className="py-3 px-4 text-[#475569] whitespace-nowrap">{p.classification}</td>
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      <StatusText
-                        label={p.acquisitionStatus}
-                        color={STATUS_COLORS[p.acquisitionStatus].stroke}
-                      />
-                    </td>
-                    <td className="py-3 px-4 font-mono-num text-right text-[#0B1524] whitespace-nowrap">
-                      {p.assessedAmountLakhs > 0 ? formatINRFromLakhs(p.assessedAmountLakhs) : '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <PaginationBar
-            totalItems={filteredAndSorted.length}
-            page={safePage}
-            pageSize={pageSize}
-            onPageChange={setPage}
-            onPageSizeChange={setPageSize}
-            itemLabel="parcels"
-          />
-        </div>
-      )}
+              <option value="All">All Classifications</option>
+              <option value="Agricultural">Agricultural</option>
+              <option value="Commercial">Commercial</option>
+              <option value="Residential">Residential</option>
+              <option value="Industrial">Industrial</option>
+              <option value="Gram Sabha">Gram Sabha</option>
+            </select>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              aria-label="Filter by acquisition status"
+              className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:outline-none focus:border-[#0F6B5C]"
+            >
+              <option value="All">All Statuses</option>
+              {Object.keys(STATUS_COLORS).map((st) => (
+                <option key={st} value={st}>
+                  {st}
+                </option>
+              ))}
+            </select>
+          </>
+        }
+        hasActiveFilters={hasFilters}
+        onResetFilters={resetFilters}
+        defaultSortKey="parcelCode"
+        defaultSortDir="asc"
+        selectable
+        bulkActions={bulkActions}
+        rowActions={rowActions}
+        onRowClick={(p) => setSelectedParcel(p)}
+        activeRowKey={selectedParcel?.id || null}
+        exportFileName="bhusetu-land-records-demo.csv"
+        itemLabel="parcels"
+        emptyTitle="No matching parcels found"
+        emptyDescription="Try broadening your search keywords or resetting district, classification, and status filters."
+      />
 
       {/* Parcel Detail Drawer */}
       <Drawer
@@ -422,75 +395,75 @@ export const LandRecordsPage: React.FC = () => {
         {selectedParcel && (
           <div className="space-y-6">
             <div className="flex items-center justify-between pb-4 border-b border-[#0B1524]/8">
-              <StatusText
+              <StatusBadge
                 label={selectedParcel.acquisitionStatus}
                 color={STATUS_COLORS[selectedParcel.acquisitionStatus].stroke}
               />
               <button
                 type="button"
                 onClick={() => navigate(`/app/map?parcel=${selectedParcel.id}`)}
-                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0F6B5C] hover:text-[#0B5448]"
+                className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#0F6B5C] hover:text-[#0B5448]"
               >
-                <MapIcon className="w-4 h-4" />
+                <MapIcon className="w-3.5 h-3.5" />
                 View on GIS Map
               </button>
             </div>
 
             <div className="grid grid-cols-2 gap-4 text-[13px]">
               <div>
-                <p className="text-[11.5px] text-[#5F6B7A]">State / District</p>
+                <p className="text-[11.5px] text-[#64748B]">State / District</p>
                 <p className="font-medium text-[#0B1524] mt-0.5">
                   {selectedParcel.state}, {selectedParcel.district}
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] text-[#5F6B7A]">Tehsil / Village</p>
+                <p className="text-[11.5px] text-[#64748B]">Tehsil / Village</p>
                 <p className="font-medium text-[#0B1524] mt-0.5">
                   {selectedParcel.tehsil} · {selectedParcel.village}
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] text-[#5F6B7A]">Survey Number</p>
+                <p className="text-[11.5px] text-[#64748B]">Survey Number</p>
                 <p className="font-mono-num font-medium text-[#0B1524] mt-0.5">
                   {selectedParcel.surveyNo}
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] text-[#5F6B7A]">Khasra / Khata</p>
+                <p className="text-[11.5px] text-[#64748B]">Khasra / Khata</p>
                 <p className="font-mono-num font-medium text-[#0B1524] mt-0.5">
                   {selectedParcel.khasraNo} / {selectedParcel.khataNo}
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] text-[#5F6B7A]">Total Area</p>
+                <p className="text-[11.5px] text-[#64748B]">Total Area</p>
                 <p className="font-mono-num font-medium text-[#0B1524] mt-0.5">
                   {formatHectares(selectedParcel.areaHectares)} ({haToSqm(selectedParcel.areaHectares)} m²)
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] text-[#5F6B7A]">Classification</p>
+                <p className="text-[11.5px] text-[#64748B]">Classification</p>
                 <p className="font-medium text-[#0B1524] mt-0.5">{selectedParcel.classification}</p>
               </div>
               <div>
-                <p className="text-[11.5px] text-[#5F6B7A]">Verification</p>
+                <p className="text-[11.5px] text-[#64748B]">Verification</p>
                 <p className="font-medium text-[#0B1524] mt-0.5">
                   {selectedParcel.verificationStatus}
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] text-[#5F6B7A]">Contact (Masked)</p>
+                <p className="text-[11.5px] text-[#64748B]">Contact (Masked)</p>
                 <p className="font-mono-num font-medium text-[#0B1524] mt-0.5">
                   {selectedParcel.ownerPhoneMasked}
                 </p>
               </div>
             </div>
 
-            <div className="p-4 bg-[#FAFAF8] border border-[#0B1524]/8 rounded-lg space-y-2 text-[13px]">
-              <p className="text-[11.5px] font-medium text-[#5F6B7A]">
+            <div className="p-4 bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[6px] space-y-2 text-[13px]">
+              <p className="text-[11.5px] font-medium text-[#64748B]">
                 Illustrative Compensation Record (Demo)
               </p>
               <div className="flex justify-between">
-                <span className="text-[#475569]">Assessed Award</span>
+                <span className="text-[#526071]">Assessed Award</span>
                 <span className="font-mono-num font-semibold text-[#0B1524]">
                   {selectedParcel.assessedAmountLakhs > 0
                     ? formatINRFromLakhs(selectedParcel.assessedAmountLakhs)
@@ -498,16 +471,16 @@ export const LandRecordsPage: React.FC = () => {
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#475569]">Disbursed Amount</span>
+                <span className="text-[#526071]">Disbursed Amount</span>
                 <span className="font-mono-num font-semibold text-[#0F6B5C]">
                   {formatINRFromLakhs(selectedParcel.disbursedAmountLakhs)}
                 </span>
               </div>
             </div>
 
-            {(role === 'admin' || role === 'state_admin' || role === 'officer') && (
+            {canManage && (
               <div>
-                <label className="block text-[12px] font-medium text-[#5F6B7A] mb-1.5">
+                <label className="block text-[12px] font-medium text-[#64748B] mb-1.5">
                   Update Acquisition Stage
                 </label>
                 <select
@@ -517,7 +490,7 @@ export const LandRecordsPage: React.FC = () => {
                     updateParcelStatus(selectedParcel.id, next);
                     setSelectedParcel({ ...selectedParcel, acquisitionStatus: next });
                   }}
-                  className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-white focus:border-[#0F6B5C]"
+                  className="w-full h-9 px-3 text-[13px] border border-[#0B1524]/15 rounded-[4px] bg-white focus:border-[#0F6B5C]"
                 >
                   {Object.keys(STATUS_COLORS).map((st) => (
                     <option key={st} value={st}>
@@ -529,8 +502,8 @@ export const LandRecordsPage: React.FC = () => {
             )}
 
             <div>
-              <p className="text-[11.5px] text-[#5F6B7A] mb-1">Remarks</p>
-              <p className="text-[13px] text-[#475569] leading-relaxed">{selectedParcel.remarks}</p>
+              <p className="text-[11.5px] text-[#64748B] mb-1">Remarks</p>
+              <p className="text-[13px] text-[#526071] leading-relaxed">{selectedParcel.remarks}</p>
             </div>
           </div>
         )}
