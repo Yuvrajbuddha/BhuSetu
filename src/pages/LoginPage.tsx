@@ -25,6 +25,7 @@ import {
   useAuth,
 } from '../context/AuthContext';
 import { useBhuSetu } from '../context/BhuSetuContext';
+import { ThemeToggle } from '../context/ThemeContext';
 import { UserRole } from '../types/bhusetu';
 
 const ROLE_ICONS: Record<UserRole, React.FC<{ className?: string; strokeWidth?: number }>> = {
@@ -179,9 +180,9 @@ export const LoginPage: React.FC = () => {
   // Portal Directory View (/login)
   if (!selectedPortal) {
     return (
-      <div className="min-h-screen bg-[#FAF9F6] flex flex-col lg:flex-row">
+      <div className="min-h-screen bg-[#F8F8F6] dark:bg-[#0C1219] flex flex-col lg:flex-row">
         {/* Left Editorial Context Panel */}
-        <div className="lg:w-[40%] bg-[#0B1524] text-[#FAF9F6] p-8 sm:p-12 lg:p-14 flex flex-col justify-between">
+        <div className="lg:w-[40%] bg-[#0B1524] dark:bg-[#2EA68F] text-[#F8F8F6] dark:text-[#071815] p-7 sm:p-10 lg:p-12 flex flex-col justify-between">
           <div>
             <Link to="/" className="inline-block">
               <BrandMark dark />
@@ -190,7 +191,7 @@ export const LoginPage: React.FC = () => {
               <p className="text-[12px] font-semibold tracking-[0.04em] text-[#7DD3C4] uppercase mb-3">
                 Role-Based Access Control
               </p>
-              <h1 className="font-display text-[clamp(1.85rem,2.8vw,2.5rem)] font-bold tracking-[-0.025em] leading-[1.12] [text-wrap:balance]">
+              <h1 className="font-display text-[clamp(1.85rem,2.8vw,2.5rem)] font-semibold tracking-[-0.025em] leading-[1.12] [text-wrap:balance]">
                 Select your BhuSetu sign-in portal.
               </h1>
               <p className="mt-4 text-[14.5px] leading-[1.68] text-[#CBD5E1]">
@@ -219,25 +220,28 @@ export const LoginPage: React.FC = () => {
         {/* Right 5-Portal Directory */}
         <div className="flex-1 p-6 sm:p-10 lg:p-14 flex flex-col justify-center">
           <div className="max-w-2xl w-full mx-auto">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#5A6577] hover:text-[#0B1524] transition-colors mb-6"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to overview
-            </Link>
+            <div className="flex items-center justify-between gap-3 mb-6">
+              <Link
+                to="/"
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#5F6875] dark:text-[#8F9CAE] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Back to overview
+              </Link>
+              <ThemeToggle />
+            </div>
 
             {isAuthenticated && user && activePortal && (
-              <div className="mb-6 p-4 rounded-lg bg-[#EFF5F3] border border-[#0F6B5C]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="mb-6 p-4 rounded-[6px] bg-[#EFF5F3] dark:bg-[#132926] border border-[#0F6B5C]/20 dark:border-[#2EA68F]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-[12.5px] font-semibold text-[#0B1524]">
+                  <p className="text-[12.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                     Currently signed in as {user.name}
                   </p>
-                  <p className="text-[12px] text-[#0F6B5C]">{activePortal.title}</p>
+                  <p className="text-[12px] text-[#0F6B5C] dark:text-[#4CC4AE]">{activePortal.title}</p>
                 </div>
                 <Link
                   to={activePortal.defaultPath}
-                  className="h-8 px-3 rounded-md bg-[#0F6B5C] hover:bg-[#0B5448] text-white text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 shrink-0"
+                  className="h-8 px-3 rounded-[4px] bg-[#0F6B5C] hover:bg-[#0B5448] text-white text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 shrink-0"
                 >
                   Open Workspace
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -245,10 +249,10 @@ export const LoginPage: React.FC = () => {
               </div>
             )}
 
-            <h2 className="font-display text-[25px] font-bold tracking-tight text-[#0B1524]">
+            <h2 className="font-display text-[25px] font-semibold tracking-tight text-[#0B1524] dark:text-[#EDF1F5]">
               Choose your access portal
             </h2>
-            <p className="text-[13.5px] text-[#5A6577] mt-1">
+            <p className="text-[13.5px] text-[#5F6875] dark:text-[#8F9CAE] mt-1">
               Every portal validates your assigned role on the server before issuing a session token.
             </p>
 
@@ -265,27 +269,27 @@ export const LoginPage: React.FC = () => {
                     <Link
                       to={`/login/${portal.slug}`}
                       state={fromPath ? { from: fromPath } : undefined}
-                      className="group w-full bg-white border border-[#0B1524]/10 hover:border-[#0F6B5C] rounded-lg p-4 sm:p-5 transition-all hover:shadow-[0_10px_28px_-14px_rgba(11,21,36,0.14)] flex items-start justify-between gap-4"
+                      className="group w-full bg-white dark:bg-[#111A26] border border-[#0B1524]/9 dark:border-slate-200/10 hover:border-[#0F6B5C] dark:hover:border-[#2EA68F] rounded-[6px] p-4 sm:p-5 transition-all hover:shadow-[0_10px_28px_-14px_rgba(11,21,36,0.14)] flex items-start justify-between gap-4"
                     >
                       <div className="flex items-start gap-3.5 min-w-0">
-                        <div className="w-10 h-10 rounded-md bg-[#F4F2EC] group-hover:bg-[#EFF5F3] text-[#0B1524] group-hover:text-[#0F6B5C] flex items-center justify-center shrink-0 transition-colors">
+                        <div className="w-10 h-10 rounded-[4px] bg-[#F4F2EC] group-hover:bg-[#EFF5F3] dark:hover:bg-[#132926] text-[#0B1524] dark:text-[#EDF1F5] group-hover:text-[#0F6B5C] dark:hover:text-[#5CD0BA] flex items-center justify-center shrink-0 transition-colors">
                           <Icon className="w-5 h-5" strokeWidth={1.7} />
                         </div>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <p className="font-display text-[15px] font-bold text-[#0B1524]">
+                            <p className="font-display text-[15px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                               {portal.title}
                             </p>
-                            <span className="font-mono-num text-[10.5px] font-medium px-1.5 py-0.5 rounded-[4px] bg-[#F5F5F2] text-[#5A6577]">
+                            <span className="font-mono-num text-[10.5px] font-medium px-1.5 py-0.5 rounded-[4px] bg-[#F4F4F1] dark:bg-[#162231] text-[#5F6875] dark:text-[#8F9CAE]">
                               /login/{portal.slug}
                             </span>
                           </div>
-                          <p className="text-[13px] text-[#5A6577] mt-1 leading-snug">
+                          <p className="text-[13px] text-[#5F6875] dark:text-[#8F9CAE] mt-1 leading-snug">
                             {portal.subtitle}
                           </p>
                         </div>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-[#94A3B8] group-hover:text-[#0F6B5C] group-hover:translate-x-0.5 transition-all mt-1 shrink-0" />
+                      <ArrowRight className="w-4 h-4 text-[#94A3B8] group-hover:text-[#0F6B5C] dark:hover:text-[#5CD0BA] group-hover:translate-x-0.5 transition-all mt-1 shrink-0" />
                     </Link>
                   </motion.div>
                 );
@@ -299,22 +303,22 @@ export const LoginPage: React.FC = () => {
 
   // Dedicated Single-Role Login Experience (/login/:portalSlug)
   return (
-    <div className="min-h-screen bg-[#FAF9F6] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#F8F8F6] dark:bg-[#0C1219] flex flex-col lg:flex-row">
       {/* Left Portal Identity Panel */}
-      <div className="lg:w-[42%] bg-[#0B1524] text-[#FAF9F6] p-8 sm:p-12 lg:p-14 flex flex-col justify-between">
+      <div className="lg:w-[42%] bg-[#0B1524] dark:bg-[#2EA68F] text-[#F8F8F6] dark:text-[#071815] p-7 sm:p-10 lg:p-12 flex flex-col justify-between">
         <div>
           <Link to="/" className="inline-block">
             <BrandMark dark />
           </Link>
 
           <div className="mt-12 lg:mt-20 max-w-md">
-            <div className="w-11 h-11 rounded-md bg-white/10 border border-white/15 text-[#7DD3C4] flex items-center justify-center mb-5">
+            <div className="w-11 h-11 rounded-[4px] bg-white/10 border border-white/15 text-[#7DD3C4] flex items-center justify-center mb-5">
               <PortalIcon className="w-5 h-5" strokeWidth={1.7} />
             </div>
             <p className="text-[12px] font-semibold tracking-[0.04em] text-[#7DD3C4] uppercase mb-2">
               {selectedPortal.shortTitle} Portal
             </p>
-            <h1 className="font-display text-[clamp(1.75rem,2.6vw,2.35rem)] font-bold tracking-[-0.025em] leading-[1.14]">
+            <h1 className="font-display text-[clamp(1.75rem,2.6vw,2.35rem)] font-semibold tracking-[-0.025em] leading-[1.14]">
               {selectedPortal.title}
             </h1>
             <p className="mt-4 text-[14.5px] leading-[1.68] text-[#CBD5E1]">
@@ -350,21 +354,24 @@ export const LoginPage: React.FC = () => {
           <div className="flex items-center justify-between gap-3 mb-6">
             <Link
               to="/login"
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#5A6577] hover:text-[#0B1524] transition-colors"
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#5F6875] dark:text-[#8F9CAE] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               Switch portal
             </Link>
-            <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#0F6B5C]">
-              <Lock className="w-3.5 h-3.5" />
-              Protected Route
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#0F6B5C] dark:text-[#4CC4AE]">
+                <Lock className="w-3.5 h-3.5" />
+                Protected Route
+              </span>
+              <ThemeToggle />
+            </div>
           </div>
 
-          <h2 className="font-display text-[24px] font-bold tracking-tight text-[#0B1524]">
+          <h2 className="font-display text-[24px] font-semibold tracking-tight text-[#0B1524] dark:text-[#EDF1F5]">
             {mode === 'signin' ? 'Sign in to continue' : 'Create a portal account'}
           </h2>
-          <p className="text-[13.5px] text-[#5A6577] mt-1">
+          <p className="text-[13.5px] text-[#5F6875] dark:text-[#8F9CAE] mt-1">
             {mode === 'signin'
               ? `Authenticate as ${selectedPortal.title}.`
               : `Register a new ${selectedPortal.title} account with salted password hashing.`}
@@ -372,23 +379,23 @@ export const LoginPage: React.FC = () => {
 
           {/* Clearly Labelled Demo Authentication Mode */}
           {serverMode === 'demo' && (
-            <div className="mt-5 p-4 rounded-lg bg-[#EFF5F3] border border-[#0F6B5C]/25">
+            <div className="mt-5 p-4 rounded-[6px] bg-[#EFF5F3] dark:bg-[#132926] border border-[#0F6B5C]/25">
               <div className="flex items-start gap-2.5">
-                <KeyRound className="w-4 h-4 text-[#0F6B5C] shrink-0 mt-0.5" />
+                <KeyRound className="w-4 h-4 text-[#0F6B5C] dark:text-[#4CC4AE] shrink-0 mt-0.5" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[12.5px] font-semibold text-[#0B1524]">
+                  <p className="text-[12.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                     Demo Authentication Mode
                   </p>
-                  <p className="text-[12px] text-[#475569] mt-0.5 leading-relaxed">
+                  <p className="text-[12px] text-[#475569] dark:text-[#9DA9B9] mt-0.5 leading-relaxed">
                     Start a server-signed demonstration session for{' '}
-                    <span className="font-semibold text-[#0B1524]">{selectedPortal.shortTitle}</span>{' '}
+                    <span className="font-semibold text-[#0B1524] dark:text-[#EDF1F5]">{selectedPortal.shortTitle}</span>{' '}
                     without using real credentials.
                   </p>
                   <button
                     type="button"
                     onClick={handleDemoSignIn}
                     disabled={demoLoading}
-                    className="mt-3 w-full h-9 px-3.5 rounded-md bg-[#0F6B5C] hover:bg-[#0B5448] disabled:opacity-60 text-white text-[12.5px] font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                    className="mt-3 w-full h-9 px-3.5 rounded-[4px] bg-[#0F6B5C] hover:bg-[#0B5448] disabled:opacity-60 text-white text-[12.5px] font-semibold inline-flex items-center justify-center gap-2 transition-colors"
                   >
                     {demoLoading ? 'Starting signed demo session...' : `Continue in Demo Mode as ${selectedPortal.shortTitle}`}
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -399,14 +406,14 @@ export const LoginPage: React.FC = () => {
           )}
 
           {/* Mode Tabs */}
-          <div className="mt-6 grid grid-cols-2 p-1 rounded-md bg-[#EEEDE9] border border-[#0B1524]/8">
+          <div className="mt-6 grid grid-cols-2 p-1 rounded-[4px] bg-[#EEEDE9] border border-[#0B1524]/8 dark:border-slate-200/9">
             <button
               type="button"
               onClick={() => resetForm('signin')}
               className={`h-8 rounded-[5px] text-[12.5px] font-semibold transition-colors ${
                 mode === 'signin'
-                  ? 'bg-white text-[#0B1524] shadow-xs'
-                  : 'text-[#5A6577] hover:text-[#0B1524]'
+                  ? 'bg-white dark:bg-[#111A26] text-[#0B1524] dark:text-[#EDF1F5] shadow-xs'
+                  : 'text-[#5F6875] dark:text-[#8F9CAE] hover:text-[#0B1524] dark:hover:text-[#EDF1F5]'
               }`}
             >
               Sign In
@@ -416,8 +423,8 @@ export const LoginPage: React.FC = () => {
               onClick={() => resetForm('register')}
               className={`h-8 rounded-[5px] text-[12.5px] font-semibold transition-colors ${
                 mode === 'register'
-                  ? 'bg-white text-[#0B1524] shadow-xs'
-                  : 'text-[#5A6577] hover:text-[#0B1524]'
+                  ? 'bg-white dark:bg-[#111A26] text-[#0B1524] dark:text-[#EDF1F5] shadow-xs'
+                  : 'text-[#5F6875] dark:text-[#8F9CAE] hover:text-[#0B1524] dark:hover:text-[#EDF1F5]'
               }`}
             >
               Create Account
@@ -428,7 +435,7 @@ export const LoginPage: React.FC = () => {
             {error && (
               <div
                 role="alert"
-                className="p-3 rounded-md bg-[#FEF2F2] border border-[#DC2626]/20 text-[12.5px] text-[#B91C1C] flex items-start gap-2"
+                className="p-3 rounded-[4px] bg-[#FEF2F2] dark:bg-[#2A161A] border border-[#DC2626]/20 text-[12.5px] text-[#B91C1C] dark:text-[#F87171] flex items-start gap-2"
               >
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{error}</span>
@@ -437,7 +444,7 @@ export const LoginPage: React.FC = () => {
 
             {mode === 'register' && (
               <div>
-                <label htmlFor="auth-name" className="block text-[12.5px] font-semibold text-[#0B1524] mb-1.5">
+                <label htmlFor="auth-name" className="block text-[12.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mb-1.5">
                   Full name
                 </label>
                 <input
@@ -447,14 +454,14 @@ export const LoginPage: React.FC = () => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Enter your full name"
-                  className="w-full h-10 px-3 text-[13.5px] bg-white border border-[#0B1524]/15 rounded-md text-[#0B1524] placeholder:text-[#94A3B8] focus:border-[#0F6B5C]"
+                  className="w-full h-10 px-3 text-[13.5px] bg-white dark:bg-[#111A26] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] placeholder:text-[#94A3B8] focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
                   required
                 />
               </div>
             )}
 
             <div>
-              <label htmlFor="auth-email" className="block text-[12.5px] font-semibold text-[#0B1524] mb-1.5">
+              <label htmlFor="auth-email" className="block text-[12.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mb-1.5">
                 Email address
               </label>
               <input
@@ -464,13 +471,13 @@ export const LoginPage: React.FC = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@example.in"
-                className="w-full h-10 px-3 text-[13.5px] bg-white border border-[#0B1524]/15 rounded-md text-[#0B1524] placeholder:text-[#94A3B8] focus:border-[#0F6B5C]"
+                className="w-full h-10 px-3 text-[13.5px] bg-white dark:bg-[#111A26] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] placeholder:text-[#94A3B8] focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
                 required
               />
             </div>
 
             <div>
-              <label htmlFor="auth-password" className="block text-[12.5px] font-semibold text-[#0B1524] mb-1.5">
+              <label htmlFor="auth-password" className="block text-[12.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mb-1.5">
                 Password
               </label>
               <div className="relative">
@@ -481,14 +488,14 @@ export const LoginPage: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={mode === 'register' ? 'Minimum 8 characters' : 'Enter your password'}
-                  className="w-full h-10 pl-3 pr-10 text-[13.5px] bg-white border border-[#0B1524]/15 rounded-md text-[#0B1524] placeholder:text-[#94A3B8] focus:border-[#0F6B5C]"
+                  className="w-full h-10 pl-3 pr-10 text-[13.5px] bg-white dark:bg-[#111A26] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] placeholder:text-[#94A3B8] focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#64748B] hover:text-[#0B1524]"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#64748B] dark:text-[#8C99AB] hover:text-[#0B1524] dark:hover:text-[#EDF1F5]"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -498,7 +505,7 @@ export const LoginPage: React.FC = () => {
             {mode === 'register' && (
               <>
                 <div>
-                  <label htmlFor="auth-confirm" className="block text-[12.5px] font-semibold text-[#0B1524] mb-1.5">
+                  <label htmlFor="auth-confirm" className="block text-[12.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mb-1.5">
                     Confirm password
                   </label>
                   <div className="relative">
@@ -509,14 +516,14 @@ export const LoginPage: React.FC = () => {
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Re-enter password"
-                      className="w-full h-10 pl-3 pr-10 text-[13.5px] bg-white border border-[#0B1524]/15 rounded-md text-[#0B1524] placeholder:text-[#94A3B8] focus:border-[#0F6B5C]"
+                      className="w-full h-10 pl-3 pr-10 text-[13.5px] bg-white dark:bg-[#111A26] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] placeholder:text-[#94A3B8] focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
                       required
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirm((v) => !v)}
                       aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#64748B] hover:text-[#0B1524]"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#64748B] dark:text-[#8C99AB] hover:text-[#0B1524] dark:hover:text-[#EDF1F5]"
                     >
                       {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -525,7 +532,7 @@ export const LoginPage: React.FC = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="auth-dept" className="block text-[12px] font-semibold text-[#0B1524] mb-1">
+                    <label htmlFor="auth-dept" className="block text-[12px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mb-1">
                       Department (optional)
                     </label>
                     <input
@@ -534,11 +541,11 @@ export const LoginPage: React.FC = () => {
                       value={department}
                       onChange={(e) => setDepartment(e.target.value)}
                       placeholder="Revenue / NHAI"
-                      className="w-full h-9 px-3 text-[13px] bg-white border border-[#0B1524]/15 rounded-md text-[#0B1524] placeholder:text-[#94A3B8] focus:border-[#0F6B5C]"
+                      className="w-full h-9 px-3 text-[13px] bg-white dark:bg-[#111A26] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] placeholder:text-[#94A3B8] focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
                     />
                   </div>
                   <div>
-                    <label htmlFor="auth-jurisdiction" className="block text-[12px] font-semibold text-[#0B1524] mb-1">
+                    <label htmlFor="auth-jurisdiction" className="block text-[12px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mb-1">
                       Jurisdiction (optional)
                     </label>
                     <input
@@ -547,7 +554,7 @@ export const LoginPage: React.FC = () => {
                       value={jurisdiction}
                       onChange={(e) => setJurisdiction(e.target.value)}
                       placeholder="Lucknow, UP"
-                      className="w-full h-9 px-3 text-[13px] bg-white border border-[#0B1524]/15 rounded-md text-[#0B1524] placeholder:text-[#94A3B8] focus:border-[#0F6B5C]"
+                      className="w-full h-9 px-3 text-[13px] bg-white dark:bg-[#111A26] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] placeholder:text-[#94A3B8] focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
                     />
                   </div>
                 </div>
@@ -557,7 +564,7 @@ export const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full h-10 px-4 rounded-md bg-[#0B1524] hover:bg-[#162338] disabled:opacity-60 text-white text-[13.5px] font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+              className="w-full h-10 px-4 rounded-[4px] bg-[#0B1524] dark:bg-[#2EA68F] hover:bg-[#162338] dark:hover:bg-[#3AB7A1] disabled:opacity-60 text-white dark:text-[#071815] text-[13.5px] font-semibold inline-flex items-center justify-center gap-2 transition-colors"
             >
               {submitting
                 ? mode === 'signin'
@@ -570,7 +577,7 @@ export const LoginPage: React.FC = () => {
             </button>
           </form>
 
-          <p className="mt-5 text-[11.5px] text-[#64748B] leading-relaxed">
+          <p className="mt-5 text-[11.5px] text-[#64748B] dark:text-[#8C99AB] leading-relaxed">
             Accounts registered here are stored in temporary server memory for this demo session with
             salted password hashes. Use a synthetic test password rather than a personal password.
           </p>

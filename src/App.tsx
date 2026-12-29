@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { MotionConfig } from 'framer-motion';
 import { BhuSetuProvider, useBhuSetu } from './context/BhuSetuContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { ToastContainer } from './components/shared/Primitives';
 import { DashboardLayout } from './components/layout/DashboardLayout';
@@ -66,6 +67,9 @@ const ProfilePage = lazy(() =>
 const AuditTrailPage = lazy(() =>
   import('./pages/app/AuditTrailPage').then((m) => ({ default: m.AuditTrailPage }))
 );
+const IntelligencePage = lazy(() =>
+  import('./pages/app/IntelligencePage').then((m) => ({ default: m.IntelligencePage }))
+);
 
 const RouteLoadingFallback: React.FC = () => (
   <div
@@ -73,8 +77,8 @@ const RouteLoadingFallback: React.FC = () => (
     role="status"
     aria-live="polite"
   >
-    <div className="w-7 h-7 rounded-full border-2 border-[#0F6B5C]/25 border-t-[#0F6B5C] animate-spin" />
-    <p className="text-[13px] font-medium text-[#5A6577]">Loading module…</p>
+    <div className="w-7 h-7 rounded-full border-2 border-[#0F6B5C]/25 dark:border-[#2EA68F]/25 border-t-[#0F6B5C] dark:border-t-[#2EA68F] animate-spin" />
+    <p className="text-[13px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Loading module…</p>
   </div>
 );
 
@@ -196,6 +200,14 @@ const AppShell: React.FC = () => {
               }
             />
             <Route path="audit" element={<AuditTrailPage />} />
+            <Route
+              path="intelligence"
+              element={
+                <ProtectedRoute allowedRoles={['admin', 'state_admin', 'officer', 'agency']}>
+                  <IntelligencePage />
+                </ProtectedRoute>
+              }
+            />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="settings" element={<SettingsPage />} />
           </Route>
@@ -209,13 +221,15 @@ const AppShell: React.FC = () => {
 
 export const App: React.FC = () => (
   <MotionConfig reducedMotion="user">
-    <AuthProvider>
-      <BhuSetuProvider>
-        <BrowserRouter>
-          <AppShell />
-        </BrowserRouter>
-      </BhuSetuProvider>
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <BhuSetuProvider>
+          <BrowserRouter>
+            <AppShell />
+          </BrowserRouter>
+        </BhuSetuProvider>
+      </AuthProvider>
+    </ThemeProvider>
   </MotionConfig>
 );
 

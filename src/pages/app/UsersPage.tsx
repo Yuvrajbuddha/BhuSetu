@@ -65,8 +65,8 @@ export const UsersPage: React.FC = () => {
         exportValue: (u) => `${u.name} <${u.email}>`,
         render: (u) => (
           <div className="min-w-[180px]">
-            <p className="font-medium text-[#0B1524]">{u.name}</p>
-            <p className="font-mono-num text-[11px] text-[#7A8594]">{u.email}</p>
+            <p className="font-medium text-[#0B1524] dark:text-[#EDF1F5]">{u.name}</p>
+            <p className="font-mono-num text-[11px] text-[#7A8594] dark:text-[#7D8A9E]">{u.email}</p>
           </div>
         ),
       },
@@ -77,7 +77,7 @@ export const UsersPage: React.FC = () => {
         sortValue: (u) => ROLE_PROFILES[u.role].label,
         exportValue: (u) => ROLE_PROFILES[u.role].label,
         render: (u) => (
-          <span className="text-[#334155] whitespace-nowrap">{ROLE_PROFILES[u.role].label}</span>
+          <span className="text-[#334155] dark:text-[#C5D0DD] whitespace-nowrap">{ROLE_PROFILES[u.role].label}</span>
         ),
       },
       {
@@ -86,7 +86,7 @@ export const UsersPage: React.FC = () => {
         sortable: true,
         sortValue: (u) => u.department,
         exportValue: (u) => u.department,
-        render: (u) => <span className="text-[#526071] whitespace-nowrap">{u.department}</span>,
+        render: (u) => <span className="text-[#526071] dark:text-[#97A3B4] whitespace-nowrap">{u.department}</span>,
       },
       {
         id: 'district',
@@ -94,7 +94,7 @@ export const UsersPage: React.FC = () => {
         sortable: true,
         sortValue: (u) => u.district,
         exportValue: (u) => u.district,
-        render: (u) => <span className="text-[#526071] whitespace-nowrap">{u.district}</span>,
+        render: (u) => <span className="text-[#526071] dark:text-[#97A3B4] whitespace-nowrap">{u.district}</span>,
       },
       {
         id: 'lastActive',
@@ -104,7 +104,7 @@ export const UsersPage: React.FC = () => {
         sortValue: (u) => u.lastActive,
         exportValue: (u) => u.lastActive,
         render: (u) => (
-          <span className="font-mono-num text-[11.5px] text-[#64748B] whitespace-nowrap">
+          <span className="font-mono-num text-[11.5px] text-[#64748B] dark:text-[#8C99AB] whitespace-nowrap">
             {u.lastActive}
           </span>
         ),
@@ -175,7 +175,7 @@ export const UsersPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setInviteOpen(true)}
-            className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#162336] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12.5px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px] hover:bg-[#162336] transition-colors whitespace-nowrap shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
             Invite Stakeholder
@@ -184,7 +184,7 @@ export const UsersPage: React.FC = () => {
       />
 
       {/* Underline Role Tabs */}
-      <div className="flex items-center gap-4 overflow-x-auto border-b border-[#0B1524]/8">
+      <div className="flex items-center gap-4 overflow-x-auto border-b border-[#0B1524]/8 dark:border-slate-200/9">
         {(['all', 'admin', 'state_admin', 'officer', 'agency', 'citizen'] as const).map((r) => (
           <button
             key={r}
@@ -192,8 +192,8 @@ export const UsersPage: React.FC = () => {
             onClick={() => setRoleFilter(r)}
             className={`pb-2.5 text-[12.5px] font-medium border-b-2 whitespace-nowrap transition-colors ${
               roleFilter === r
-                ? 'border-[#0F6B5C] text-[#0B1524]'
-                : 'border-transparent text-[#64748B] hover:text-[#0B1524]'
+                ? 'border-[#0F6B5C] dark:border-[#2EA68F] text-[#0B1524] dark:text-[#EDF1F5]'
+                : 'border-transparent text-[#64748B] dark:text-[#8C99AB] hover:text-[#0B1524] dark:hover:text-[#EDF1F5]'
             }`}
           >
             {r === 'all' ? 'All Roles' : ROLE_PROFILES[r].shortLabel}
@@ -214,7 +214,7 @@ export const UsersPage: React.FC = () => {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter by account status"
-            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:outline-none focus:border-[#0F6B5C]"
+            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] focus:outline-none focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
           >
             <option value="All">All Statuses</option>
             <option value="Active">Active</option>
@@ -246,40 +246,40 @@ export const UsersPage: React.FC = () => {
       >
         {selectedUser && (
           <div className="space-y-5 text-[13px]">
-            <div className="flex items-center justify-between pb-4 border-b border-[#0B1524]/8">
+            <div className="flex items-center justify-between pb-4 border-b border-[#0B1524]/8 dark:border-slate-200/9">
               <StatusBadge
                 label={selectedUser.status}
                 color={userStatusColor(selectedUser.status)}
               />
-              <span className="font-mono-num text-[11.5px] text-[#64748B]">
+              <span className="font-mono-num text-[11.5px] text-[#64748B] dark:text-[#8C99AB]">
                 Last active: {selectedUser.lastActive}
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <p className="text-[11.5px] text-[#64748B]">Assigned Role</p>
-                <p className="font-medium text-[#0B1524] mt-0.5">
+                <p className="text-[11.5px] text-[#64748B] dark:text-[#8C99AB]">Assigned Role</p>
+                <p className="font-medium text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">
                   {ROLE_PROFILES[selectedUser.role].label}
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] text-[#64748B]">Jurisdiction</p>
-                <p className="font-medium text-[#0B1524] mt-0.5">{selectedUser.district}</p>
+                <p className="text-[11.5px] text-[#64748B] dark:text-[#8C99AB]">Jurisdiction</p>
+                <p className="font-medium text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">{selectedUser.district}</p>
               </div>
               <div className="col-span-2">
-                <p className="text-[11.5px] text-[#64748B]">Department</p>
-                <p className="font-medium text-[#0B1524] mt-0.5">{selectedUser.department}</p>
+                <p className="text-[11.5px] text-[#64748B] dark:text-[#8C99AB]">Department</p>
+                <p className="font-medium text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">{selectedUser.department}</p>
               </div>
             </div>
 
-            <div className="pt-4 border-t border-[#0B1524]/8">
+            <div className="pt-4 border-t border-[#0B1524]/8 dark:border-slate-200/9">
               <button
                 type="button"
                 onClick={() => setPendingToggleUser(selectedUser)}
                 className={`h-8 px-3.5 rounded-[4px] text-[12px] font-semibold transition-colors ${
                   selectedUser.status === 'Active'
-                    ? 'text-[#B91C1C] bg-[#FEF2F2] border border-[#B91C1C]/20 hover:bg-[#FEE2E2]'
+                    ? 'text-[#B91C1C] dark:text-[#F87171] bg-[#FEF2F2] dark:bg-[#2A161A] border border-[#B91C1C]/20 hover:bg-[#FEE2E2]'
                     : 'bg-[#0F6B5C] text-white hover:bg-[#0B5448]'
                 }`}
               >
@@ -299,33 +299,33 @@ export const UsersPage: React.FC = () => {
         <form onSubmit={handleInvite} className="space-y-4">
           <div className="grid grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">Full Name</label>
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">Full Name</label>
               <input
                 type="text"
                 value={form.name}
                 onChange={(e) => setForm((s) => ({ ...s, name: e.target.value }))}
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
                 required
               />
             </div>
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">Email</label>
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">Email</label>
               <input
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm((s) => ({ ...s, email: e.target.value }))}
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
                 required
               />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">Role</label>
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">Role</label>
               <select
                 value={form.role}
                 onChange={(e) => setForm((s) => ({ ...s, role: e.target.value as UserRole }))}
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               >
                 <option value="officer">District LAO</option>
                 <option value="agency">Project Agency</option>
@@ -335,35 +335,35 @@ export const UsersPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">District</label>
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">District</label>
               <input
                 type="text"
                 value={form.district}
                 onChange={(e) => setForm((s) => ({ ...s, district: e.target.value }))}
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               />
             </div>
           </div>
           <div>
-            <label className="block text-[12px] font-medium text-[#334155] mb-1">Department</label>
+            <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">Department</label>
             <input
               type="text"
               value={form.department}
               onChange={(e) => setForm((s) => ({ ...s, department: e.target.value }))}
-              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
             />
           </div>
           <div className="pt-2 flex justify-end gap-2.5">
             <button
               type="button"
               onClick={() => setInviteOpen(false)}
-              className="px-4 py-2 text-[13px] font-medium text-[#475569] hover:text-[#0B1524] rounded-md"
+              className="px-4 py-2 text-[13px] font-medium text-[#475569] dark:text-[#9DA9B9] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] rounded-[4px]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338]"
+              className="px-5 py-2 text-[13px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px] hover:bg-[#152338]"
             >
               Add User
             </button>

@@ -54,7 +54,7 @@ export const VerificationPage: React.FC = () => {
       />
 
       {/* Underline Filter Tabs */}
-      <div className="flex items-center gap-4 border-b border-[#0B1524]/8 overflow-x-auto">
+      <div className="flex items-center gap-4 border-b border-[#0B1524]/8 dark:border-slate-200/9 overflow-x-auto">
         {FILTERS.map((f) => {
           const count =
             f === 'All'
@@ -68,8 +68,8 @@ export const VerificationPage: React.FC = () => {
               onClick={() => setFilter(f)}
               className={`pb-2.5 text-[12.5px] font-medium border-b-2 whitespace-nowrap transition-colors ${
                 active
-                  ? 'border-[#0F6B5C] text-[#0B1524]'
-                  : 'border-transparent text-[#64748B] hover:text-[#0B1524]'
+                  ? 'border-[#0F6B5C] dark:border-[#2EA68F] text-[#0B1524] dark:text-[#EDF1F5]'
+                  : 'border-transparent text-[#64748B] dark:text-[#8C99AB] hover:text-[#0B1524] dark:hover:text-[#EDF1F5]'
               }`}
             >
               {f}{' '}
@@ -80,22 +80,22 @@ export const VerificationPage: React.FC = () => {
       </div>
 
       {/* Compact Search Bar */}
-      <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+      <div className="bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
         <div className="relative flex-1">
-          <Search className="w-3.5 h-3.5 text-[#7A8594] absolute left-2.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[#7A8594] dark:text-[#7D8A9E] absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search owner, parcel ID, Khasra, village, or officer…"
-            className="w-full h-8 pl-8 pr-3 text-[12.5px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] focus:bg-white focus:outline-none focus:border-[#0F6B5C]"
+            className="w-full h-8 pl-8 pr-3 text-[12.5px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[4px] focus:bg-white focus:outline-none focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
           />
         </div>
         {hasFilters && (
           <button
             type="button"
             onClick={resetFilters}
-            className="inline-flex items-center gap-1 h-8 px-2.5 text-[12px] font-medium text-[#64748B] hover:text-[#0B1524] rounded-[4px] hover:bg-[#F3F3F0] whitespace-nowrap"
+            className="inline-flex items-center gap-1 h-8 px-2.5 text-[12px] font-medium text-[#64748B] dark:text-[#8C99AB] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] rounded-[4px] hover:bg-[#F3F3F0] dark:hover:bg-[#1B293B] whitespace-nowrap"
           >
             <RotateCcw className="w-3 h-3" />
             Clear
@@ -111,7 +111,7 @@ export const VerificationPage: React.FC = () => {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#162336]"
+              className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12.5px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px] hover:bg-[#162336]"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset Filters
@@ -119,21 +119,21 @@ export const VerificationPage: React.FC = () => {
           }
         />
       ) : (
-        <div className="bg-white border border-[#0B1524]/8 rounded-[6px] divide-y divide-[#0B1524]/7 overflow-hidden">
+        <div className="bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] divide-y divide-[#0B1524]/7 overflow-hidden">
           {filtered.map((item) => (
             <div
               key={item.id}
-              className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[#FBFBFA] transition-colors"
+              className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[#FBFBFA] dark:hover:bg-[#162231] transition-colors"
             >
               <div className="space-y-1.5 flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px]">
-                  <span className="font-mono-num font-medium text-[#0F6B5C]">
+                  <span className="font-mono-num font-medium text-[#0F6B5C] dark:text-[#4CC4AE]">
                     {item.parcelCode}
                   </span>
                   <span className="text-[#CBD5E1]" aria-hidden="true">
                     ·
                   </span>
-                  <span className="text-[#64748B]">
+                  <span className="text-[#64748B] dark:text-[#8C99AB]">
                     Khasra {item.khasraNo} · {item.village}, {item.district}
                   </span>
                   <span className="text-[#CBD5E1]" aria-hidden="true">
@@ -142,24 +142,24 @@ export const VerificationPage: React.FC = () => {
                   <StatusText label={item.status} color={VERIFICATION_COLOR[item.status].dot} />
                 </div>
 
-                <h2 className="font-display text-[15.5px] font-semibold text-[#0B1524] tracking-tight">
+                <h2 className="font-display text-[15.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] tracking-tight">
                   {item.ownerName}
                 </h2>
-                <p className="text-[12.5px] text-[#526071] max-w-2xl leading-relaxed">
+                <p className="text-[12.5px] text-[#526071] dark:text-[#97A3B4] max-w-2xl leading-relaxed">
                   {item.note}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-[#64748B] pt-0.5">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-[#64748B] dark:text-[#8C99AB] pt-0.5">
                   <span>
                     Mutation:{' '}
-                    <strong className="text-[#0B1524] font-medium">{item.mutationStatus}</strong>
+                    <strong className="text-[#0B1524] dark:text-[#EDF1F5] font-medium">{item.mutationStatus}</strong>
                   </span>
                   <span>
-                    KYC: <strong className="text-[#0B1524] font-medium">{item.ekycStatus}</strong>
+                    KYC: <strong className="text-[#0B1524] dark:text-[#EDF1F5] font-medium">{item.ekycStatus}</strong>
                   </span>
                   <span>
                     Consent:{' '}
-                    <strong className="text-[#0B1524] font-medium">
+                    <strong className="text-[#0B1524] dark:text-[#EDF1F5] font-medium">
                       {item.consentSigned ? 'Signed' : 'Awaiting'}
                     </strong>
                   </span>
@@ -187,7 +187,7 @@ export const VerificationPage: React.FC = () => {
                       'Requested updated Khatauni copy.'
                     )
                   }
-                  className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium border border-[#0B1524]/12 bg-white text-[#0B1524] rounded-[4px] hover:bg-[#F3F3F0] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium border border-[#0B1524]/12 dark:border-slate-200/14 bg-white dark:bg-[#111A26] text-[#0B1524] dark:text-[#EDF1F5] rounded-[4px] hover:bg-[#F3F3F0] dark:hover:bg-[#1B293B] transition-colors whitespace-nowrap"
                 >
                   <HelpCircle className="w-3.5 h-3.5" />
                   Clarify
@@ -195,7 +195,7 @@ export const VerificationPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setDisputeTarget(item)}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium border border-[#B91C1C]/20 text-[#991B1B] bg-white rounded-[4px] hover:bg-[#FEF2F2] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium border border-[#B91C1C]/20 text-[#991B1B] dark:text-[#FCA5A5] bg-white dark:bg-[#111A26] rounded-[4px] hover:bg-[#FEF2F2] dark:hover:bg-[#2A161A] transition-colors whitespace-nowrap"
                 >
                   <AlertTriangle className="w-3.5 h-3.5" />
                   Dispute

@@ -12,63 +12,105 @@ import {
   Inbox,
 } from 'lucide-react';
 import { ToastMessage } from '../../types/bhusetu';
+import { useTheme } from '../../context/ThemeContext';
+
+const DARK_TEXT_COLOR_MAP: Record<string, string> = {
+  '#0B1524': '#E2E8F0',
+  '#0F6B5C': '#4CC4AE',
+  '#0B5448': '#5CD0BA',
+  '#15803D': '#4ADE80',
+  '#16A34A': '#4ADE80',
+  '#B45309': '#FBBF24',
+  '#92400E': '#FCD34D',
+  '#D97706': '#FBBF24',
+  '#B91C1C': '#F87171',
+  '#991B1B': '#FCA5A5',
+  '#DC2626': '#F87171',
+  '#6D28D9': '#A78BFA',
+  '#5B21B6': '#C4B5FD',
+  '#2563EB': '#60A5FA',
+  '#1D4ED8': '#93C5FD',
+  '#475569': '#94A3B8',
+  '#64748B': '#94A3B8',
+  '#526071': '#94A3B8',
+  '#5F6875': '#94A3B8',
+};
 
 export const BrandMark: React.FC<{ dark?: boolean; compact?: boolean; iconOnly?: boolean }> = ({
   dark = false,
   compact = false,
   iconOnly = false,
-}) => (
-  <span className="inline-flex items-center gap-2 whitespace-nowrap shrink-0">
-    <svg
-      width={compact ? 20 : 22}
-      height={compact ? 20 : 22}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <rect x="2" y="2" width="20" height="20" rx="4" fill={dark ? '#FBFBFA' : '#0B1524'} />
-      <path
-        d="M6.5 14.5L10.5 9L14 12.5L17.5 7.5"
-        stroke={dark ? '#0F6B5C' : '#3AB7A1'}
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M6.5 17H17.5"
-        stroke={dark ? '#0B1524' : '#FBFBFA'}
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeOpacity="0.45"
-      />
-    </svg>
-    {!iconOnly && (
-      <span
-        className={`font-display font-bold tracking-[-0.02em] ${compact ? 'text-[15.5px]' : 'text-[17px]'} ${
-          dark ? 'text-[#FBFBFA]' : 'text-[#0B1524]'
-        }`}
+}) => {
+  const { isDark } = useTheme();
+  const lightInk = dark || isDark;
+  return (
+    <span className="inline-flex items-center gap-2 whitespace-nowrap shrink-0">
+      <svg
+        width={compact ? 20 : 22}
+        height={compact ? 20 : 22}
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+        className="shrink-0"
       >
-        BhuSetu
-      </span>
-    )}
-  </span>
-);
+        <rect
+          x="2"
+          y="2"
+          width="20"
+          height="20"
+          rx="4"
+          fill={lightInk ? '#1D2F45' : '#0B1524'}
+          stroke={lightInk ? 'rgba(226,232,240,0.18)' : 'none'}
+          strokeWidth={lightInk ? '1' : '0'}
+        />
+        <path
+          d="M6.5 14.5L10.5 9L14 12.5L17.5 7.5"
+          stroke={lightInk ? '#4CC4AE' : '#3AB7A1'}
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M6.5 17H17.5"
+          stroke="#FBFBFA"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          strokeOpacity="0.45"
+        />
+      </svg>
+      {!iconOnly && (
+        <span
+          className={`font-display font-semibold tracking-[-0.02em] ${compact ? 'text-[15.5px]' : 'text-[16.5px]'} ${
+            lightInk ? 'text-[#EDF1F5]' : 'text-[#0B1524]'
+          }`}
+        >
+          BhuSetu
+        </span>
+      )}
+    </span>
+  );
+};
 
 export const StatusText: React.FC<{
   label: string;
   color: string;
   className?: string;
-}> = ({ label, color, className = '' }) => (
-  <span className={`inline-flex items-center gap-1.5 text-[12px] font-medium whitespace-nowrap ${className}`}>
-    <span
-      className="w-1.5 h-1.5 rounded-[1.5px] shrink-0"
-      style={{ backgroundColor: color }}
-      aria-hidden="true"
-    />
-    <span style={{ color }}>{label}</span>
-  </span>
-);
+}> = ({ label, color, className = '' }) => {
+  const { isDark } = useTheme();
+  const resolved = isDark
+    ? DARK_TEXT_COLOR_MAP[color.toUpperCase()] ?? DARK_TEXT_COLOR_MAP[color] ?? color
+    : color;
+  return (
+    <span className={`inline-flex items-center gap-1.5 text-[12px] font-medium whitespace-nowrap ${className}`}>
+      <span
+        className="w-1.5 h-1.5 rounded-[1px] shrink-0"
+        style={{ backgroundColor: resolved }}
+        aria-hidden="true"
+      />
+      <span style={{ color: resolved }}>{label}</span>
+    </span>
+  );
+};
 
 export interface BreadcrumbItem {
   label: string;
@@ -81,23 +123,23 @@ export const Breadcrumbs: React.FC<{ items: BreadcrumbItem[]; className?: string
 }) => (
   <nav
     aria-label="Breadcrumb"
-    className={`flex items-center flex-wrap gap-1 text-[12px] text-[#64748B] ${className}`}
+    className={`flex items-center flex-wrap gap-1 text-[12px] text-[#5F6875] dark:text-[#8F9CAE] ${className}`}
   >
     {items.map((item, idx) => {
       const isLast = idx === items.length - 1;
       return (
         <React.Fragment key={`${item.label}-${idx}`}>
           {idx > 0 && (
-            <ChevronRight className="w-3 h-3 text-[#B0B7C3] shrink-0" aria-hidden="true" />
+            <ChevronRight className="w-3 h-3 text-[#A3ABB5] shrink-0" aria-hidden="true" />
           )}
           {item.to && !isLast ? (
-            <Link to={item.to} className="hover:text-[#0B1524] transition-colors whitespace-nowrap">
+            <Link to={item.to} className="hover:text-[#0B1524] dark:hover:text-[#EDF1F5] transition-colors whitespace-nowrap">
               {item.label}
             </Link>
           ) : (
             <span
               className={
-                isLast ? 'text-[#0B1524] font-medium whitespace-nowrap' : 'whitespace-nowrap'
+                isLast ? 'text-[#0B1524] dark:text-[#EDF1F5] font-medium whitespace-nowrap' : 'whitespace-nowrap'
               }
             >
               {item.label}
@@ -123,11 +165,11 @@ export const PageHeader: React.FC<{
     )}
     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="font-display text-[21px] sm:text-[23px] font-bold tracking-[-0.028em] text-[#0B1524] leading-[1.2]">
+        <h1 className="font-display text-[21px] sm:text-[22px] font-semibold tracking-[-0.02em] text-[#0B1524] dark:text-[#EDF1F5] leading-[1.25]">
           {title}
         </h1>
         {description && (
-          <p className="text-[13px] text-[#5B6675] mt-1 max-w-2xl leading-[1.45]">{description}</p>
+          <p className="text-[13px] text-[#5F6875] dark:text-[#8F9CAE] mt-1 max-w-2xl leading-[1.5]">{description}</p>
         )}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}
@@ -215,20 +257,20 @@ export const Modal: React.FC<{
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
             role="dialog"
             aria-modal="true"
-            className={`relative z-10 w-full ${maxWidth} bg-white rounded-[6px] border border-[#0B1524]/12 shadow-[0_18px_44px_-16px_rgba(11,21,36,0.22)] overflow-hidden`}
+            className={`relative z-10 w-full ${maxWidth} bg-white dark:bg-[#111A26] rounded-[6px] border border-[#0B1524]/12 dark:border-slate-200/14 shadow-[0_12px_32px_-12px_rgba(11,21,36,0.16)] overflow-hidden`}
           >
-            <div className="flex items-start justify-between gap-4 px-5 py-3.5 border-b border-[#0B1524]/8 bg-[#FBFBFA]">
+            <div className="flex items-start justify-between gap-4 px-5 py-3.5 border-b border-[#0B1524]/8 dark:border-slate-200/9 bg-[#FBFBFA] dark:bg-[#141F2E]">
               <div>
-                <h3 className="font-display text-[15.5px] font-bold text-[#0B1524] tracking-tight">
+                <h3 className="font-display text-[15px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] tracking-[-0.015em]">
                   {title}
                 </h3>
-                {subtitle && <p className="text-[12px] text-[#5B6675] mt-0.5">{subtitle}</p>}
+                {subtitle && <p className="text-[12px] text-[#5F6875] dark:text-[#8F9CAE] mt-0.5 leading-snug">{subtitle}</p>}
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close modal"
-                className="p-1.5 rounded-[4px] text-[#5B6675] hover:text-[#0B1524] hover:bg-[#F1F1EE] transition-colors shrink-0"
+                className="p-1.5 rounded-[4px] text-[#5F6875] dark:text-[#8F9CAE] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] hover:bg-[#F4F4F1] dark:hover:bg-[#1B293B] transition-colors shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -262,12 +304,12 @@ export const ConfirmDialog: React.FC<{
 }) => (
   <Modal open={open} onClose={onClose} title={title} maxWidth="max-w-md">
     <div className="space-y-4">
-      <p className="text-[13px] text-[#475569] leading-relaxed">{description}</p>
+      <p className="text-[13px] text-[#3A4352] dark:text-[#B9C5D4] leading-[1.55]">{description}</p>
       <div className="flex items-center justify-end gap-2 pt-1">
         <button
           type="button"
           onClick={onClose}
-          className="h-8 px-3.5 text-[12.5px] font-medium text-[#475569] hover:text-[#0B1524] hover:bg-[#F3F3F0] rounded-[4px] transition-colors"
+          className="h-8 px-3.5 text-[12.5px] font-medium text-[#3A4352] dark:text-[#B9C5D4] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] hover:bg-[#F4F4F1] dark:hover:bg-[#1B293B] rounded-[4px] transition-colors"
         >
           {cancelLabel}
         </button>
@@ -277,7 +319,7 @@ export const ConfirmDialog: React.FC<{
             onConfirm();
             onClose();
           }}
-          className={`h-8 px-4 text-[12.5px] font-semibold text-white rounded-[4px] transition-colors ${
+          className={`h-8 px-4 text-[12.5px] font-medium text-white rounded-[4px] transition-colors ${
             tone === 'danger'
               ? 'bg-[#B91C1C] hover:bg-[#991B1B]'
               : 'bg-[#0B1524] hover:bg-[#162336]'
@@ -325,22 +367,22 @@ export const Drawer: React.FC<{
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             role="dialog"
             aria-modal="true"
-            className="relative z-10 w-full max-w-xl bg-white h-full border-l border-[#0B1524]/10 shadow-[-12px_0_32px_-16px_rgba(11,21,36,0.16)] flex flex-col"
+            className="relative z-10 w-full max-w-xl bg-white dark:bg-[#111A26] h-full border-l border-[#0B1524]/9 dark:border-slate-200/10 shadow-[-8px_0_24px_-14px_rgba(11,21,36,0.14)] flex flex-col"
           >
-            <div className="flex items-start justify-between gap-4 px-5 py-3.5 border-b border-[#0B1524]/8 bg-[#FBFBFA] shrink-0">
+            <div className="flex items-start justify-between gap-4 px-5 py-3.5 border-b border-[#0B1524]/8 dark:border-slate-200/9 bg-[#FBFBFA] dark:bg-[#141F2E] shrink-0">
               <div className="min-w-0">
-                <h3 className="font-display text-[15.5px] font-bold text-[#0B1524] tracking-tight truncate">
+                <h3 className="font-display text-[15px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] tracking-[-0.015em] truncate">
                   {title}
                 </h3>
                 {subtitle && (
-                  <p className="text-[12px] text-[#5B6675] mt-0.5 truncate">{subtitle}</p>
+                  <p className="text-[12px] text-[#5F6875] dark:text-[#8F9CAE] mt-0.5 truncate">{subtitle}</p>
                 )}
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close panel"
-                className="p-1.5 rounded-[4px] text-[#5B6675] hover:text-[#0B1524] hover:bg-[#F1F1EE] transition-colors shrink-0"
+                className="p-1.5 rounded-[4px] text-[#5F6875] dark:text-[#8F9CAE] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] hover:bg-[#F4F4F1] dark:hover:bg-[#1B293B] transition-colors shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -386,11 +428,11 @@ export const ToastContainer: React.FC<{
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.99 }}
             transition={{ duration: 0.14 }}
-            className="pointer-events-auto bg-[#0B1524] text-[#FBFBFA] rounded-[6px] px-3.5 py-2.5 shadow-[0_10px_24px_rgba(11,21,36,0.2)] border border-white/10 flex items-start gap-2.5"
+            className="pointer-events-auto bg-[#0B1524] text-[#FBFBFA] rounded-[6px] px-3.5 py-2.5 shadow-[0_8px_20px_-8px_rgba(11,21,36,0.22)] border border-white/10 flex items-start gap-2.5"
           >
             <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${iconColor}`} />
             <div className="flex-1 min-w-0">
-              <p className="text-[12.5px] font-semibold leading-tight">{t.title}</p>
+              <p className="text-[12.5px] font-medium leading-tight">{t.title}</p>
               {t.description && (
                 <p className="text-[11.5px] text-[#CBD5E1] mt-0.5 leading-snug">{t.description}</p>
               )}
@@ -416,10 +458,10 @@ export const EmptyState: React.FC<{
   description: string;
   action?: React.ReactNode;
 }> = ({ icon: Icon = Inbox, title, description, action }) => (
-  <div className="py-12 px-6 text-center bg-white border border-[#0B1524]/8 rounded-[6px]">
-    <Icon className="w-5 h-5 text-[#94A3B8] mx-auto mb-2.5" />
-    <h4 className="font-display text-[14.5px] font-semibold text-[#0B1524]">{title}</h4>
-    <p className="text-[12.5px] text-[#5B6675] mt-1 max-w-md mx-auto leading-relaxed">
+  <div className="py-10 px-6 text-center bg-white dark:bg-[#111A26] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[6px]">
+    <Icon className="w-5 h-5 text-[#939BA6] mx-auto mb-2.5" />
+    <h4 className="font-display text-[14px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">{title}</h4>
+    <p className="text-[12.5px] text-[#5F6875] dark:text-[#8F9CAE] mt-1 max-w-md mx-auto leading-[1.5]">
       {description}
     </p>
     {action && <div className="mt-4 flex justify-center">{action}</div>}
@@ -435,10 +477,10 @@ export const ErrorState: React.FC<{
   description = 'An unexpected error occurred while rendering this section. Retry or return to the dashboard.',
   onRetry,
 }) => (
-  <div className="py-12 px-6 text-center bg-white border border-[#B91C1C]/20 rounded-[6px]">
-    <AlertCircle className="w-5 h-5 text-[#B91C1C] mx-auto mb-2.5" />
-    <h4 className="font-display text-[14.5px] font-semibold text-[#0B1524]">{title}</h4>
-    <p className="text-[12.5px] text-[#5B6675] mt-1 max-w-md mx-auto leading-relaxed">
+  <div className="py-10 px-6 text-center bg-white dark:bg-[#111A26] border border-[#B91C1C]/20 rounded-[6px]">
+    <AlertCircle className="w-5 h-5 text-[#B91C1C] dark:text-[#F87171] mx-auto mb-2.5" />
+    <h4 className="font-display text-[14px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">{title}</h4>
+    <p className="text-[12.5px] text-[#5F6875] dark:text-[#8F9CAE] mt-1 max-w-md mx-auto leading-[1.5]">
       {description}
     </p>
     {onRetry && (
@@ -446,7 +488,7 @@ export const ErrorState: React.FC<{
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#162336] transition-colors"
+          className="ds-btn ds-btn-primary"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           Retry
@@ -461,16 +503,16 @@ export const SkeletonTable: React.FC<{ rows?: number; cols?: number }> = ({
   cols = 6,
 }) => (
   <div
-    className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden"
+    className="bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] overflow-hidden"
     aria-busy="true"
     aria-label="Loading records"
   >
-    <div className="px-4 py-2.5 border-b border-[#0B1524]/8 bg-[#FBFBFA] flex gap-4">
+    <div className="px-4 py-2.5 border-b border-[#0B1524]/8 dark:border-slate-200/9 bg-[#FBFBFA] dark:bg-[#141F2E] flex gap-4">
       {Array.from({ length: cols }).map((_, i) => (
         <div key={i} className="skeleton-block h-3 flex-1" />
       ))}
     </div>
-    <div className="divide-y divide-[#0B1524]/6">
+    <div className="divide-y divide-[#0B1524]/6 dark:divide-slate-200/8">
       {Array.from({ length: rows }).map((_, r) => (
         <div key={r} className="px-4 py-3 flex items-center gap-4">
           {Array.from({ length: cols }).map((_, c) => (
@@ -488,7 +530,7 @@ export const SkeletonTable: React.FC<{ rows?: number; cols?: number }> = ({
 
 export const SkeletonCards: React.FC<{ count?: number }> = ({ count = 4 }) => (
   <div
-    className="bg-white border border-[#0B1524]/8 rounded-[6px] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#0B1524]/8"
+    className="bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#0B1524]/8 dark:divide-slate-200/9"
     aria-busy="true"
   >
     {Array.from({ length: count }).map((_, i) => (
@@ -515,8 +557,8 @@ export const ChartTooltip: React.FC<{
 }> = ({ active, payload, label, unit = '' }) => {
   if (!active || !payload || payload.length === 0) return null;
   return (
-    <div className="bg-[#0B1524] text-[#FBFBFA] border border-white/10 rounded-[6px] px-3 py-2 shadow-[0_8px_20px_rgba(11,21,36,0.2)] text-[11.5px]">
-      {label && <p className="font-display font-semibold text-[#FBFBFA] mb-1">{label}</p>}
+    <div className="bg-[#0B1524] text-[#FBFBFA] border border-white/10 rounded-[6px] px-3 py-2 shadow-[0_6px_16px_-6px_rgba(11,21,36,0.22)] text-[11.5px]">
+      {label && <p className="font-display font-medium text-[#FBFBFA] mb-1">{label}</p>}
       <div className="space-y-1">
         {payload.map((entry, idx) => (
           <div key={idx} className="flex items-center justify-between gap-4">
@@ -548,28 +590,107 @@ export const SectionHeading: React.FC<{
   <div className={align === 'center' ? 'text-center max-w-2xl mx-auto' : 'max-w-2xl'}>
     {label && (
       <p
-        className={`text-[12px] font-medium tracking-wide mb-2.5 ${
-          light ? 'text-[#7DD3C4]' : 'text-[#0F6B5C]'
+        className={`text-[12px] font-medium tracking-wide mb-2 ${
+          light ? 'text-[#7DD3C4]' : 'text-[#0F6B5C] dark:text-[#4CC4AE]'
         }`}
       >
         {label}
       </p>
     )}
     <h2
-      className={`font-display text-[clamp(1.75rem,3vw,2.45rem)] font-bold tracking-[-0.028em] leading-[1.12] [text-wrap:balance] ${
-        light ? 'text-[#FBFBFA]' : 'text-[#0B1524]'
+      className={`font-display text-[clamp(1.65rem,2.75vw,2.25rem)] font-semibold tracking-[-0.024em] leading-[1.16] [text-wrap:balance] ${
+        light ? 'text-[#FBFBFA]' : 'text-[#0B1524] dark:text-[#EDF1F5]'
       }`}
     >
       {title}
     </h2>
     {description && (
       <p
-        className={`mt-3.5 text-[15px] leading-[1.6] ${
-          light ? 'text-[#CBD5E1]' : 'text-[#4B5563]'
+        className={`mt-3 text-[14.5px] leading-[1.6] ${
+          light ? 'text-[#CBD5E1]' : 'text-[#4B5563] dark:text-[#9DA9B9]'
         }`}
       >
         {description}
       </p>
     )}
   </div>
+);
+
+/* Standardized BhuSetu Design System Controls */
+
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'primary' | 'accent' | 'secondary' | 'ghost' | 'danger';
+  size?: 'sm' | 'md' | 'lg';
+}
+
+export const Button: React.FC<ButtonProps> = ({
+  variant = 'secondary',
+  size = 'md',
+  className = '',
+  type = 'button',
+  ...props
+}) => {
+  const variantClass =
+    variant === 'primary'
+      ? 'ds-btn-primary'
+      : variant === 'accent'
+      ? 'ds-btn-accent'
+      : variant === 'ghost'
+      ? 'ds-btn-ghost'
+      : variant === 'danger'
+      ? 'ds-btn-danger'
+      : 'ds-btn-secondary';
+
+  const sizeClass =
+    size === 'sm'
+      ? 'h-7 px-2.5 text-[12px]'
+      : size === 'lg'
+      ? 'h-10 px-4 text-[13.5px]'
+      : 'h-8 px-3.5 text-[12.5px]';
+
+  return <button type={type} className={`ds-btn ${variantClass} ${sizeClass} ${className}`} {...props} />;
+};
+
+export const Field: React.FC<{
+  label: string;
+  htmlFor?: string;
+  hint?: string;
+  error?: string;
+  children: React.ReactNode;
+  className?: string;
+}> = ({ label, htmlFor, hint, error, children, className = '' }) => (
+  <div className={className}>
+    <label htmlFor={htmlFor} className="ds-label">
+      {label}
+    </label>
+    {children}
+    {error ? (
+      <p className="text-[11.5px] text-[#B91C1C] dark:text-[#F87171] mt-1">{error}</p>
+    ) : hint ? (
+      <p className="text-[11.5px] text-[#727B88] mt-1">{hint}</p>
+    ) : null}
+  </div>
+);
+
+export const Input: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = ({
+  className = '',
+  ...props
+}) => <input className={`ds-input ${className}`} {...props} />;
+
+export const Select: React.FC<React.SelectHTMLAttributes<HTMLSelectElement>> = ({
+  className = '',
+  ...props
+}) => <select className={`ds-select ${className}`} {...props} />;
+
+export const Textarea: React.FC<React.TextareaHTMLAttributes<HTMLTextAreaElement>> = ({
+  className = '',
+  ...props
+}) => <textarea className={`ds-textarea ${className}`} {...props} />;
+
+export const Card: React.FC<{
+  children: React.ReactNode;
+  className?: string;
+  padded?: boolean;
+}> = ({ children, className = '', padded = false }) => (
+  <div className={`ds-card ${padded ? 'p-5' : ''} ${className}`}>{children}</div>
 );

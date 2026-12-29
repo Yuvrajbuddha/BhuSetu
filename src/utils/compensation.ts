@@ -176,7 +176,7 @@ export const downloadDemoReceipt = (
   <title>BhuSetu Demo Receipt — ${escapeHtml(rec.parcelCode)}</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #F5F5F2; color: #0B1524; padding: 36px 20px; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #F8F8F6; color: #1F2733; padding: 36px 20px; }
     .sheet { max-width: 720px; margin: 0 auto; background: #fff; border: 1px solid #D8DCE3; border-radius: 8px; overflow: hidden; }
     .banner { background: #FFFBEB; border-bottom: 1px solid #FDE68A; color: #92400E; padding: 10px 24px; font-size: 12px; font-weight: 600; text-align: center; }
     .header { padding: 24px 28px; border-bottom: 1px solid #E5E7EB; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }

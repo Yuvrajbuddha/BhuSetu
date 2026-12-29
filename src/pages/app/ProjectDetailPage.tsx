@@ -124,7 +124,7 @@ export const ProjectDetailPage: React.FC = () => {
           action={
             <Link
               to="/app/projects"
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px]"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Back to Projects
@@ -265,14 +265,14 @@ export const ProjectDetailPage: React.FC = () => {
           <>
             <Link
               to="/app/projects"
-              className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium bg-white border border-[#0B1524]/12 rounded-[4px] text-[#0B1524] hover:bg-[#F4F4F1] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium bg-white dark:bg-[#111A26] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] hover:bg-[#F4F4F1] dark:hover:bg-[#1B293B] whitespace-nowrap"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               All Projects
             </Link>
             <Link
               to={`/app/audit?project=${encodeURIComponent(project.code)}`}
-              className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium bg-white border border-[#0B1524]/12 rounded-[4px] text-[#0F6B5C] hover:bg-[#EFF5F3] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium bg-white dark:bg-[#111A26] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[4px] text-[#0F6B5C] dark:text-[#4CC4AE] hover:bg-[#EFF5F3] dark:hover:bg-[#132926] whitespace-nowrap"
             >
               <Clock className="w-3.5 h-3.5" />
               Audit History
@@ -280,7 +280,7 @@ export const ProjectDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/app/map')}
-              className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#152338] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px] hover:bg-[#152338] whitespace-nowrap"
             >
               <MapIcon className="w-3.5 h-3.5" />
               View on GIS Map
@@ -290,71 +290,71 @@ export const ProjectDetailPage: React.FC = () => {
       />
 
       {/* Configurable Compliance Notice */}
-      <div className="flex items-start sm:items-center gap-2.5 px-3.5 py-2 bg-[#F4F4F1] border border-[#0B1524]/8 rounded-[6px] text-[12px] text-[#475569]">
-        <ShieldCheck className="w-3.5 h-3.5 text-[#0F6B5C] shrink-0 mt-0.5 sm:mt-0" />
+      <div className="flex items-start sm:items-center gap-2.5 px-3.5 py-2 bg-[#F4F4F1] dark:bg-[#162231] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] text-[12px] text-[#475569] dark:text-[#9DA9B9]">
+        <ShieldCheck className="w-3.5 h-3.5 text-[#0F6B5C] dark:text-[#4CC4AE] shrink-0 mt-0.5 sm:mt-0" />
         <span>
-          <strong className="font-semibold text-[#0B1524]">Configurable compliance note:</strong>{' '}
+          <strong className="font-semibold text-[#0B1524] dark:text-[#EDF1F5]">Configurable compliance note:</strong>{' '}
           {workflow.complianceProfile}. Mandatory stage gates shown here prevent skipping steps in
           this prototype workflow.
         </span>
       </div>
 
       {/* Unified hairline KPI strip */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-px bg-[#0B1524]/8 border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
-        <div className="bg-white p-3.5 sm:p-4">
-          <p className="text-[11px] font-medium text-[#5F6B7A]">Project ID</p>
-          <p className="font-mono-num text-[14px] font-semibold text-[#0B1524] mt-1">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-px bg-[#0B1524]/8 dark:bg-slate-200/10 border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] overflow-hidden">
+        <div className="bg-white dark:bg-[#111A26] p-3.5 sm:p-4">
+          <p className="text-[11px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Project ID</p>
+          <p className="font-mono-num text-[14px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mt-1">
             {project.code}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-0.5">{project.sector}</p>
+          <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] mt-0.5">{project.sector}</p>
         </div>
-        <div className="bg-white p-3.5 sm:p-4">
-          <p className="text-[11px] font-medium text-[#5F6B7A]">Location</p>
-          <p className="text-[14px] font-semibold text-[#0B1524] mt-1">
+        <div className="bg-white dark:bg-[#111A26] p-3.5 sm:p-4">
+          <p className="text-[11px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Location</p>
+          <p className="text-[14px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mt-1">
             {project.districts.join(', ')}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-0.5">{project.state}</p>
+          <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] mt-0.5">{project.state}</p>
         </div>
-        <div className="bg-white p-3.5 sm:p-4">
-          <p className="text-[11px] font-medium text-[#5F6B7A]">Land Area</p>
-          <p className="font-mono-num text-[14px] font-semibold text-[#0B1524] mt-1 tabular-nums">
+        <div className="bg-white dark:bg-[#111A26] p-3.5 sm:p-4">
+          <p className="text-[11px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Land Area</p>
+          <p className="font-mono-num text-[14px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mt-1 tabular-nums">
             {project.areaAcquiredHa.toFixed(1)} / {project.areaRequiredHa.toFixed(1)} ha
           </p>
-          <p className="text-[11px] text-[#64748B] mt-0.5">
+          <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] mt-0.5">
             {project.totalParcelsTarget} target parcels
           </p>
         </div>
-        <div className="bg-white p-3.5 sm:p-4">
-          <p className="text-[11px] font-medium text-[#5F6B7A]">Budget (Demo)</p>
-          <p className="font-mono-num text-[14px] font-semibold text-[#0B1524] mt-1 tabular-nums">
+        <div className="bg-white dark:bg-[#111A26] p-3.5 sm:p-4">
+          <p className="text-[11px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Budget (Demo)</p>
+          <p className="font-mono-num text-[14px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mt-1 tabular-nums">
             {formatINRFromCr(project.budgetDisbursedCr)}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-0.5">
+          <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] mt-0.5">
             of {formatINRFromCr(project.budgetAllocatedCr)} allocated
           </p>
         </div>
-        <div className="bg-white p-3.5 sm:p-4 col-span-2 md:col-span-1">
-          <p className="text-[11px] font-medium text-[#5F6B7A]">Current Lifecycle</p>
-          <p className="font-mono-num text-[14px] font-semibold text-[#0F6B5C] mt-1 tabular-nums">
+        <div className="bg-white dark:bg-[#111A26] p-3.5 sm:p-4 col-span-2 md:col-span-1">
+          <p className="text-[11px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Current Lifecycle</p>
+          <p className="font-mono-num text-[14px] font-semibold text-[#0F6B5C] dark:text-[#4CC4AE] mt-1 tabular-nums">
             {completedCount}/12 done ({lifecyclePct}%)
           </p>
-          <p className="text-[11px] text-[#64748B] mt-0.5">Target {project.targetCompletion}</p>
+          <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] mt-0.5">Target {project.targetCompletion}</p>
         </div>
       </div>
 
       {/* Acquisition Purpose & Stakeholders */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-7 bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]">
+        <div className="lg:col-span-7 bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] p-4 sm:p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B] dark:text-[#8C99AB]">
             Acquisition Purpose &amp; Scope
           </p>
-          <p className="text-[13.5px] leading-[1.65] text-[#334155] mt-2">
+          <p className="text-[13.5px] leading-[1.65] text-[#334155] dark:text-[#C5D0DD] mt-2">
             {workflow.acquisitionPurpose}
           </p>
-          <div className="mt-4 pt-3 border-t border-[#0B1524]/8 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] text-[#5F6B7A]">
+          <div className="mt-4 pt-3 border-t border-[#0B1524]/8 dark:border-slate-200/9 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] text-[#5F6875] dark:text-[#8F9CAE]">
             <span>
               Current Active Stage:{' '}
-              <strong className="text-[#0B1524]">
+              <strong className="text-[#0B1524] dark:text-[#EDF1F5]">
                 {String(currentStageObj.stageNumber).padStart(2, '0')}. {currentStageObj.title}
               </strong>
             </span>
@@ -368,21 +368,21 @@ export const ProjectDetailPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-5 bg-white border border-[#0B1524]/10 rounded-lg p-5">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]">
-            <Users className="w-3.5 h-3.5 text-[#0F6B5C]" />
+        <div className="lg:col-span-5 bg-white dark:bg-[#111A26] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[6px] p-5">
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B] dark:text-[#8C99AB]">
+            <Users className="w-3.5 h-3.5 text-[#0F6B5C] dark:text-[#4CC4AE]" />
             Key Stakeholders ({workflow.stakeholders.length})
           </div>
-          <ul className="mt-3 divide-y divide-[#0B1524]/6 text-[12.5px]">
+          <ul className="mt-3 divide-y divide-[#0B1524]/6 dark:divide-slate-200/8 text-[12.5px]">
             {workflow.stakeholders.map((stk) => (
               <li key={stk.id} className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="font-semibold text-[#0B1524] truncate">{stk.name}</p>
-                  <p className="text-[11.5px] text-[#5F6B7A] truncate">
+                  <p className="font-semibold text-[#0B1524] dark:text-[#EDF1F5] truncate">{stk.name}</p>
+                  <p className="text-[11.5px] text-[#5F6875] dark:text-[#8F9CAE] truncate">
                     {stk.role} · {stk.organization}
                   </p>
                 </div>
-                <span className="font-mono-num text-[11px] text-[#64748B] whitespace-nowrap shrink-0">
+                <span className="font-mono-num text-[11px] text-[#64748B] dark:text-[#8C99AB] whitespace-nowrap shrink-0">
                   {stk.contactMasked}
                 </span>
               </li>
@@ -392,18 +392,18 @@ export const ProjectDetailPage: React.FC = () => {
       </div>
 
       {/* Interactive 12-Stage Visual Workflow Timeline */}
-      <section className="bg-white border border-[#0B1524]/10 rounded-lg p-5">
+      <section className="bg-white dark:bg-[#111A26] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[6px] p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
-            <h2 className="font-display text-[16px] font-bold text-[#0B1524] tracking-tight">
+            <h2 className="font-display text-[16px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] tracking-tight">
               12-Stage Land Acquisition Lifecycle
             </h2>
-            <p className="text-[12px] text-[#5F6B7A] mt-0.5">
+            <p className="text-[12px] text-[#5F6875] dark:text-[#8F9CAE] mt-0.5">
               Select any stage to inspect officers, due dates, documents, remarks, and approvals.
               Mandatory stages cannot be skipped.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#5F6B7A]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#5F6875] dark:text-[#8F9CAE]">
             {(['completed', 'in_progress', 'pending_approval', 'revision_needed', 'pending'] as const).map(
               (key) => (
                 <span key={key} className="inline-flex items-center gap-1.5">
@@ -435,15 +435,15 @@ export const ProjectDetailPage: React.FC = () => {
                     setSelectedStageNum(st.stageNumber);
                     setValidationError(null);
                   }}
-                  className={`relative text-left p-2.5 rounded-md border transition-all flex flex-col justify-between min-h-[96px] ${
+                  className={`relative text-left p-2.5 rounded-[4px] border transition-all flex flex-col justify-between min-h-[96px] ${
                     isSelected
-                      ? 'border-[#0B1524] bg-[#F7F7F4] ring-1 ring-[#0B1524]/15'
-                      : 'border-[#0B1524]/10 bg-white hover:border-[#0B1524]/25 hover:bg-[#FAFAF8]'
+                      ? 'border-[#0B1524] dark:border-[#4CC4AE] bg-[#F7F7F4] dark:bg-[#162231] ring-1 ring-[#0B1524]/15'
+                      : 'border-[#0B1524]/9 dark:border-slate-200/10 bg-white dark:bg-[#111A26] hover:border-[#0B1524]/25 dark:hover:border-slate-200/28 hover:bg-[#FAFAF8] dark:hover:bg-[#162231]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
                     <span
-                      className="font-mono-num text-[11px] font-bold"
+                      className="font-mono-num text-[11px] font-semibold"
                       style={{ color: meta.color }}
                     >
                       {String(st.stageNumber).padStart(2, '0')}
@@ -451,11 +451,11 @@ export const ProjectDetailPage: React.FC = () => {
                     <span className="flex items-center gap-1">
                       {st.approvalRequired && st.status !== 'completed' && (
                         <span title="Approval gate required">
-                          <Lock className="w-3 h-3 text-[#B45309]" aria-label="Approval required" />
+                          <Lock className="w-3 h-3 text-[#B45309] dark:text-[#FBBF24]" aria-label="Approval required" />
                         </span>
                       )}
                       {st.status === 'completed' ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#0F6B5C]" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#0F6B5C] dark:text-[#4CC4AE]" />
                       ) : due.tone === 'overdue' ? (
                         <span className="w-2 h-2 rounded-full bg-[#B91C1C]" title={due.label} />
                       ) : (
@@ -467,7 +467,7 @@ export const ProjectDetailPage: React.FC = () => {
                     </span>
                   </div>
 
-                  <p className="text-[11.5px] font-semibold text-[#0B1524] leading-snug mt-2">
+                  <p className="text-[11.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] leading-snug mt-2">
                     {st.shortTitle}
                   </p>
 
@@ -490,7 +490,7 @@ export const ProjectDetailPage: React.FC = () => {
       {validationError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 px-4 py-3 bg-[#FEF2F2] border border-[#B91C1C]/30 rounded-lg text-[13px] text-[#991B1B]"
+          className="flex items-start gap-2.5 px-4 py-3 bg-[#FEF2F2] dark:bg-[#2A161A] border border-[#B91C1C]/30 rounded-[6px] text-[13px] text-[#991B1B] dark:text-[#FCA5A5]"
         >
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <div className="flex-1">
@@ -517,12 +517,12 @@ export const ProjectDetailPage: React.FC = () => {
           transition={{ duration: 0.16 }}
           className="xl:col-span-8 space-y-4"
         >
-          <div className="bg-white border border-[#0B1524]/10 rounded-lg p-5 sm:p-6 space-y-5">
+          <div className="bg-white dark:bg-[#111A26] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[6px] p-5 sm:p-6 space-y-5">
             {/* Stage Header */}
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-[#0B1524]/8">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-[#0B1524]/8 dark:border-slate-200/9">
               <div>
                 <div className="flex flex-wrap items-center gap-2 text-[11.5px]">
-                  <span className="font-mono-num font-bold text-[#0F6B5C]">
+                  <span className="font-mono-num font-semibold text-[#0F6B5C] dark:text-[#4CC4AE]">
                     STAGE {String(selectedStage.stageNumber).padStart(2, '0')} OF 12
                   </span>
                   <span className="text-[#CBD5E1]" aria-hidden="true">
@@ -537,7 +537,7 @@ export const ProjectDetailPage: React.FC = () => {
                       <span className="text-[#CBD5E1]" aria-hidden="true">
                         ·
                       </span>
-                      <span className="text-[#475569] font-medium">Mandatory Gate</span>
+                      <span className="text-[#475569] dark:text-[#9DA9B9] font-medium">Mandatory Gate</span>
                     </>
                   )}
                   {selectedStage.approvalRequired && (
@@ -545,17 +545,17 @@ export const ProjectDetailPage: React.FC = () => {
                       <span className="text-[#CBD5E1]" aria-hidden="true">
                         ·
                       </span>
-                      <span className="inline-flex items-center gap-1 text-[#B45309] font-medium">
+                      <span className="inline-flex items-center gap-1 text-[#B45309] dark:text-[#FBBF24] font-medium">
                         <Lock className="w-3 h-3" />
                         Approval Required
                       </span>
                     </>
                   )}
                 </div>
-                <h3 className="font-display text-[20px] font-bold text-[#0B1524] mt-1 tracking-tight">
+                <h3 className="font-display text-[20px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mt-1 tracking-tight">
                   {selectedStage.title}
                 </h3>
-                <p className="text-[13px] text-[#475569] mt-1 leading-relaxed">
+                <p className="text-[13px] text-[#475569] dark:text-[#9DA9B9] mt-1 leading-relaxed">
                   {selectedStage.description}
                 </p>
               </div>
@@ -563,7 +563,7 @@ export const ProjectDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={openEditMeta}
-                  className="text-[12px] font-medium text-[#0F6B5C] hover:underline whitespace-nowrap shrink-0"
+                  className="text-[12px] font-medium text-[#0F6B5C] dark:text-[#4CC4AE] hover:underline whitespace-nowrap shrink-0"
                 >
                   Edit Assignment
                 </button>
@@ -572,34 +572,34 @@ export const ProjectDetailPage: React.FC = () => {
 
             {/* Officer, Department, Due Date & Approval Info */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[12.5px]">
-              <div className="p-3 bg-[#FAFAF8] border border-[#0B1524]/8 rounded-md">
-                <p className="text-[11px] text-[#5F6B7A] inline-flex items-center gap-1">
-                  <UserCheck className="w-3 h-3 text-[#0F6B5C]" />
+              <div className="p-3 bg-[#FAFAF8] dark:bg-[#141F2E] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[4px]">
+                <p className="text-[11px] text-[#5F6875] dark:text-[#8F9CAE] inline-flex items-center gap-1">
+                  <UserCheck className="w-3 h-3 text-[#0F6B5C] dark:text-[#4CC4AE]" />
                   Responsible Officer
                 </p>
-                <p className="font-semibold text-[#0B1524] mt-1">
+                <p className="font-semibold text-[#0B1524] dark:text-[#EDF1F5] mt-1">
                   {selectedStage.responsibleOfficer}
                 </p>
-                <p className="text-[11px] text-[#64748B]">{selectedStage.department}</p>
+                <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB]">{selectedStage.department}</p>
               </div>
 
-              <div className="p-3 bg-[#FAFAF8] border border-[#0B1524]/8 rounded-md">
-                <p className="text-[11px] text-[#5F6B7A] inline-flex items-center gap-1">
-                  <Calendar className="w-3 h-3 text-[#0F6B5C]" />
+              <div className="p-3 bg-[#FAFAF8] dark:bg-[#141F2E] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[4px]">
+                <p className="text-[11px] text-[#5F6875] dark:text-[#8F9CAE] inline-flex items-center gap-1">
+                  <Calendar className="w-3 h-3 text-[#0F6B5C] dark:text-[#4CC4AE]" />
                   Due Date &amp; Status
                 </p>
-                <p className="font-mono-num font-semibold text-[#0B1524] mt-1">
+                <p className="font-mono-num font-semibold text-[#0B1524] dark:text-[#EDF1F5] mt-1">
                   {selectedStage.dueDate}
                 </p>
                 <p
                   className={`text-[11px] font-medium inline-flex items-center gap-1 mt-0.5 ${
                     dueMeta.tone === 'overdue'
-                      ? 'text-[#B91C1C]'
+                      ? 'text-[#B91C1C] dark:text-[#F87171]'
                       : dueMeta.tone === 'due_soon'
-                      ? 'text-[#B45309]'
+                      ? 'text-[#B45309] dark:text-[#FBBF24]'
                       : dueMeta.tone === 'done'
-                      ? 'text-[#0F6B5C]'
-                      : 'text-[#64748B]'
+                      ? 'text-[#0F6B5C] dark:text-[#4CC4AE]'
+                      : 'text-[#64748B] dark:text-[#8C99AB]'
                   }`}
                 >
                   {dueMeta.tone === 'overdue' && <Clock className="w-3 h-3" />}
@@ -607,35 +607,35 @@ export const ProjectDetailPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="p-3 bg-[#FAFAF8] border border-[#0B1524]/8 rounded-md">
-                <p className="text-[11px] text-[#5F6B7A] inline-flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3 text-[#0F6B5C]" />
+              <div className="p-3 bg-[#FAFAF8] dark:bg-[#141F2E] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[4px]">
+                <p className="text-[11px] text-[#5F6875] dark:text-[#8F9CAE] inline-flex items-center gap-1">
+                  <ShieldCheck className="w-3 h-3 text-[#0F6B5C] dark:text-[#4CC4AE]" />
                   Sign-Off Record
                 </p>
-                <p className="font-semibold text-[#0B1524] mt-1 truncate">
+                <p className="font-semibold text-[#0B1524] dark:text-[#EDF1F5] mt-1 truncate">
                   {selectedStage.approvedBy
                     ? selectedStage.approvedBy
                     : selectedStage.completedDate
                     ? 'Completed (no gate)'
                     : 'Pending action'}
                 </p>
-                <p className="font-mono-num text-[11px] text-[#64748B]">
+                <p className="font-mono-num text-[11px] text-[#64748B] dark:text-[#8C99AB]">
                   {selectedStage.approvedDate || selectedStage.completedDate || '—'}
                 </p>
               </div>
             </div>
 
             {/* Transition & Approval Actions */}
-            <div className="pt-4 border-t border-[#0B1524]/8 space-y-3">
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.05em] text-[#64748B]">
+            <div className="pt-4 border-t border-[#0B1524]/8 dark:border-slate-200/9 space-y-3">
+              <p className="text-[11.5px] font-semibold uppercase tracking-[0.05em] text-[#64748B] dark:text-[#8C99AB]">
                 Stage Actions &amp; Gate Control
               </p>
 
               {!canManageWorkflow ? (
-                <p className="text-[12.5px] text-[#5F6B7A] p-3 bg-[#FAFAF8] border border-[#0B1524]/8 rounded-md">
-                  Viewing in <strong className="text-[#0B1524]">{role}</strong> demo mode. Switch to{' '}
-                  <strong className="text-[#0B1524]">Government Admin</strong> or{' '}
-                  <strong className="text-[#0B1524]">District LAO</strong> in the top bar to
+                <p className="text-[12.5px] text-[#5F6875] dark:text-[#8F9CAE] p-3 bg-[#FAFAF8] dark:bg-[#141F2E] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[4px]">
+                  Viewing in <strong className="text-[#0B1524] dark:text-[#EDF1F5]">{role}</strong> demo mode. Switch to{' '}
+                  <strong className="text-[#0B1524] dark:text-[#EDF1F5]">Government Admin</strong> or{' '}
+                  <strong className="text-[#0B1524] dark:text-[#EDF1F5]">District LAO</strong> in the top bar to
                   advance, approve, or return workflow stages. You can still post remarks below.
                 </p>
               ) : (
@@ -645,7 +645,7 @@ export const ProjectDetailPage: React.FC = () => {
                     value={transitionNote}
                     onChange={(e) => setTransitionNote(e.target.value)}
                     placeholder="Optional note to log with this stage transition or approval..."
-                    className="w-full px-3 py-2 text-[13px] bg-[#FAFAF8] border border-[#0B1524]/12 rounded-md focus:outline-none focus:border-[#0F6B5C]"
+                    className="w-full px-3 py-2 text-[13px] bg-[#FAFAF8] dark:bg-[#141F2E] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[4px] focus:outline-none focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
                   />
 
                   <div className="flex flex-wrap items-center gap-2">
@@ -655,7 +655,7 @@ export const ProjectDetailPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={handleApproveStage}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-semibold bg-[#0F6B5C] text-white rounded-md hover:bg-[#0B5448] transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-semibold bg-[#0F6B5C] text-white rounded-[4px] hover:bg-[#0B5448] transition-colors"
                         >
                           <Check className="w-3.5 h-3.5" />
                           Approve &amp; Advance
@@ -663,7 +663,7 @@ export const ProjectDetailPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setRevisionOpen(true)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-medium border border-[#B91C1C]/30 bg-[#FEF2F2] text-[#991B1B] rounded-md hover:bg-[#B91C1C] hover:text-white transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-medium border border-[#B91C1C]/30 bg-[#FEF2F2] dark:bg-[#2A161A] text-[#991B1B] dark:text-[#FCA5A5] rounded-[4px] hover:bg-[#B91C1C] hover:text-white transition-colors"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                           Return for Revision
@@ -681,7 +681,7 @@ export const ProjectDetailPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={handleRequestApproval}
-                                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-semibold bg-[#B45309] text-white rounded-md hover:bg-[#92400E] transition-colors"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-semibold bg-[#B45309] text-white rounded-[4px] hover:bg-[#92400E] transition-colors"
                               >
                                 <AlertCircle className="w-3.5 h-3.5" />
                                 Request Approval
@@ -689,7 +689,7 @@ export const ProjectDetailPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={handleApproveStage}
-                                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-semibold bg-[#0F6B5C] text-white rounded-md hover:bg-[#0B5448] transition-colors"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-semibold bg-[#0F6B5C] text-white rounded-[4px] hover:bg-[#0B5448] transition-colors"
                               >
                                 <Check className="w-3.5 h-3.5" />
                                 Approve &amp; Complete
@@ -699,7 +699,7 @@ export const ProjectDetailPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={handleCompleteAndNext}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338] transition-colors"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px] hover:bg-[#152338] transition-colors"
                             >
                               {selectedStage.stageNumber === 12
                                 ? 'Close Acquisition Project'
@@ -716,10 +716,10 @@ export const ProjectDetailPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={handleAdvanceToSelected}
-                          className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-semibold rounded-md transition-colors ${
+                          className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-semibold rounded-[4px] transition-colors ${
                             incompletePredecessors.length > 0 || currentNeedsApproval
-                              ? 'bg-[#ECECE8] text-[#475569] hover:bg-[#E2E2DC]'
-                              : 'bg-[#0B1524] text-white hover:bg-[#152338]'
+                              ? 'bg-[#ECECE8] dark:bg-[#1E2E42] text-[#475569] dark:text-[#9DA9B9] hover:bg-[#E2E2DC]'
+                              : 'bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] hover:bg-[#152338]'
                           }`}
                         >
                           <Lock className="w-3.5 h-3.5" />
@@ -727,7 +727,7 @@ export const ProjectDetailPage: React.FC = () => {
                           {String(selectedStage.stageNumber).padStart(2, '0')}
                         </button>
                         {(incompletePredecessors.length > 0 || currentNeedsApproval) && (
-                          <span className="text-[11.5px] text-[#B45309]">
+                          <span className="text-[11.5px] text-[#B45309] dark:text-[#FBBF24]">
                             Prior mandatory stage(s) must be completed first.
                           </span>
                         )}
@@ -736,7 +736,7 @@ export const ProjectDetailPage: React.FC = () => {
 
                     {/* Case 4: User selected an already completed stage */}
                     {selectedStage.status === 'completed' && (
-                      <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#0F6B5C]">
+                      <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#0F6B5C] dark:text-[#4CC4AE]">
                         <CheckCircle2 className="w-4 h-4" />
                         Stage completed on {selectedStage.completedDate || 'record'}.
                       </span>
@@ -747,24 +747,24 @@ export const ProjectDetailPage: React.FC = () => {
             </div>
 
             {/* Attached Stage Documents */}
-            <div className="pt-4 border-t border-[#0B1524]/8 space-y-3">
+            <div className="pt-4 border-t border-[#0B1524]/8 dark:border-slate-200/9 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h4 className="text-[12px] font-semibold uppercase tracking-[0.05em] text-[#64748B] inline-flex items-center gap-1.5">
-                  <Paperclip className="w-3.5 h-3.5 text-[#0F6B5C]" />
+                <h4 className="text-[12px] font-semibold uppercase tracking-[0.05em] text-[#64748B] dark:text-[#8C99AB] inline-flex items-center gap-1.5">
+                  <Paperclip className="w-3.5 h-3.5 text-[#0F6B5C] dark:text-[#4CC4AE]" />
                   Stage Documents ({selectedStage.documents.length})
                 </h4>
                 <button
                   type="button"
                   onClick={() => setDocModalOpen(true)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 text-[12px] font-medium bg-white border border-[#0B1524]/14 rounded-md text-[#0B1524] hover:bg-[#F5F5F2] transition-colors"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-[12px] font-medium bg-white dark:bg-[#111A26] border border-[#0B1524]/14 dark:border-slate-200/16 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] hover:bg-[#F4F4F1] dark:hover:bg-[#1B293B] transition-colors"
                 >
-                  <Upload className="w-3 h-3 text-[#0F6B5C]" />
+                  <Upload className="w-3 h-3 text-[#0F6B5C] dark:text-[#4CC4AE]" />
                   Attach Document
                 </button>
               </div>
 
               {selectedStage.documents.length === 0 ? (
-                <p className="text-[12.5px] text-[#64748B] py-3 px-3.5 bg-[#FAFAF8] border border-dashed border-[#0B1524]/14 rounded-md">
+                <p className="text-[12.5px] text-[#64748B] dark:text-[#8C99AB] py-3 px-3.5 bg-[#FAFAF8] dark:bg-[#141F2E] border border-dashed border-[#0B1524]/14 dark:border-slate-200/16 rounded-[4px]">
                   No documents attached to Stage {String(selectedStage.stageNumber).padStart(2, '0')} yet.
                 </p>
               ) : (
@@ -772,18 +772,18 @@ export const ProjectDetailPage: React.FC = () => {
                   {selectedStage.documents.map((doc) => (
                     <li
                       key={doc.id}
-                      className="flex items-center justify-between gap-3 p-3 rounded-md border border-[#0B1524]/8 bg-[#FAFAF8] text-[12.5px]"
+                      className="flex items-center justify-between gap-3 p-3 rounded-[4px] border border-[#0B1524]/8 dark:border-slate-200/9 bg-[#FAFAF8] dark:bg-[#141F2E] text-[12.5px]"
                     >
                       <div className="flex items-start gap-2.5 min-w-0">
-                        <FileText className="w-4 h-4 text-[#0F6B5C] mt-0.5 shrink-0" />
+                        <FileText className="w-4 h-4 text-[#0F6B5C] dark:text-[#4CC4AE] mt-0.5 shrink-0" />
                         <div className="min-w-0">
-                          <p className="font-semibold text-[#0B1524] truncate">{doc.title}</p>
-                          <p className="text-[11px] text-[#5F6B7A] truncate">
+                          <p className="font-semibold text-[#0B1524] dark:text-[#EDF1F5] truncate">{doc.title}</p>
+                          <p className="text-[11px] text-[#5F6875] dark:text-[#8F9CAE] truncate">
                             {doc.category} · {doc.fileName} · {doc.uploadedBy}
                           </p>
                         </div>
                       </div>
-                      <span className="font-mono-num text-[11px] text-[#64748B] whitespace-nowrap shrink-0">
+                      <span className="font-mono-num text-[11px] text-[#64748B] dark:text-[#8C99AB] whitespace-nowrap shrink-0">
                         {doc.fileSize}
                       </span>
                     </li>
@@ -793,9 +793,9 @@ export const ProjectDetailPage: React.FC = () => {
             </div>
 
             {/* Remarks & Comments */}
-            <div className="pt-4 border-t border-[#0B1524]/8 space-y-3">
-              <h4 className="text-[12px] font-semibold uppercase tracking-[0.05em] text-[#64748B] inline-flex items-center gap-1.5">
-                <MessageSquare className="w-3.5 h-3.5 text-[#0F6B5C]" />
+            <div className="pt-4 border-t border-[#0B1524]/8 dark:border-slate-200/9 space-y-3">
+              <h4 className="text-[12px] font-semibold uppercase tracking-[0.05em] text-[#64748B] dark:text-[#8C99AB] inline-flex items-center gap-1.5">
+                <MessageSquare className="w-3.5 h-3.5 text-[#0F6B5C] dark:text-[#4CC4AE]" />
                 Remarks &amp; Comments ({selectedStage.remarks.length})
               </h4>
 
@@ -805,33 +805,33 @@ export const ProjectDetailPage: React.FC = () => {
                   value={remarkInput}
                   onChange={(e) => setRemarkInput(e.target.value)}
                   placeholder={`Add a comment on Stage ${String(selectedStage.stageNumber).padStart(2, '0')}...`}
-                  className="flex-1 px-3 py-2 text-[13px] bg-[#FAFAF8] border border-[#0B1524]/12 rounded-md focus:outline-none focus:border-[#0F6B5C]"
+                  className="flex-1 px-3 py-2 text-[13px] bg-[#FAFAF8] dark:bg-[#141F2E] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[4px] focus:outline-none focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338] whitespace-nowrap"
+                  className="px-4 py-2 text-[12.5px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px] hover:bg-[#152338] whitespace-nowrap"
                 >
                   Post Remark
                 </button>
               </form>
 
               {selectedStage.remarks.length === 0 ? (
-                <p className="text-[12.5px] text-[#64748B]">No remarks recorded on this stage yet.</p>
+                <p className="text-[12.5px] text-[#64748B] dark:text-[#8C99AB]">No remarks recorded on this stage yet.</p>
               ) : (
                 <ul className="space-y-2.5">
                   {selectedStage.remarks.map((r) => (
                     <li
                       key={r.id}
-                      className="p-3 rounded-md border border-[#0B1524]/8 bg-white text-[12.5px]"
+                      className="p-3 rounded-[4px] border border-[#0B1524]/8 dark:border-slate-200/9 bg-white dark:bg-[#111A26] text-[12.5px]"
                     >
-                      <div className="flex items-center justify-between gap-2 text-[11px] text-[#5F6B7A]">
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-[#5F6875] dark:text-[#8F9CAE]">
                         <span>
-                          <strong className="text-[#0B1524] font-semibold">{r.author}</strong> ·{' '}
+                          <strong className="text-[#0B1524] dark:text-[#EDF1F5] font-semibold">{r.author}</strong> ·{' '}
                           {r.roleLabel}
                         </span>
                         <span className="font-mono-num">{r.timestamp}</span>
                       </div>
-                      <p className="text-[#334155] mt-1 leading-relaxed">{r.text}</p>
+                      <p className="text-[#334155] dark:text-[#C5D0DD] mt-1 leading-relaxed">{r.text}</p>
                     </li>
                   ))}
                 </ul>
@@ -841,14 +841,14 @@ export const ProjectDetailPage: React.FC = () => {
 
           {/* Linked Land Parcels Table */}
           {linkedParcels.length > 0 && (
-            <div className="bg-white border border-[#0B1524]/10 rounded-lg overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-[#0B1524]/8 bg-[#FAFAF8] flex items-center justify-between">
-                <h3 className="font-display text-[14.5px] font-bold text-[#0B1524]">
+            <div className="bg-white dark:bg-[#111A26] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[6px] overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-[#0B1524]/8 dark:border-slate-200/9 bg-[#FAFAF8] dark:bg-[#141F2E] flex items-center justify-between">
+                <h3 className="font-display text-[14.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                   Linked Land Parcels ({linkedParcels.length})
                 </h3>
                 <Link
                   to="/app/records"
-                  className="text-[12px] font-medium text-[#0F6B5C] hover:underline"
+                  className="text-[12px] font-medium text-[#0F6B5C] dark:text-[#4CC4AE] hover:underline"
                 >
                   View all records
                 </Link>
@@ -856,28 +856,28 @@ export const ProjectDetailPage: React.FC = () => {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-[12.5px]">
                   <thead>
-                    <tr className="border-b border-[#0B1524]/8 text-[11px] font-semibold text-[#5F6B7A] bg-[#FAFAF8]">
+                    <tr className="border-b border-[#0B1524]/8 dark:border-slate-200/9 text-[11px] font-semibold text-[#5F6875] dark:text-[#8F9CAE] bg-[#FAFAF8] dark:bg-[#141F2E]">
                       <th className="py-2.5 px-4 whitespace-nowrap">Parcel ID</th>
                       <th className="py-2.5 px-4 whitespace-nowrap">Owner / Village</th>
                       <th className="py-2.5 px-4 whitespace-nowrap text-right">Area</th>
                       <th className="py-2.5 px-4 whitespace-nowrap">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#0B1524]/6">
+                  <tbody className="divide-y divide-[#0B1524]/6 dark:divide-slate-200/8">
                     {linkedParcels.map((p) => (
                       <tr
                         key={p.id}
                         onClick={() => navigate(`/app/map?parcel=${p.id}`)}
-                        className="hover:bg-[#F7F7F4] cursor-pointer transition-colors"
+                        className="hover:bg-[#F7F7F4] dark:hover:bg-[#182536] cursor-pointer transition-colors"
                       >
-                        <td className="py-2.5 px-4 font-mono-num font-medium text-[#0B1524] whitespace-nowrap">
+                        <td className="py-2.5 px-4 font-mono-num font-medium text-[#0B1524] dark:text-[#EDF1F5] whitespace-nowrap">
                           {p.parcelCode}
                         </td>
                         <td className="py-2.5 px-4 whitespace-nowrap">
-                          <span className="font-medium text-[#0B1524]">{p.ownerName}</span>{' '}
-                          <span className="text-[#5F6B7A]">· {p.village}</span>
+                          <span className="font-medium text-[#0B1524] dark:text-[#EDF1F5]">{p.ownerName}</span>{' '}
+                          <span className="text-[#5F6875] dark:text-[#8F9CAE]">· {p.village}</span>
                         </td>
-                        <td className="py-2.5 px-4 font-mono-num text-right text-[#0B1524] whitespace-nowrap">
+                        <td className="py-2.5 px-4 font-mono-num text-right text-[#0B1524] dark:text-[#EDF1F5] whitespace-nowrap">
                           {formatHectares(p.areaHectares)}
                         </td>
                         <td className="py-2.5 px-4 whitespace-nowrap">
@@ -896,18 +896,18 @@ export const ProjectDetailPage: React.FC = () => {
         </motion.div>
 
         {/* Right: Chronological Activity History */}
-        <aside className="xl:col-span-4 bg-white border border-[#0B1524]/10 rounded-lg p-5 space-y-4">
-          <div className="flex items-center gap-1.5 pb-3 border-b border-[#0B1524]/8">
-            <History className="w-4 h-4 text-[#0F6B5C]" />
-            <h3 className="font-display text-[15px] font-bold text-[#0B1524]">Activity History</h3>
+        <aside className="xl:col-span-4 bg-white dark:bg-[#111A26] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[6px] p-5 space-y-4">
+          <div className="flex items-center gap-1.5 pb-3 border-b border-[#0B1524]/8 dark:border-slate-200/9">
+            <History className="w-4 h-4 text-[#0F6B5C] dark:text-[#4CC4AE]" />
+            <h3 className="font-display text-[15px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">Activity History</h3>
           </div>
 
           <ol className="space-y-4 max-h-[560px] overflow-y-auto pr-1">
             {workflow.history.map((item) => (
-              <li key={item.id} className="relative pl-4 border-l border-[#0B1524]/15">
+              <li key={item.id} className="relative pl-4 border-l border-[#0B1524]/15 dark:border-slate-200/16">
                 <span className="w-1.5 h-1.5 rounded-[2px] bg-[#0F6B5C] absolute -left-[3.5px] top-1.5" />
-                <p className="text-[12.5px] text-[#0B1524] leading-snug">{item.summary}</p>
-                <p className="text-[11px] text-[#5F6B7A] mt-1 font-mono-num">
+                <p className="text-[12.5px] text-[#0B1524] dark:text-[#EDF1F5] leading-snug">{item.summary}</p>
+                <p className="text-[11px] text-[#5F6875] dark:text-[#8F9CAE] mt-1 font-mono-num">
                   {item.actor} ({item.roleLabel}) · {item.timestamp}
                 </p>
               </li>
@@ -925,17 +925,17 @@ export const ProjectDetailPage: React.FC = () => {
       >
         <form onSubmit={handleAttachDoc} className="space-y-4">
           <div>
-            <label className="block text-[12px] font-medium text-[#334155] mb-1">
+            <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">
               Select File (optional)
             </label>
             <input
               type="file"
               onChange={handleDocFileChange}
-              className="w-full text-[13px] file:mr-3 file:py-2 file:px-3.5 file:rounded-md file:border-0 file:bg-[#F1F1EE] file:text-[#0B1524] file:font-medium hover:file:bg-[#E6E6E1]"
+              className="w-full text-[13px] file:mr-3 file:py-2 file:px-3.5 file:rounded-[4px] file:border-0 file:bg-[#F1F1EE] file:text-[#0B1524] file:font-medium hover:file:bg-[#E6E6E1]"
             />
           </div>
           <div>
-            <label className="block text-[12px] font-medium text-[#334155] mb-1">
+            <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">
               Document Title
             </label>
             <input
@@ -943,18 +943,18 @@ export const ProjectDetailPage: React.FC = () => {
               value={docForm.title}
               onChange={(e) => setDocForm((s) => ({ ...s, title: e.target.value }))}
               placeholder="e.g. Signed Objection Hearing Minutes"
-              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               required
             />
           </div>
           <div>
-            <label className="block text-[12px] font-medium text-[#334155] mb-1">Category</label>
+            <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">Category</label>
             <select
               value={docForm.category}
               onChange={(e) =>
                 setDocForm((s) => ({ ...s, category: e.target.value as DocumentCategory }))
               }
-              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
             >
               {DOC_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -967,13 +967,13 @@ export const ProjectDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setDocModalOpen(false)}
-              className="px-4 py-2 text-[13px] font-medium text-[#475569] rounded-md"
+              className="px-4 py-2 text-[13px] font-medium text-[#475569] dark:text-[#9DA9B9] rounded-[4px]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338]"
+              className="px-5 py-2 text-[13px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px] hover:bg-[#152338]"
             >
               Attach File
             </button>
@@ -990,7 +990,7 @@ export const ProjectDetailPage: React.FC = () => {
       >
         <form onSubmit={handleRevisionSubmit} className="space-y-4">
           <div>
-            <label className="block text-[12px] font-medium text-[#334155] mb-1">
+            <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">
               Reason / Required Action
             </label>
             <textarea
@@ -998,7 +998,7 @@ export const ProjectDetailPage: React.FC = () => {
               value={revisionReason}
               onChange={(e) => setRevisionReason(e.target.value)}
               placeholder="Explain what needs correction or additional documentation."
-              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8] resize-none"
+              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E] resize-none"
               required
             />
           </div>
@@ -1006,13 +1006,13 @@ export const ProjectDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setRevisionOpen(false)}
-              className="px-4 py-2 text-[13px] font-medium text-[#475569] rounded-md"
+              className="px-4 py-2 text-[13px] font-medium text-[#475569] dark:text-[#9DA9B9] rounded-[4px]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-[13px] font-semibold bg-[#B91C1C] text-white rounded-md hover:bg-[#991B1B]"
+              className="px-5 py-2 text-[13px] font-semibold bg-[#B91C1C] text-white rounded-[4px] hover:bg-[#991B1B]"
             >
               Return Stage
             </button>
@@ -1029,24 +1029,24 @@ export const ProjectDetailPage: React.FC = () => {
       >
         <form onSubmit={saveEditMeta} className="space-y-4">
           <div>
-            <label className="block text-[12px] font-medium text-[#334155] mb-1">
+            <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">
               Responsible Officer
             </label>
             <input
               type="text"
               value={officerDraft}
               onChange={(e) => setOfficerDraft(e.target.value)}
-              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               required
             />
           </div>
           <div>
-            <label className="block text-[12px] font-medium text-[#334155] mb-1">Due Date</label>
+            <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">Due Date</label>
             <input
               type="date"
               value={dueDraft}
               onChange={(e) => setDueDraft(e.target.value)}
-              className="w-full px-3 py-2 text-[13px] font-mono-num border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+              className="w-full px-3 py-2 text-[13px] font-mono-num border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               required
             />
           </div>
@@ -1054,13 +1054,13 @@ export const ProjectDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setEditingMeta(false)}
-              className="px-4 py-2 text-[13px] font-medium text-[#475569] rounded-md"
+              className="px-4 py-2 text-[13px] font-medium text-[#475569] dark:text-[#9DA9B9] rounded-[4px]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338]"
+              className="px-5 py-2 text-[13px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px] hover:bg-[#152338]"
             >
               Save Changes
             </button>

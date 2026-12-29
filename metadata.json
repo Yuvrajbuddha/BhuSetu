@@ -1,4 +1,7 @@
 {
   "name": "BhuSetu – National Land Acquisition & Management System",
-  "description": "A unified national platform for transparent land identification, GIS parcel mapping, ownership verification, acquisition workflow management, compensation tracking, and grievance redressal."
+  "description": "A unified national platform for transparent land identification, GIS parcel mapping, ownership verification, acquisition workflow management, compensation tracking, and grievance redressal.",
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

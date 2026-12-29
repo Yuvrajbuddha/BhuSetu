@@ -27,11 +27,13 @@ import {
   CheckCheck,
   ArrowUpRight,
   History,
+  Sparkles,
 } from 'lucide-react';
 import { BrandMark, BreadcrumbItem, Breadcrumbs } from '../shared/Primitives';
 import { ErrorBoundary } from '../shared/ErrorBoundary';
 import { useBhuSetu } from '../../context/BhuSetuContext';
 import { AUTH_PORTALS, PORTAL_BY_ROLE, useAuth } from '../../context/AuthContext';
+import { ThemeToggle } from '../../context/ThemeContext';
 import { UserRole } from '../../types/bhusetu';
 
 type NavGroupId =
@@ -82,6 +84,7 @@ const ROUTE_META: Record<string, { group: string; label: string }> = {
   '/app/notifications': { group: 'Operations', label: 'Notifications' },
   '/app/grievances': { group: 'Operations', label: 'Grievances' },
   '/app/reports': { group: 'Insights', label: 'Reports & Analytics' },
+  '/app/intelligence': { group: 'Insights', label: 'BhuSetu Intelligence' },
   '/app/audit': { group: 'Insights', label: 'Audit Trail' },
   '/app/users': { group: 'System', label: 'User Management' },
   '/app/settings': { group: 'System', label: 'Settings' },
@@ -325,6 +328,13 @@ export const DashboardLayout: React.FC = () => {
         group: 'INSIGHTS',
       },
       {
+        label: 'BhuSetu Intelligence',
+        to: '/app/intelligence',
+        icon: Sparkles,
+        roles: ['admin', 'state_admin', 'officer', 'agency'],
+        group: 'INSIGHTS',
+      },
+      {
         label: 'Audit Trail',
         to: '/app/audit',
         icon: History,
@@ -470,10 +480,10 @@ export const DashboardLayout: React.FC = () => {
   const isProfileActive = location.pathname === '/app/profile';
 
   const renderSidebarContent = (isCompact: boolean, isMobile = false) => (
-    <div className="h-full flex flex-col bg-white select-none">
+    <div className="h-full flex flex-col bg-white dark:bg-[#111A26] select-none">
       {/* Top Logo & Collapse Control */}
       <div
-        className={`h-[50px] flex items-center border-b border-[#0B1524]/8 shrink-0 ${
+        className={`h-[50px] flex items-center border-b border-[#0B1524]/8 dark:border-slate-200/9 shrink-0 ${
           isCompact ? 'justify-center px-1.5' : 'justify-between px-3'
         }`}
       >
@@ -493,7 +503,7 @@ export const DashboardLayout: React.FC = () => {
             type="button"
             onClick={() => setMobileOpen(false)}
             aria-label="Close navigation menu"
-            className="p-1.5 text-[#64748B] hover:text-[#0B1524] hover:bg-[#F3F3F0] rounded-[4px] transition-colors"
+            className="p-1.5 text-[#64748B] dark:text-[#8C99AB] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] hover:bg-[#F3F3F0] dark:hover:bg-[#1B293B] rounded-[4px] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -504,7 +514,7 @@ export const DashboardLayout: React.FC = () => {
               onClick={() => setCollapsed(true)}
               aria-label="Collapse sidebar"
               title="Collapse sidebar"
-              className="p-1 text-[#94A3B8] hover:text-[#0B1524] hover:bg-[#F3F3F0] rounded-[4px] transition-colors"
+              className="p-1 text-[#94A3B8] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] hover:bg-[#F3F3F0] dark:hover:bg-[#1B293B] rounded-[4px] transition-colors"
             >
               <PanelLeftClose className="w-[15px] h-[15px]" />
             </button>
@@ -529,7 +539,7 @@ export const DashboardLayout: React.FC = () => {
                   type="button"
                   onClick={() => toggleGroup(group)}
                   aria-expanded={isOpen}
-                  className="w-full flex items-center justify-between px-2 mb-0.5 py-0.5 text-[10px] font-semibold tracking-[0.06em] text-[#8590A0] hover:text-[#0B1524] transition-colors"
+                  className="w-full flex items-center justify-between px-2 mb-0.5 py-0.5 text-[10px] font-semibold tracking-[0.06em] text-[#8590A0] dark:text-[#768396] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] transition-colors"
                 >
                   <span>{group}</span>
                   {isOpen ? (
@@ -540,7 +550,7 @@ export const DashboardLayout: React.FC = () => {
                 </button>
               ) : (
                 gIdx > 0 && (
-                  <div className="mx-2 mb-2 border-t border-[#0B1524]/8" aria-hidden="true" />
+                  <div className="mx-2 mb-2 border-t border-[#0B1524]/8 dark:border-slate-200/9" aria-hidden="true" />
                 )
               )}
 
@@ -574,8 +584,8 @@ export const DashboardLayout: React.FC = () => {
                               : 'justify-between gap-2 h-[30px] pl-2.5 pr-2'
                           } ${
                             isActive
-                              ? 'bg-[#EFF4F2] text-[#0B1524] font-semibold'
-                              : 'text-[#526071] font-medium hover:text-[#0B1524] hover:bg-[#F5F5F2]'
+                              ? 'bg-[#EFF4F2] text-[#0B1524] dark:text-[#EDF1F5] font-semibold'
+                              : 'text-[#526071] dark:text-[#97A3B4] font-medium hover:text-[#0B1524] dark:hover:text-[#EDF1F5] hover:bg-[#F4F4F1] dark:hover:bg-[#1B293B]'
                           }`
                         }
                       >
@@ -591,8 +601,8 @@ export const DashboardLayout: React.FC = () => {
                               <Icon
                                 className={`w-[15px] h-[15px] stroke-[1.75] shrink-0 transition-colors duration-150 ${
                                   isActive
-                                    ? 'text-[#0F6B5C]'
-                                    : 'text-[#7A8594] group-hover:text-[#0B1524]'
+                                    ? 'text-[#0F6B5C] dark:text-[#4CC4AE]'
+                                    : 'text-[#7A8594] dark:text-[#7D8A9E] group-hover:text-[#0B1524] dark:hover:text-[#EDF1F5]'
                                 }`}
                               />
                               {!isCompact && <span className="truncate">{item.label}</span>}
@@ -600,7 +610,7 @@ export const DashboardLayout: React.FC = () => {
                             {!isCompact && item.count !== undefined && (
                               <span
                                 className={`font-mono-num text-[10.5px] tabular-nums shrink-0 ${
-                                  isActive ? 'text-[#0B5448] font-semibold' : 'text-[#8590A0]'
+                                  isActive ? 'text-[#0B5448] dark:text-[#5CD0BA] font-semibold' : 'text-[#8590A0] dark:text-[#768396]'
                                 }`}
                               >
                                 {item.count}
@@ -626,7 +636,7 @@ export const DashboardLayout: React.FC = () => {
 
       {/* Collapsed Expand Button */}
       {isCompact && !isMobile && (
-        <div className="px-1.5 py-2 border-t border-[#0B1524]/8 flex justify-center shrink-0">
+        <div className="px-1.5 py-2 border-t border-[#0B1524]/8 dark:border-slate-200/9 flex justify-center shrink-0">
           <button
             type="button"
             onClick={() => setCollapsed(false)}
@@ -635,7 +645,7 @@ export const DashboardLayout: React.FC = () => {
             onFocus={(e) => showCollapsedTooltip(e, 'Expand sidebar')}
             onBlur={hideTooltip}
             aria-label="Expand sidebar"
-            className="h-8 w-8 inline-flex items-center justify-center text-[#64748B] hover:text-[#0B1524] hover:bg-[#F3F3F0] rounded-[4px] transition-colors"
+            className="h-8 w-8 inline-flex items-center justify-center text-[#64748B] dark:text-[#8C99AB] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] hover:bg-[#F3F3F0] dark:hover:bg-[#1B293B] rounded-[4px] transition-colors"
           >
             <PanelLeftOpen className="w-[15px] h-[15px] stroke-[1.75]" />
           </button>
@@ -643,7 +653,7 @@ export const DashboardLayout: React.FC = () => {
       )}
 
       {/* Bottom Profile & Logout Dock */}
-      <div className="border-t border-[#0B1524]/8 shrink-0 p-2">
+      <div className="border-t border-[#0B1524]/8 dark:border-slate-200/9 shrink-0 p-2">
         {isCompact ? (
           <div className="flex flex-col items-center gap-1">
             <Link
@@ -660,7 +670,7 @@ export const DashboardLayout: React.FC = () => {
               className={`w-8 h-8 rounded-[4px] inline-flex items-center justify-center text-[10.5px] font-semibold transition-colors ${
                 isProfileActive
                   ? 'bg-[#0F6B5C] text-white'
-                  : 'bg-[#0B1524] text-white hover:bg-[#1A2940]'
+                  : 'bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] hover:bg-[#1A2940]'
               }`}
             >
               {initials}
@@ -673,7 +683,7 @@ export const DashboardLayout: React.FC = () => {
               onFocus={(e) => showCollapsedTooltip(e, 'Sign out')}
               onBlur={hideTooltip}
               aria-label="Sign out"
-              className="w-8 h-8 rounded-[4px] inline-flex items-center justify-center text-[#64748B] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors"
+              className="w-8 h-8 rounded-[4px] inline-flex items-center justify-center text-[#64748B] dark:text-[#8C99AB] hover:text-[#B91C1C] dark:hover:text-[#F87171] hover:bg-[#FEF2F2] dark:hover:bg-[#2A161A] transition-colors"
             >
               <LogOut className="w-[15px] h-[15px] stroke-[1.75]" />
             </button>
@@ -685,8 +695,8 @@ export const DashboardLayout: React.FC = () => {
               onClick={() => setMobileOpen(false)}
               className={`flex-1 min-w-0 flex items-center gap-2 px-1.5 py-1.5 rounded-[4px] transition-colors ${
                 isProfileActive
-                  ? 'bg-[#EFF4F2] text-[#0B1524]'
-                  : 'hover:bg-[#F5F5F2] text-[#0B1524]'
+                  ? 'bg-[#EFF4F2] text-[#0B1524] dark:text-[#EDF1F5]'
+                  : 'hover:bg-[#F4F4F1] dark:hover:bg-[#1B293B] text-[#0B1524] dark:text-[#EDF1F5]'
               }`}
             >
               <span
@@ -697,10 +707,10 @@ export const DashboardLayout: React.FC = () => {
                 {initials}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[12px] font-semibold text-[#0B1524] truncate leading-tight">
+                <span className="block text-[12px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] truncate leading-tight">
                   {displayName}
                 </span>
-                <span className="block text-[10.5px] text-[#64748B] truncate leading-tight mt-0.5">
+                <span className="block text-[10.5px] text-[#64748B] dark:text-[#8C99AB] truncate leading-tight mt-0.5">
                   {displayShortRole}
                 </span>
               </span>
@@ -710,7 +720,7 @@ export const DashboardLayout: React.FC = () => {
               onClick={handleLogout}
               aria-label="Sign out"
               title="Sign out"
-              className="h-7 w-7 inline-flex items-center justify-center rounded-[4px] text-[#64748B] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors shrink-0"
+              className="h-7 w-7 inline-flex items-center justify-center rounded-[4px] text-[#64748B] dark:text-[#8C99AB] hover:text-[#B91C1C] dark:hover:text-[#F87171] hover:bg-[#FEF2F2] dark:hover:bg-[#2A161A] transition-colors shrink-0"
             >
               <LogOut className="w-[15px] h-[15px] stroke-[1.75]" />
             </button>
@@ -721,13 +731,13 @@ export const DashboardLayout: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-[#F8F8F6] text-[#0B1524] flex">
+    <div className="min-h-screen bg-[#F8F8F6] dark:bg-[#0C1219] text-[#0B1524] dark:text-[#EDF1F5] flex">
       {/* Compact Collapsible Desktop Sidebar */}
       <motion.aside
         initial={false}
         animate={{ width: collapsed ? 56 : 218 }}
         transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-        className="hidden lg:block shrink-0 border-r border-[#0B1524]/8 sticky top-0 h-screen z-30 bg-white overflow-hidden"
+        className="hidden lg:block shrink-0 border-r border-[#0B1524]/8 dark:border-slate-200/9 sticky top-0 h-screen z-30 bg-white dark:bg-[#111A26] overflow-hidden"
       >
         {renderSidebarContent(collapsed, false)}
       </motion.aside>
@@ -749,7 +759,7 @@ export const DashboardLayout: React.FC = () => {
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 w-[236px] max-w-[82vw] h-full border-r border-[#0B1524]/10 shadow-lg"
+              className="relative z-10 w-[236px] max-w-[82vw] h-full border-r border-[#0B1524]/9 dark:border-slate-200/10 shadow-[0_10px_28px_-12px_rgba(11,21,36,0.16)]"
             >
               {renderSidebarContent(false, true)}
             </motion.aside>
@@ -766,7 +776,7 @@ export const DashboardLayout: React.FC = () => {
             exit={{ opacity: 0, x: -2 }}
             transition={{ duration: 0.1 }}
             style={{ top: tooltip.top, left: tooltip.left }}
-            className="hidden lg:flex items-center gap-2 fixed -translate-y-1/2 z-[100] pointer-events-none px-2.5 py-1.5 rounded-[4px] bg-[#0B1524] text-white text-[11.5px] font-medium whitespace-nowrap shadow-[0_6px_18px_-4px_rgba(11,21,36,0.35)]"
+            className="hidden lg:flex items-center gap-2 fixed -translate-y-1/2 z-[100] pointer-events-none px-2.5 py-1.5 rounded-[4px] bg-[#0B1524] dark:bg-[#1B2B3F] border dark:border-slate-200/15 text-white text-[11.5px] font-medium whitespace-nowrap shadow-[0_6px_18px_-4px_rgba(11,21,36,0.35)]"
             role="tooltip"
           >
             <span>{tooltip.label}</span>
@@ -782,13 +792,13 @@ export const DashboardLayout: React.FC = () => {
       {/* Main Content Shell */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Clean Minimal 50px Top Bar */}
-        <header className="sticky top-0 z-20 h-[50px] bg-white border-b border-[#0B1524]/8 px-4 sm:px-6 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-20 h-[50px] bg-white dark:bg-[#111A26] border-b border-[#0B1524]/8 dark:border-slate-200/9 px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden p-1.5 -ml-1.5 text-[#0B1524] hover:bg-[#F3F3F0] rounded-[4px] transition-colors"
+              className="lg:hidden p-1.5 -ml-1.5 text-[#0B1524] dark:text-[#EDF1F5] hover:bg-[#F3F3F0] dark:hover:bg-[#1B293B] rounded-[4px] transition-colors"
             >
               <Menu className="w-4 h-4" />
             </button>
@@ -801,14 +811,17 @@ export const DashboardLayout: React.FC = () => {
               type="button"
               onClick={() => setCommandOpen(true)}
               aria-label="Search workspace"
-              className="h-8 px-2.5 rounded-[4px] bg-[#F6F6F4] border border-[#0B1524]/9 hover:border-[#0B1524]/18 text-[12px] text-[#64748B] hover:text-[#0B1524] inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+              className="h-8 px-2.5 rounded-[4px] bg-[#F6F6F4] dark:bg-[#162231] border border-[#0B1524]/9 dark:border-slate-200/10 hover:border-[#0B1524]/18 dark:hover:border-slate-200/24 text-[12px] text-[#64748B] dark:text-[#8C99AB] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] inline-flex items-center gap-2 transition-colors whitespace-nowrap"
             >
-              <Search className="w-3.5 h-3.5 text-[#7A8594]" />
+              <Search className="w-3.5 h-3.5 text-[#7A8594] dark:text-[#7D8A9E]" />
               <span className="hidden sm:inline">Search…</span>
-              <kbd className="hidden md:inline-flex items-center px-1 py-0.5 text-[10px] font-mono-num text-[#7A8594] bg-white border border-[#0B1524]/10 rounded-[3px] leading-none">
+              <kbd className="hidden md:inline-flex items-center px-1 py-0.5 text-[10px] font-mono-num text-[#7A8594] dark:text-[#7D8A9E] bg-white dark:bg-[#111A26] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[3px] leading-none">
                 ⌘K
               </kbd>
             </button>
+
+            {/* Light / Dark Theme Toggle */}
+            <ThemeToggle />
 
             {/* Quick Notifications Popover */}
             <div className="relative">
@@ -821,8 +834,8 @@ export const DashboardLayout: React.FC = () => {
                 aria-label={`Notifications (${unreadNotifications.length} unread)`}
                 className={`relative h-8 w-8 inline-flex items-center justify-center rounded-[4px] border transition-colors ${
                   notifMenuOpen
-                    ? 'bg-[#F3F3F0] border-[#0B1524]/18 text-[#0B1524]'
-                    : 'bg-white border-[#0B1524]/9 text-[#526071] hover:text-[#0B1524] hover:border-[#0B1524]/18'
+                    ? 'bg-[#F3F3F0] dark:bg-[#182536] border-[#0B1524]/18 dark:border-slate-200/20 text-[#0B1524] dark:text-[#EDF1F5]'
+                    : 'bg-white dark:bg-[#111A26] border-[#0B1524]/9 dark:border-slate-200/10 text-[#526071] dark:text-[#97A3B4] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] hover:border-[#0B1524]/18 dark:hover:border-slate-200/24'
                 }`}
               >
                 <Bell className="w-3.5 h-3.5" />
@@ -842,26 +855,26 @@ export const DashboardLayout: React.FC = () => {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: 2 }}
                       transition={{ duration: 0.12 }}
-                      className="absolute right-0 mt-1.5 w-[312px] max-w-[calc(100vw-2rem)] bg-white border border-[#0B1524]/12 rounded-[6px] shadow-[0_14px_32px_-12px_rgba(11,21,36,0.18)] z-40 overflow-hidden"
+                      className="absolute right-0 mt-1.5 w-[312px] max-w-[calc(100vw-2rem)] bg-white dark:bg-[#111A26] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[6px] shadow-[0_14px_32px_-12px_rgba(11,21,36,0.18)] z-40 overflow-hidden"
                     >
-                      <div className="px-3.5 py-2.5 border-b border-[#0B1524]/8 flex items-center justify-between bg-[#FBFBFA]">
-                        <span className="text-[12px] font-semibold text-[#0B1524]">
+                      <div className="px-3.5 py-2.5 border-b border-[#0B1524]/8 dark:border-slate-200/9 flex items-center justify-between bg-[#FBFBFA] dark:bg-[#141F2E]">
+                        <span className="text-[12px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                           Recent Notices
                         </span>
                         {unreadNotifications.length > 0 && (
                           <button
                             type="button"
                             onClick={markAllNotificationsRead}
-                            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0F6B5C] hover:text-[#0B5448]"
+                            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0F6B5C] dark:text-[#4CC4AE] hover:text-[#0B5448] dark:hover:text-[#7DD3C4]"
                           >
                             <CheckCheck className="w-3 h-3" />
                             Mark read
                           </button>
                         )}
                       </div>
-                      <div className="divide-y divide-[#0B1524]/6 max-h-[260px] overflow-y-auto">
+                      <div className="divide-y divide-[#0B1524]/6 dark:divide-slate-200/8 max-h-[260px] overflow-y-auto">
                         {roleNotifications.length === 0 ? (
-                          <p className="py-7 text-center text-[12px] text-[#64748B]">
+                          <p className="py-7 text-center text-[12px] text-[#64748B] dark:text-[#8C99AB]">
                             No notices for this role.
                           </p>
                         ) : (
@@ -871,16 +884,16 @@ export const DashboardLayout: React.FC = () => {
                               type="button"
                               onClick={() => markNotificationRead(n.id)}
                               className={`w-full text-left px-3.5 py-2.5 transition-colors ${
-                                n.read ? 'bg-white hover:bg-[#F8F8F6]' : 'bg-[#F4F9F7] hover:bg-[#EAF4F0]'
+                                n.read ? 'bg-white dark:bg-[#111A26] hover:bg-[#F8F8F6] dark:hover:bg-[#162231]' : 'bg-[#F4F9F7] hover:bg-[#EAF4F0]'
                               }`}
                             >
                               <div className="flex items-center justify-between gap-2 text-[11px]">
-                                <span className="font-medium text-[#0F6B5C]">{n.category}</span>
-                                <span className="font-mono-num text-[#7A8594]">{n.date}</span>
+                                <span className="font-medium text-[#0F6B5C] dark:text-[#4CC4AE]">{n.category}</span>
+                                <span className="font-mono-num text-[#7A8594] dark:text-[#7D8A9E]">{n.date}</span>
                               </div>
                               <p
                                 className={`text-[12px] mt-0.5 leading-snug ${
-                                  n.read ? 'text-[#526071] font-normal' : 'text-[#0B1524] font-semibold'
+                                  n.read ? 'text-[#526071] dark:text-[#97A3B4] font-normal' : 'text-[#0B1524] dark:text-[#EDF1F5] font-semibold'
                                 }`}
                               >
                                 {n.title}
@@ -889,11 +902,11 @@ export const DashboardLayout: React.FC = () => {
                           ))
                         )}
                       </div>
-                      <div className="px-3.5 py-2 border-t border-[#0B1524]/8 bg-[#FBFBFA] text-center">
+                      <div className="px-3.5 py-2 border-t border-[#0B1524]/8 dark:border-slate-200/9 bg-[#FBFBFA] dark:bg-[#141F2E] text-center">
                         <Link
                           to="/app/notifications"
                           onClick={() => setNotifMenuOpen(false)}
-                          className="text-[11.5px] font-medium text-[#0F6B5C] hover:text-[#0B5448]"
+                          className="text-[11.5px] font-medium text-[#0F6B5C] dark:text-[#4CC4AE] hover:text-[#0B5448] dark:hover:text-[#7DD3C4]"
                         >
                           Open notification center
                         </Link>
@@ -915,12 +928,12 @@ export const DashboardLayout: React.FC = () => {
                 aria-expanded={portalMenuOpen}
                 className={`h-8 px-2.5 inline-flex items-center gap-1.5 rounded-[4px] border text-[12px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                   portalMenuOpen
-                    ? 'bg-[#F3F3F0] border-[#0B1524]/18 text-[#0B1524]'
-                    : 'bg-white border-[#0B1524]/9 text-[#0B1524] hover:border-[#0B1524]/18'
+                    ? 'bg-[#F3F3F0] dark:bg-[#182536] border-[#0B1524]/18 dark:border-slate-200/20 text-[#0B1524] dark:text-[#EDF1F5]'
+                    : 'bg-white dark:bg-[#111A26] border-[#0B1524]/9 dark:border-slate-200/10 text-[#0B1524] dark:text-[#EDF1F5] hover:border-[#0B1524]/18 dark:hover:border-slate-200/24'
                 }`}
               >
                 <span className="max-w-[120px] truncate">{displayShortRole}</span>
-                <ChevronDown className="w-3 h-3 text-[#7A8594] shrink-0" />
+                <ChevronDown className="w-3 h-3 text-[#7A8594] dark:text-[#7D8A9E] shrink-0" />
               </button>
 
               <AnimatePresence>
@@ -932,20 +945,20 @@ export const DashboardLayout: React.FC = () => {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: 2 }}
                       transition={{ duration: 0.12 }}
-                      className="absolute right-0 mt-1.5 w-64 bg-white border border-[#0B1524]/12 rounded-[6px] shadow-[0_14px_32px_-12px_rgba(11,21,36,0.18)] z-40 overflow-hidden"
+                      className="absolute right-0 mt-1.5 w-64 bg-white dark:bg-[#111A26] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[6px] shadow-[0_14px_32px_-12px_rgba(11,21,36,0.18)] z-40 overflow-hidden"
                     >
-                      <div className="px-3.5 py-2.5 border-b border-[#0B1524]/8 bg-[#FBFBFA]">
-                        <p className="text-[12px] font-semibold text-[#0B1524] truncate">
+                      <div className="px-3.5 py-2.5 border-b border-[#0B1524]/8 dark:border-slate-200/9 bg-[#FBFBFA] dark:bg-[#141F2E]">
+                        <p className="text-[12px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] truncate">
                           {displayName}
                         </p>
-                        <p className="text-[11px] text-[#64748B] truncate">{displayDesignation}</p>
-                        <p className="font-mono-num text-[10.5px] text-[#8590A0] truncate mt-0.5">
+                        <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] truncate">{displayDesignation}</p>
+                        <p className="font-mono-num text-[10.5px] text-[#8590A0] dark:text-[#768396] truncate mt-0.5">
                           {displayEmail}
                         </p>
                       </div>
 
                       <div className="p-1">
-                        <p className="px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#8590A0]">
+                        <p className="px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#8590A0] dark:text-[#768396]">
                           Switch Portal
                         </p>
                         {AUTH_PORTALS.map((portal) => {
@@ -961,13 +974,13 @@ export const DashboardLayout: React.FC = () => {
                                 navigate(`/login/${portal.slug}`, { replace: true });
                               }}
                               className={`w-full text-left px-2.5 py-1.5 rounded-[4px] flex items-center justify-between gap-2 transition-colors ${
-                                active ? 'bg-[#EFF4F2]' : 'hover:bg-[#F7F7F4]'
+                                active ? 'bg-[#EFF4F2]' : 'hover:bg-[#F7F7F4] dark:hover:bg-[#182536]'
                               }`}
                             >
-                              <span className="text-[12px] font-medium text-[#0B1524] truncate">
+                              <span className="text-[12px] font-medium text-[#0B1524] dark:text-[#EDF1F5] truncate">
                                 {portal.title}
                               </span>
-                              {active && <Check className="w-3.5 h-3.5 text-[#0F6B5C] shrink-0" />}
+                              {active && <Check className="w-3.5 h-3.5 text-[#0F6B5C] dark:text-[#4CC4AE] shrink-0" />}
                             </button>
                           );
                         })}
@@ -1022,37 +1035,37 @@ export const DashboardLayout: React.FC = () => {
               role="dialog"
               aria-modal="true"
               aria-label="Workspace search"
-              className="relative z-10 w-full max-w-lg bg-white border border-[#0B1524]/12 rounded-[6px] shadow-[0_20px_50px_-16px_rgba(11,21,36,0.28)] overflow-hidden"
+              className="relative z-10 w-full max-w-lg bg-white dark:bg-[#111A26] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[6px] shadow-[0_20px_50px_-16px_rgba(11,21,36,0.28)] overflow-hidden"
             >
-              <div className="flex items-center gap-2.5 px-3.5 h-11 border-b border-[#0B1524]/8">
-                <Search className="w-4 h-4 text-[#7A8594] shrink-0" />
+              <div className="flex items-center gap-2.5 px-3.5 h-11 border-b border-[#0B1524]/8 dark:border-slate-200/9">
+                <Search className="w-4 h-4 text-[#7A8594] dark:text-[#7D8A9E] shrink-0" />
                 <input
                   ref={commandInputRef}
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Jump to page, parcel, Khasra, owner, or project…"
-                  className="flex-1 text-[13px] bg-transparent text-[#0B1524] placeholder:text-[#8A94A3] focus:outline-none"
+                  className="flex-1 text-[13px] bg-transparent text-[#0B1524] dark:text-[#EDF1F5] placeholder:text-[#8A94A3] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setCommandOpen(false)}
-                  className="px-1.5 py-0.5 text-[10.5px] font-mono-num text-[#64748B] bg-[#F3F3F0] rounded-[3px] hover:text-[#0B1524]"
+                  className="px-1.5 py-0.5 text-[10.5px] font-mono-num text-[#64748B] dark:text-[#8C99AB] bg-[#F3F3F0] dark:bg-[#182536] rounded-[3px] hover:text-[#0B1524] dark:hover:text-[#EDF1F5]"
                 >
                   Esc
                 </button>
               </div>
 
-              <div className="max-h-[340px] overflow-y-auto divide-y divide-[#0B1524]/6">
+              <div className="max-h-[340px] overflow-y-auto divide-y divide-[#0B1524]/6 dark:divide-slate-200/8">
                 {!hasSearchResults ? (
-                  <div className="px-4 py-8 text-center text-[12.5px] text-[#64748B]">
+                  <div className="px-4 py-8 text-center text-[12.5px] text-[#64748B] dark:text-[#8C99AB]">
                     No matches for “{searchQuery}”.
                   </div>
                 ) : (
                   <>
                     {searchResults.quickLinks.length > 0 && (
                       <div className="p-1.5">
-                        <p className="px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#8590A0]">
+                        <p className="px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#8590A0] dark:text-[#768396]">
                           {searchQuery.trim() ? 'Pages' : 'Quick navigation'}
                         </p>
                         {searchResults.quickLinks.map((item) => {
@@ -1062,10 +1075,10 @@ export const DashboardLayout: React.FC = () => {
                               key={item.to}
                               type="button"
                               onClick={() => jumpTo(item.to)}
-                              className="w-full text-left px-2.5 py-2 rounded-[4px] hover:bg-[#F6F6F4] flex items-center justify-between gap-3 transition-colors"
+                              className="w-full text-left px-2.5 py-2 rounded-[4px] hover:bg-[#F6F6F4] dark:hover:bg-[#182536] flex items-center justify-between gap-3 transition-colors"
                             >
-                              <span className="flex items-center gap-2.5 text-[12.5px] font-medium text-[#0B1524]">
-                                <Icon className="w-3.5 h-3.5 text-[#7A8594]" />
+                              <span className="flex items-center gap-2.5 text-[12.5px] font-medium text-[#0B1524] dark:text-[#EDF1F5]">
+                                <Icon className="w-3.5 h-3.5 text-[#7A8594] dark:text-[#7D8A9E]" />
                                 {item.label}
                               </span>
                               <span className="text-[10.5px] text-[#94A3B8]">{item.group}</span>
@@ -1077,7 +1090,7 @@ export const DashboardLayout: React.FC = () => {
 
                     {searchResults.parcels.length > 0 && (
                       <div className="p-1.5">
-                        <p className="px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#8590A0]">
+                        <p className="px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#8590A0] dark:text-[#768396]">
                           Land parcels
                         </p>
                         {searchResults.parcels.map((p) => (
@@ -1085,18 +1098,18 @@ export const DashboardLayout: React.FC = () => {
                             key={p.id}
                             type="button"
                             onClick={() => jumpTo(`/app/map?parcel=${p.id}`)}
-                            className="w-full text-left px-2.5 py-2 rounded-[4px] hover:bg-[#F6F6F4] flex items-center justify-between gap-3"
+                            className="w-full text-left px-2.5 py-2 rounded-[4px] hover:bg-[#F6F6F4] dark:hover:bg-[#182536] flex items-center justify-between gap-3"
                           >
                             <div className="min-w-0">
-                              <p className="text-[12.5px] font-medium text-[#0B1524] truncate">
+                              <p className="text-[12.5px] font-medium text-[#0B1524] dark:text-[#EDF1F5] truncate">
                                 {p.ownerName}{' '}
-                                <span className="font-mono-num text-[#64748B]">· {p.parcelCode}</span>
+                                <span className="font-mono-num text-[#64748B] dark:text-[#8C99AB]">· {p.parcelCode}</span>
                               </p>
-                              <p className="text-[11px] text-[#64748B] truncate">
+                              <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] truncate">
                                 Khasra {p.khasraNo} · {p.village}, {p.district}
                               </p>
                             </div>
-                            <ArrowUpRight className="w-3.5 h-3.5 text-[#0F6B5C] shrink-0" />
+                            <ArrowUpRight className="w-3.5 h-3.5 text-[#0F6B5C] dark:text-[#4CC4AE] shrink-0" />
                           </button>
                         ))}
                       </div>
@@ -1104,7 +1117,7 @@ export const DashboardLayout: React.FC = () => {
 
                     {searchResults.projects.length > 0 && (
                       <div className="p-1.5">
-                        <p className="px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#8590A0]">
+                        <p className="px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#8590A0] dark:text-[#768396]">
                           Projects
                         </p>
                         {searchResults.projects.map((pr) => (
@@ -1112,17 +1125,17 @@ export const DashboardLayout: React.FC = () => {
                             key={pr.id}
                             type="button"
                             onClick={() => jumpTo(`/app/projects/${pr.id}`)}
-                            className="w-full text-left px-2.5 py-2 rounded-[4px] hover:bg-[#F6F6F4] flex items-center justify-between gap-3"
+                            className="w-full text-left px-2.5 py-2 rounded-[4px] hover:bg-[#F6F6F4] dark:hover:bg-[#182536] flex items-center justify-between gap-3"
                           >
                             <div className="min-w-0">
-                              <p className="text-[12.5px] font-medium text-[#0B1524] truncate">
+                              <p className="text-[12.5px] font-medium text-[#0B1524] dark:text-[#EDF1F5] truncate">
                                 {pr.title}
                               </p>
-                              <p className="font-mono-num text-[11px] text-[#64748B]">
+                              <p className="font-mono-num text-[11px] text-[#64748B] dark:text-[#8C99AB]">
                                 {pr.code} · {pr.districts.join(', ')}
                               </p>
                             </div>
-                            <ArrowUpRight className="w-3.5 h-3.5 text-[#7A8594] shrink-0" />
+                            <ArrowUpRight className="w-3.5 h-3.5 text-[#7A8594] dark:text-[#7D8A9E] shrink-0" />
                           </button>
                         ))}
                       </div>
@@ -1130,7 +1143,7 @@ export const DashboardLayout: React.FC = () => {
 
                     {(searchResults.grievances.length > 0 || searchResults.docs.length > 0) && (
                       <div className="p-1.5">
-                        <p className="px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#8590A0]">
+                        <p className="px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#8590A0] dark:text-[#768396]">
                           Tickets &amp; documents
                         </p>
                         {searchResults.grievances.map((g) => (
@@ -1138,17 +1151,17 @@ export const DashboardLayout: React.FC = () => {
                             key={g.id}
                             type="button"
                             onClick={() => jumpTo('/app/grievances')}
-                            className="w-full text-left px-2.5 py-2 rounded-[4px] hover:bg-[#F6F6F4] flex items-center justify-between gap-3"
+                            className="w-full text-left px-2.5 py-2 rounded-[4px] hover:bg-[#F6F6F4] dark:hover:bg-[#182536] flex items-center justify-between gap-3"
                           >
                             <div className="min-w-0">
-                              <p className="text-[12.5px] font-medium text-[#0B1524] truncate">
+                              <p className="text-[12.5px] font-medium text-[#0B1524] dark:text-[#EDF1F5] truncate">
                                 {g.subject}
                               </p>
-                              <p className="font-mono-num text-[11px] text-[#64748B]">
+                              <p className="font-mono-num text-[11px] text-[#64748B] dark:text-[#8C99AB]">
                                 {g.ticketNo} · {g.status}
                               </p>
                             </div>
-                            <ArrowUpRight className="w-3.5 h-3.5 text-[#7A8594] shrink-0" />
+                            <ArrowUpRight className="w-3.5 h-3.5 text-[#7A8594] dark:text-[#7D8A9E] shrink-0" />
                           </button>
                         ))}
                         {searchResults.docs.map((d) => (
@@ -1156,17 +1169,17 @@ export const DashboardLayout: React.FC = () => {
                             key={d.id}
                             type="button"
                             onClick={() => jumpTo('/app/documents')}
-                            className="w-full text-left px-2.5 py-2 rounded-[4px] hover:bg-[#F6F6F4] flex items-center justify-between gap-3"
+                            className="w-full text-left px-2.5 py-2 rounded-[4px] hover:bg-[#F6F6F4] dark:hover:bg-[#182536] flex items-center justify-between gap-3"
                           >
                             <div className="min-w-0">
-                              <p className="text-[12.5px] font-medium text-[#0B1524] truncate">
+                              <p className="text-[12.5px] font-medium text-[#0B1524] dark:text-[#EDF1F5] truncate">
                                 {d.title}
                               </p>
-                              <p className="text-[11px] text-[#64748B]">
+                              <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB]">
                                 {d.category} · {d.parcelCode}
                               </p>
                             </div>
-                            <ArrowUpRight className="w-3.5 h-3.5 text-[#7A8594] shrink-0" />
+                            <ArrowUpRight className="w-3.5 h-3.5 text-[#7A8594] dark:text-[#7D8A9E] shrink-0" />
                           </button>
                         ))}
                       </div>

@@ -27,6 +27,7 @@ import {
 import type { AuditCategory, UserRole } from '../../shared/types';
 import { useAuth, PORTAL_BY_ROLE } from '../../context/AuthContext';
 import { useBhuSetu } from '../../context/BhuSetuContext';
+import { useTheme } from '../../context/ThemeContext';
 import { downloadCSV } from '../../utils/format';
 import {
   ChartTooltip,
@@ -70,7 +71,7 @@ const DiffChips: React.FC<{
     ])
   ).slice(0, 3);
 
-  if (keys.length === 0) return <span className="text-[12px] text-[#7A8594]">—</span>;
+  if (keys.length === 0) return <span className="text-[12px] text-[#7A8594] dark:text-[#7D8A9E]">—</span>;
 
   return (
     <div className="space-y-1">
@@ -81,12 +82,12 @@ const DiffChips: React.FC<{
         const afterText = after === null || after === undefined ? 'None' : String(after);
         return (
           <div key={key} className="flex flex-wrap items-center gap-1.5 text-[11.5px]">
-            <span className="font-mono-num text-[#64748B]">{key}:</span>
-            <span className="px-1.5 py-0.5 rounded-[3px] bg-[#FEF2F2] text-[#991B1B] line-through decoration-[#991B1B]/50">
+            <span className="font-mono-num text-[#64748B] dark:text-[#8C99AB]">{key}:</span>
+            <span className="px-1.5 py-0.5 rounded-[3px] bg-[#FEF2F2] dark:bg-[#2A161A] text-[#991B1B] dark:text-[#FCA5A5] line-through decoration-[#991B1B]/50">
               {beforeText}
             </span>
             <ArrowRight className="w-3 h-3 text-[#94A3B8] shrink-0" />
-            <span className="px-1.5 py-0.5 rounded-[3px] bg-[#EFF5F3] text-[#0B5448] font-medium">
+            <span className="px-1.5 py-0.5 rounded-[3px] bg-[#EFF5F3] dark:bg-[#132926] text-[#0B5448] dark:text-[#5CD0BA] font-medium">
               {afterText}
             </span>
           </div>
@@ -97,6 +98,7 @@ const DiffChips: React.FC<{
 };
 
 export const AuditTrailPage: React.FC = () => {
+  const { isDark } = useTheme();
   const { user } = useAuth();
   const { activities, parcels, projects, role, pushToast } = useBhuSetu();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -353,14 +355,14 @@ export const AuditTrailPage: React.FC = () => {
         }
         actions={
           <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[#5F6B7A] whitespace-nowrap">
-              <Lock className="w-3.5 h-3.5 text-[#0F6B5C]" />
+            <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[#5F6875] dark:text-[#8F9CAE] whitespace-nowrap">
+              <Lock className="w-3.5 h-3.5 text-[#0F6B5C] dark:text-[#4CC4AE]" />
               Append-only ledger
             </span>
             <button
               type="button"
               onClick={handleExportCsv}
-              className="h-8 px-3 rounded-[4px] bg-[#0B1524] hover:bg-[#162338] text-white text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+              className="h-8 px-3 rounded-[4px] bg-[#0B1524] dark:bg-[#2EA68F] hover:bg-[#162338] dark:hover:bg-[#3AB7A1] text-white dark:text-[#071815] text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" />
               Export CSV
@@ -370,12 +372,12 @@ export const AuditTrailPage: React.FC = () => {
       />
 
       {/* Access scope notice */}
-      <div className="px-3.5 py-2.5 rounded-[6px] bg-[#F4F4F1] border border-[#0B1524]/8 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[12px]">
-        <div className="flex items-center gap-2 text-[#334155]">
-          <ShieldCheck className="w-3.5 h-3.5 text-[#0F6B5C] shrink-0" />
+      <div className="px-3.5 py-2.5 rounded-[6px] bg-[#F4F4F1] dark:bg-[#162231] border border-[#0B1524]/8 dark:border-slate-200/9 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[12px]">
+        <div className="flex items-center gap-2 text-[#334155] dark:text-[#C5D0DD]">
+          <ShieldCheck className="w-3.5 h-3.5 text-[#0F6B5C] dark:text-[#4CC4AE] shrink-0" />
           <span>
             Viewing scope:{' '}
-            <strong className="text-[#0B1524] font-semibold">
+            <strong className="text-[#0B1524] dark:text-[#EDF1F5] font-semibold">
               {activeRole === 'citizen'
                 ? 'Authorized public summaries & your own records'
                 : activeRole === 'agency'
@@ -385,51 +387,51 @@ export const AuditTrailPage: React.FC = () => {
             ({PORTAL_BY_ROLE.get(activeRole)?.shortTitle ?? activeRole}). Entries cannot be edited or deleted.
           </span>
         </div>
-        <span className="font-mono-num text-[11px] text-[#64748B] shrink-0 whitespace-nowrap">
+        <span className="font-mono-num text-[11px] text-[#64748B] dark:text-[#8C99AB] shrink-0 whitespace-nowrap">
           Demo Records · Read-Only
         </span>
       </div>
 
       {/* Unified hairline KPI strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#0B1524]/8 border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
-        <div className="bg-white p-4">
-          <p className="text-[11.5px] font-medium text-[#5F6B7A]">Authorized Events</p>
-          <p className="font-display text-[22px] font-bold text-[#0B1524] mt-1 tabular-nums leading-tight">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#0B1524]/8 dark:bg-slate-200/10 border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] overflow-hidden">
+        <div className="bg-white dark:bg-[#111A26] p-4">
+          <p className="text-[11.5px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Authorized Events</p>
+          <p className="font-display text-[22px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mt-1 tabular-nums leading-tight">
             {authorizedRecords.length}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-0.5">Chronological immutable log</p>
+          <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] mt-0.5">Chronological immutable log</p>
         </div>
-        <div className="bg-white p-4">
-          <p className="text-[11.5px] font-medium text-[#5F6B7A]">Status Changes</p>
-          <p className="font-display text-[22px] font-bold text-[#0B1524] mt-1 tabular-nums leading-tight">
+        <div className="bg-white dark:bg-[#111A26] p-4">
+          <p className="text-[11.5px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Status Changes</p>
+          <p className="font-display text-[22px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mt-1 tabular-nums leading-tight">
             {statusCount}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-0.5">Parcel &amp; notice transitions</p>
+          <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] mt-0.5">Parcel &amp; notice transitions</p>
         </div>
-        <div className="bg-white p-4">
-          <p className="text-[11.5px] font-medium text-[#5F6B7A]">Document Updates</p>
-          <p className="font-display text-[22px] font-bold text-[#0B1524] mt-1 tabular-nums leading-tight">
+        <div className="bg-white dark:bg-[#111A26] p-4">
+          <p className="text-[11.5px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Document Updates</p>
+          <p className="font-display text-[22px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mt-1 tabular-nums leading-tight">
             {docCount}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-0.5">Uploads, reviews &amp; verifications</p>
+          <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] mt-0.5">Uploads, reviews &amp; verifications</p>
         </div>
-        <div className="bg-white p-4">
-          <p className="text-[11.5px] font-medium text-[#5F6B7A]">Project Milestones</p>
-          <p className="font-display text-[22px] font-bold text-[#0B1524] mt-1 tabular-nums leading-tight">
+        <div className="bg-white dark:bg-[#111A26] p-4">
+          <p className="text-[11.5px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Project Milestones</p>
+          <p className="font-display text-[22px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mt-1 tabular-nums leading-tight">
             {workflowCount}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-0.5">Stage approvals &amp; scope updates</p>
+          <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] mt-0.5">Stage approvals &amp; scope updates</p>
         </div>
       </div>
 
       {/* Category Distribution Chart */}
-      <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5">
+      <div className="bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] p-4 sm:p-5">
         <div className="flex items-center justify-between gap-3 mb-3.5">
           <div>
-            <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">
+            <h2 className="font-display text-[14.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
               Activity Breakdown by Operation Type
             </h2>
-            <p className="text-[12px] text-[#5A6577] mt-0.5">
+            <p className="text-[12px] text-[#5F6875] dark:text-[#8F9CAE] mt-0.5">
               Distribution across all audit records visible to your current role.
             </p>
           </div>
@@ -437,28 +439,41 @@ export const AuditTrailPage: React.FC = () => {
         <div className="h-[190px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData} margin={{ top: 6, right: 12, left: -16, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke={isDark ? 'rgba(226,232,240,0.08)' : '#E5E7EB'}
+                vertical={false}
+              />
               <XAxis
                 dataKey="name"
-                tick={{ fontSize: 11.5, fill: '#5A6577' }}
-                axisLine={{ stroke: '#E5E7EB' }}
+                tick={{ fontSize: 11.5, fill: isDark ? '#8F9CAE' : '#5F6875' }}
+                axisLine={{ stroke: isDark ? 'rgba(226,232,240,0.1)' : '#E5E7EB' }}
                 tickLine={false}
               />
               <YAxis
                 allowDecimals={false}
-                tick={{ fontSize: 11.5, fill: '#5A6577' }}
+                tick={{ fontSize: 11.5, fill: isDark ? '#8F9CAE' : '#5F6875' }}
                 axisLine={false}
                 tickLine={false}
               />
-              <Tooltip content={<ChartTooltip unit="events" />} cursor={{ fill: '#F5F5F2' }} />
-              <Bar dataKey="events" name="Recorded Events" fill="#0F6B5C" radius={[4, 4, 0, 0]} maxBarSize={44} />
+              <Tooltip
+                content={<ChartTooltip unit="events" />}
+                cursor={{ fill: isDark ? 'rgba(226,232,240,0.05)' : '#F4F4F1' }}
+              />
+              <Bar
+                dataKey="events"
+                name="Recorded Events"
+                fill={isDark ? '#2EA68F' : '#0F6B5C'}
+                radius={[4, 4, 0, 0]}
+                maxBarSize={44}
+              />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
 
       {/* View Switcher Tabs */}
-      <div className="flex items-center gap-1 overflow-x-auto pb-1 border-b border-[#0B1524]/10">
+      <div className="flex items-center gap-1 overflow-x-auto pb-1 border-b border-[#0B1524]/9 dark:border-slate-200/10">
         {(
           [
             { id: 'timeline', label: 'Activity Timeline' },
@@ -476,8 +491,8 @@ export const AuditTrailPage: React.FC = () => {
             }}
             className={`px-3.5 py-2 text-[13px] font-semibold border-b-2 whitespace-nowrap transition-colors ${
               tab === item.id
-                ? 'border-[#0F6B5C] text-[#0B1524]'
-                : 'border-transparent text-[#5A6577] hover:text-[#0B1524]'
+                ? 'border-[#0F6B5C] dark:border-[#2EA68F] text-[#0B1524] dark:text-[#EDF1F5]'
+                : 'border-transparent text-[#5F6875] dark:text-[#8F9CAE] hover:text-[#0B1524] dark:hover:text-[#EDF1F5]'
             }`}
           >
             {item.label}
@@ -486,9 +501,9 @@ export const AuditTrailPage: React.FC = () => {
       </div>
 
       {/* Filters Toolbar */}
-      <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-2.5 flex flex-col lg:flex-row lg:items-center gap-2">
+      <div className="bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] p-2.5 flex flex-col lg:flex-row lg:items-center gap-2">
         <div className="relative flex-1 min-w-0">
-          <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-2.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[#64748B] dark:text-[#8C99AB] absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
@@ -497,11 +512,11 @@ export const AuditTrailPage: React.FC = () => {
               setPage(1);
             }}
             placeholder="Search audit ID, action, user ID, parcel, document, or project..."
-            className="w-full h-8 pl-8 pr-3 text-[12.5px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524] placeholder:text-[#7A8594] focus:border-[#0F6B5C]"
+            className="w-full h-8 pl-8 pr-3 text-[12.5px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] placeholder:text-[#7A8594] focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Filter className="w-3.5 h-3.5 text-[#7A8594] hidden sm:block" />
+          <Filter className="w-3.5 h-3.5 text-[#7A8594] dark:text-[#7D8A9E] hidden sm:block" />
           <select
             value={actorFilter}
             onChange={(e) => {
@@ -509,7 +524,7 @@ export const AuditTrailPage: React.FC = () => {
               setPage(1);
             }}
             aria-label="Filter by user"
-            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524]"
+            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5]"
           >
             <option value="all">All Users</option>
             {actorOptions.map((name) => (
@@ -527,7 +542,7 @@ export const AuditTrailPage: React.FC = () => {
                 setPage(1);
               }}
               aria-label="Filter by role"
-              className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524]"
+              className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5]"
             >
               <option value="all">All Roles</option>
               <option value="admin">National Admin</option>
@@ -545,7 +560,7 @@ export const AuditTrailPage: React.FC = () => {
               setPage(1);
             }}
             aria-label="Filter by project"
-            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524]"
+            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5]"
           >
             <option value="all">All Projects</option>
             {projectOptions.map(([code, title]) => (
@@ -563,7 +578,7 @@ export const AuditTrailPage: React.FC = () => {
                 setPage(1);
               }}
               aria-label="Filter by category"
-              className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524]"
+              className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5]"
             >
               <option value="all">All Categories</option>
               {Object.entries(AUDIT_CATEGORY_META).map(([k, v]) => (
@@ -578,7 +593,7 @@ export const AuditTrailPage: React.FC = () => {
             <button
               type="button"
               onClick={resetFilters}
-              className="h-8 px-2.5 rounded-[4px] text-[12px] font-medium text-[#5A6577] hover:text-[#0B1524] hover:bg-[#F1F1EE] inline-flex items-center gap-1 whitespace-nowrap"
+              className="h-8 px-2.5 rounded-[4px] text-[12px] font-medium text-[#5F6875] dark:text-[#8F9CAE] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] hover:bg-[#F1F1EE] dark:hover:bg-[#1E2E42] inline-flex items-center gap-1 whitespace-nowrap"
             >
               <RotateCcw className="w-3 h-3" />
               Reset
@@ -596,7 +611,7 @@ export const AuditTrailPage: React.FC = () => {
             <button
               type="button"
               onClick={resetFilters}
-              className="h-8 px-3.5 rounded-[4px] bg-[#0B1524] text-white text-[12px] font-semibold inline-flex items-center gap-1.5"
+              className="h-8 px-3.5 rounded-[4px] bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] text-[12px] font-semibold inline-flex items-center gap-1.5"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset Filters
@@ -606,14 +621,14 @@ export const AuditTrailPage: React.FC = () => {
       ) : tab === 'timeline' ? (
         <div className="space-y-4">
           {timelineGroups.map(([dateLabel, items]) => (
-            <div key={dateLabel} className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
-              <div className="px-4 py-2 border-b border-[#0B1524]/8 bg-[#F8F8F6] flex items-center justify-between">
-                <span className="font-display text-[12.5px] font-bold text-[#0B1524]">{dateLabel}</span>
-                <span className="font-mono-num text-[11px] text-[#64748B]">
+            <div key={dateLabel} className="bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] overflow-hidden">
+              <div className="px-4 py-2 border-b border-[#0B1524]/8 dark:border-slate-200/9 bg-[#F8F8F6] dark:bg-[#0C1219] flex items-center justify-between">
+                <span className="font-display text-[12.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">{dateLabel}</span>
+                <span className="font-mono-num text-[11px] text-[#64748B] dark:text-[#8C99AB]">
                   {items.length} {items.length === 1 ? 'event' : 'events'}
                 </span>
               </div>
-              <div className="divide-y divide-[#0B1524]/6">
+              <div className="divide-y divide-[#0B1524]/6 dark:divide-slate-200/8">
                 {items.map((rec) => {
                   const meta = AUDIT_CATEGORY_META[rec.category];
                   const { time } = formatTimestamp(rec.timestamp);
@@ -622,11 +637,11 @@ export const AuditTrailPage: React.FC = () => {
                       key={rec.id}
                       type="button"
                       onClick={() => setSelected(rec)}
-                      className="w-full text-left px-5 py-4 hover:bg-[#FAFAF8] transition-colors flex flex-col md:flex-row md:items-start gap-4"
+                      className="w-full text-left px-5 py-4 hover:bg-[#FAFAF8] dark:hover:bg-[#162231] transition-colors flex flex-col md:flex-row md:items-start gap-4"
                     >
                       <div className="md:w-32 shrink-0">
-                        <p className="font-mono-num text-[12px] font-semibold text-[#0B1524]">{time}</p>
-                        <p className="font-mono-num text-[11px] text-[#7A8594] mt-0.5">{rec.id}</p>
+                        <p className="font-mono-num text-[12px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">{time}</p>
+                        <p className="font-mono-num text-[11px] text-[#7A8594] dark:text-[#7D8A9E] mt-0.5">{rec.id}</p>
                       </div>
                       <div className="flex-1 min-w-0 space-y-2">
                         <div className="flex flex-wrap items-center gap-2">
@@ -636,19 +651,19 @@ export const AuditTrailPage: React.FC = () => {
                           >
                             {meta.label}
                           </span>
-                          <span className="font-mono-num text-[12px] font-medium text-[#0B1524]">
+                          <span className="font-mono-num text-[12px] font-medium text-[#0B1524] dark:text-[#EDF1F5]">
                             {rec.recordLabel}
                           </span>
                           {rec.projectCode && (
-                            <span className="font-mono-num text-[11px] text-[#64748B]">
+                            <span className="font-mono-num text-[11px] text-[#64748B] dark:text-[#8C99AB]">
                               · {rec.projectCode}
                             </span>
                           )}
                         </div>
-                        <p className="text-[13.5px] text-[#1E293B] leading-snug">{rec.summary}</p>
+                        <p className="text-[13.5px] text-[#1E293B] dark:text-[#DCE4EC] leading-snug">{rec.summary}</p>
                         <DiffChips previousValue={rec.previousValue} updatedValue={rec.updatedValue} />
-                        <p className="text-[11.5px] text-[#64748B]">
-                          By <strong className="text-[#0B1524] font-medium">{rec.actorName}</strong> (
+                        <p className="text-[11.5px] text-[#64748B] dark:text-[#8C99AB]">
+                          By <strong className="text-[#0B1524] dark:text-[#EDF1F5] font-medium">{rec.actorName}</strong> (
                           {PORTAL_BY_ROLE.get(rec.actorRole)?.shortTitle ?? rec.actorRole}) ·{' '}
                           <span className="font-mono-num">{rec.userId}</span>
                         </p>
@@ -686,8 +701,8 @@ export const AuditTrailPage: React.FC = () => {
                   const { date, time } = formatTimestamp(rec.timestamp);
                   return (
                     <div className="whitespace-nowrap">
-                      <p className="font-medium text-[#0B1524]">{date}</p>
-                      <p className="font-mono-num text-[11px] text-[#7A8594]">
+                      <p className="font-medium text-[#0B1524] dark:text-[#EDF1F5]">{date}</p>
+                      <p className="font-mono-num text-[11px] text-[#7A8594] dark:text-[#7D8A9E]">
                         {time} · {rec.id}
                       </p>
                     </div>
@@ -702,8 +717,8 @@ export const AuditTrailPage: React.FC = () => {
                 exportValue: (rec) => `${rec.actorName} (${rec.actorRole})`,
                 render: (rec) => (
                   <div className="whitespace-nowrap">
-                    <p className="font-medium text-[#0B1524]">{rec.actorName}</p>
-                    <p className="text-[11px] text-[#7A8594]">
+                    <p className="font-medium text-[#0B1524] dark:text-[#EDF1F5]">{rec.actorName}</p>
+                    <p className="text-[11px] text-[#7A8594] dark:text-[#7D8A9E]">
                       {PORTAL_BY_ROLE.get(rec.actorRole)?.shortTitle ?? rec.actorRole} ·{' '}
                       <span className="font-mono-num">{rec.userId}</span>
                     </p>
@@ -721,7 +736,7 @@ export const AuditTrailPage: React.FC = () => {
                   return (
                     <div>
                       <StatusBadge label={meta.label} color={meta.color} />
-                      <p className="font-mono-num text-[11px] text-[#7A8594] mt-1">{rec.action}</p>
+                      <p className="font-mono-num text-[11px] text-[#7A8594] dark:text-[#7D8A9E] mt-1">{rec.action}</p>
                     </div>
                   );
                 },
@@ -735,9 +750,9 @@ export const AuditTrailPage: React.FC = () => {
                   rec.projectCode ? `${rec.recordLabel} (${rec.projectCode})` : rec.recordLabel,
                 render: (rec) => (
                   <div>
-                    <p className="font-medium text-[#0B1524]">{rec.recordLabel}</p>
+                    <p className="font-medium text-[#0B1524] dark:text-[#EDF1F5]">{rec.recordLabel}</p>
                     {rec.projectCode && (
-                      <p className="font-mono-num text-[11px] text-[#7A8594] mt-0.5">
+                      <p className="font-mono-num text-[11px] text-[#7A8594] dark:text-[#7D8A9E] mt-0.5">
                         {rec.projectCode}
                       </p>
                     )}
@@ -782,69 +797,69 @@ export const AuditTrailPage: React.FC = () => {
       >
         {selected && (
           <div className="space-y-5 text-[13px]">
-            <div className="p-3.5 rounded-md bg-[#FAF9F6] border border-[#0B1524]/8 space-y-2.5">
+            <div className="p-3.5 rounded-[4px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/8 dark:border-slate-200/9 space-y-2.5">
               <div className="flex justify-between gap-3">
-                <span className="text-[#64748B]">Timestamp</span>
-                <span className="font-mono-num text-[#0B1524]">
+                <span className="text-[#64748B] dark:text-[#8C99AB]">Timestamp</span>
+                <span className="font-mono-num text-[#0B1524] dark:text-[#EDF1F5]">
                   {formatTimestamp(selected.timestamp).date} · {formatTimestamp(selected.timestamp).time}
                 </span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-[#64748B]">User ID</span>
-                <span className="font-mono-num text-[#0B1524]">{selected.userId}</span>
+                <span className="text-[#64748B] dark:text-[#8C99AB]">User ID</span>
+                <span className="font-mono-num text-[#0B1524] dark:text-[#EDF1F5]">{selected.userId}</span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-[#64748B]">Actor</span>
-                <span className="font-semibold text-[#0B1524]">{selected.actorName}</span>
+                <span className="text-[#64748B] dark:text-[#8C99AB]">Actor</span>
+                <span className="font-semibold text-[#0B1524] dark:text-[#EDF1F5]">{selected.actorName}</span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-[#64748B]">Role</span>
-                <span className="text-[#0B1524]">
+                <span className="text-[#64748B] dark:text-[#8C99AB]">Role</span>
+                <span className="text-[#0B1524] dark:text-[#EDF1F5]">
                   {PORTAL_BY_ROLE.get(selected.actorRole)?.title ?? selected.actorRole}
                 </span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-[#64748B]">Contact</span>
-                <span className="font-mono-num text-[#5A6577]">{selected.actorEmail}</span>
+                <span className="text-[#64748B] dark:text-[#8C99AB]">Contact</span>
+                <span className="font-mono-num text-[#5F6875] dark:text-[#8F9CAE]">{selected.actorEmail}</span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-[#64748B]">Entity Affected</span>
-                <span className="font-mono-num text-[#0B1524]">
+                <span className="text-[#64748B] dark:text-[#8C99AB]">Entity Affected</span>
+                <span className="font-mono-num text-[#0B1524] dark:text-[#EDF1F5]">
                   {selected.entityType} · {selected.entityId}
                 </span>
               </div>
               {selected.projectCode && (
                 <div className="flex justify-between gap-3">
-                  <span className="text-[#64748B]">Project</span>
-                  <span className="font-mono-num text-[#0B1524]">
+                  <span className="text-[#64748B] dark:text-[#8C99AB]">Project</span>
+                  <span className="font-mono-num text-[#0B1524] dark:text-[#EDF1F5]">
                     {selected.projectCode}
                   </span>
                 </div>
               )}
               <div className="flex justify-between gap-3">
-                <span className="text-[#64748B]">Integrity Reference</span>
-                <span className="font-mono-num text-[#0F6B5C] font-medium">
+                <span className="text-[#64748B] dark:text-[#8C99AB]">Integrity Reference</span>
+                <span className="font-mono-num text-[#0F6B5C] dark:text-[#4CC4AE] font-medium">
                   {selected.integrityRef}
                 </span>
               </div>
             </div>
 
             <div>
-              <h4 className="font-display text-[13.5px] font-bold text-[#0B1524] mb-1.5">Summary</h4>
-              <p className="text-[#334155] leading-relaxed">{selected.summary}</p>
+              <h4 className="font-display text-[13.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mb-1.5">Summary</h4>
+              <p className="text-[#334155] dark:text-[#C5D0DD] leading-relaxed">{selected.summary}</p>
             </div>
 
             <div className="grid grid-cols-1 gap-3">
-              <div className="p-3.5 rounded-md bg-[#FEF2F2]/60 border border-[#DC2626]/15">
-                <p className="text-[11.5px] font-semibold text-[#991B1B] mb-2">Previous Value</p>
+              <div className="p-3.5 rounded-[4px] bg-[#FEF2F2]/60 border border-[#DC2626]/15">
+                <p className="text-[11.5px] font-semibold text-[#991B1B] dark:text-[#FCA5A5] mb-2">Previous Value</p>
                 <pre className="font-mono-num text-[11.5px] text-[#7F1D1D] whitespace-pre-wrap break-words">
                   {selected.previousValue
                     ? JSON.stringify(selected.previousValue, null, 2)
                     : 'No previous state (new record created).'}
                 </pre>
               </div>
-              <div className="p-3.5 rounded-md bg-[#EFF5F3] border border-[#0F6B5C]/20">
-                <p className="text-[11.5px] font-semibold text-[#0B5448] mb-2">Updated Value</p>
+              <div className="p-3.5 rounded-[4px] bg-[#EFF5F3] dark:bg-[#132926] border border-[#0F6B5C]/20 dark:border-[#2EA68F]/30">
+                <p className="text-[11.5px] font-semibold text-[#0B5448] dark:text-[#5CD0BA] mb-2">Updated Value</p>
                 <pre className="font-mono-num text-[11.5px] text-[#064E3B] whitespace-pre-wrap break-words">
                   {selected.updatedValue
                     ? JSON.stringify(selected.updatedValue, null, 2)
@@ -860,7 +875,7 @@ export const AuditTrailPage: React.FC = () => {
                   <Link
                     to={`/app/map?parcel=${selected.entityId}`}
                     onClick={() => setSelected(null)}
-                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[#0B1524] hover:bg-[#162338] text-white text-[12px] font-semibold transition-colors"
+                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[4px] bg-[#0B1524] dark:bg-[#2EA68F] hover:bg-[#162338] dark:hover:bg-[#3AB7A1] text-white dark:text-[#071815] text-[12px] font-semibold transition-colors"
                   >
                     View Parcel on GIS Map
                     <ArrowUpRight className="w-3.5 h-3.5" />
@@ -870,7 +885,7 @@ export const AuditTrailPage: React.FC = () => {
                   <Link
                     to={`/app/projects/${selected.projectId}`}
                     onClick={() => setSelected(null)}
-                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-white border border-[#0B1524]/15 hover:bg-[#F5F5F2] text-[#0B1524] text-[12px] font-semibold transition-colors"
+                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[4px] bg-white dark:bg-[#111A26] border border-[#0B1524]/15 dark:border-slate-200/16 hover:bg-[#F4F4F1] dark:hover:bg-[#1B293B] text-[#0B1524] dark:text-[#EDF1F5] text-[12px] font-semibold transition-colors"
                   >
                     Open Project Workflow
                     <ArrowUpRight className="w-3.5 h-3.5" />
@@ -879,7 +894,7 @@ export const AuditTrailPage: React.FC = () => {
               </div>
             )}
 
-            <p className="text-[11.5px] text-[#64748B] flex items-center gap-1.5 pt-2 border-t border-[#0B1524]/8">
+            <p className="text-[11.5px] text-[#64748B] dark:text-[#8C99AB] flex items-center gap-1.5 pt-2 border-t border-[#0B1524]/8 dark:border-slate-200/9">
               <Lock className="w-3.5 h-3.5 shrink-0" />
               This demonstration entry is read-only; live server audit logs reject edit and delete requests.
             </p>

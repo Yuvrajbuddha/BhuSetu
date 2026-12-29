@@ -33,6 +33,7 @@ import {
   StateMapMetric,
 } from '../../components/analytics/IndiaAcquisitionMap';
 import { downloadCSV, formatINRFromCr } from '../../utils/format';
+import { useTheme } from '../../context/ThemeContext';
 import {
   ChartTooltip,
   EmptyState,
@@ -54,6 +55,11 @@ type StateSortKey =
   | 'grvClosurePct';
 
 export const ReportsPage: React.FC = () => {
+  const { isDark } = useTheme();
+  const chartGrid = isDark ? 'rgba(226,232,240,0.08)' : 'rgba(11,21,36,0.06)';
+  const chartTick = isDark ? '#8F9CAE' : '#5F6875';
+  const chartNeutralBar = isDark ? '#475569' : '#CBD5E1';
+  const chartAccent = isDark ? '#2EA68F' : '#0F6B5C';
   const [fyFilter, setFyFilter] = useState<'All' | FinancialYear>('FY 2026-27');
   const [stateFilter, setStateFilter] = useState<string>('All');
   const [districtFilter, setDistrictFilter] = useState<string>('All');
@@ -538,7 +544,7 @@ export const ReportsPage: React.FC = () => {
             <button
               type="button"
               onClick={handleExportStateSummary}
-              className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium bg-white border border-[#0B1524]/12 rounded-[4px] text-[#0B1524] hover:bg-[#F4F4F1] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium bg-white dark:bg-[#111A26] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] hover:bg-[#F4F4F1] dark:hover:bg-[#1B293B] whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" />
               State Summary CSV
@@ -546,7 +552,7 @@ export const ReportsPage: React.FC = () => {
             <button
               type="button"
               onClick={handleExportRows}
-              className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#152338] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px] hover:bg-[#152338] whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" />
               Export Filtered CSV
@@ -557,7 +563,7 @@ export const ReportsPage: React.FC = () => {
 
       {/* Clear Sample Analytics Disclaimer */}
       <div className="flex items-start gap-2.5 px-3.5 py-2 rounded-[6px] bg-[#FEFCE8] border border-[#FDE68A]/80 text-[12px] text-[#854D0E]">
-        <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#B45309]" />
+        <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#B45309] dark:text-[#FBBF24]" />
         <p>
           <span className="font-semibold">Illustrative sample analytics only:</span> All state,
           district, financial, project, and grievance figures on this page come from a consistent
@@ -567,15 +573,15 @@ export const ReportsPage: React.FC = () => {
       </div>
 
       {/* 5-Filter Bar */}
-      <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 items-end">
+      <div className="bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 items-end">
         <div>
-          <label className="block text-[11px] font-semibold text-[#5F6B7A] mb-1">
+          <label className="block text-[11px] font-semibold text-[#5F6875] dark:text-[#8F9CAE] mb-1">
             Financial Year
           </label>
           <select
             value={fyFilter}
             onChange={(e) => setFyFilter(e.target.value as 'All' | FinancialYear)}
-            className="w-full h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524]"
+            className="w-full h-8 px-2.5 text-[12px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5]"
           >
             <option value="All">All Financial Years</option>
             {FINANCIAL_YEARS.map((fy) => (
@@ -587,11 +593,11 @@ export const ReportsPage: React.FC = () => {
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold text-[#5F6B7A] mb-1">State</label>
+          <label className="block text-[11px] font-semibold text-[#5F6875] dark:text-[#8F9CAE] mb-1">State</label>
           <select
             value={stateFilter}
             onChange={(e) => handleStateChange(e.target.value)}
-            className="w-full h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524]"
+            className="w-full h-8 px-2.5 text-[12px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5]"
           >
             <option value="All">All States (8)</option>
             {stateOptions.map((st) => (
@@ -603,11 +609,11 @@ export const ReportsPage: React.FC = () => {
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold text-[#5F6B7A] mb-1">District</label>
+          <label className="block text-[11px] font-semibold text-[#5F6875] dark:text-[#8F9CAE] mb-1">District</label>
           <select
             value={districtFilter}
             onChange={(e) => handleDistrictChange(e.target.value)}
-            className="w-full h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524]"
+            className="w-full h-8 px-2.5 text-[12px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5]"
           >
             <option value="All">All Districts</option>
             {districtOptions.map((d) => (
@@ -619,11 +625,11 @@ export const ReportsPage: React.FC = () => {
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold text-[#5F6B7A] mb-1">Project</label>
+          <label className="block text-[11px] font-semibold text-[#5F6875] dark:text-[#8F9CAE] mb-1">Project</label>
           <select
             value={projectFilter}
             onChange={(e) => setProjectFilter(e.target.value)}
-            className="w-full h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524]"
+            className="w-full h-8 px-2.5 text-[12px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5]"
           >
             <option value="All">All Projects</option>
             {projectOptions.map((p) => (
@@ -635,13 +641,13 @@ export const ReportsPage: React.FC = () => {
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold text-[#5F6B7A] mb-1">
+          <label className="block text-[11px] font-semibold text-[#5F6875] dark:text-[#8F9CAE] mb-1">
             Acquisition Status
           </label>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'All' | NationalAcqStatus)}
-            className="w-full h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/10 rounded-[4px] text-[#0B1524]"
+            className="w-full h-8 px-2.5 text-[12px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5]"
           >
             <option value="All">All Statuses</option>
             {NATIONAL_STATUSES.map((st) => (
@@ -656,7 +662,7 @@ export const ReportsPage: React.FC = () => {
           type="button"
           onClick={resetFilters}
           disabled={isDefaultFilters}
-          className="inline-flex items-center justify-center gap-1.5 h-8 px-3 text-[12px] font-medium bg-[#F4F4F1] border border-[#0B1524]/10 rounded-[4px] text-[#334155] hover:text-[#0B1524] hover:bg-[#EAEAE5] disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-1.5 h-8 px-3 text-[12px] font-medium bg-[#F4F4F1] dark:bg-[#162231] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[4px] text-[#334155] dark:text-[#C5D0DD] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] hover:bg-[#EAEAE5] disabled:opacity-50"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           Reset Filters
@@ -671,7 +677,7 @@ export const ReportsPage: React.FC = () => {
             <button
               type="button"
               onClick={resetFilters}
-              className="h-8 px-3.5 text-[12px] font-semibold bg-[#0B1524] text-white rounded-[4px]"
+              className="h-8 px-3.5 text-[12px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px]"
             >
               Reset Filters
             </button>
@@ -681,34 +687,34 @@ export const ReportsPage: React.FC = () => {
         <>
           {/* Executive Summary Strip */}
           {insights && (
-            <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="space-y-1">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0F6B5C]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0F6B5C] dark:text-[#4CC4AE]">
                   Executive Summary · {fyFilter === 'All' ? 'FY 2024–27 Combined' : fyFilter}
                 </p>
-                <p className="text-[13.5px] text-[#334155] leading-relaxed">
-                  Across <strong className="text-[#0B1524]">{stateRows.length}</strong> monitored{' '}
+                <p className="text-[13.5px] text-[#334155] dark:text-[#C5D0DD] leading-relaxed">
+                  Across <strong className="text-[#0B1524] dark:text-[#EDF1F5]">{stateRows.length}</strong> monitored{' '}
                   {stateRows.length === 1 ? 'state' : 'states'},{' '}
-                  <strong className="font-mono-num text-[#0F6B5C]">
+                  <strong className="font-mono-num text-[#0F6B5C] dark:text-[#4CC4AE]">
                     {kpis.areaCompletionPct.toFixed(1)}%
                   </strong>{' '}
                   of targeted land area is acquired and{' '}
-                  <strong className="font-mono-num text-[#0B1524]">
+                  <strong className="font-mono-num text-[#0B1524] dark:text-[#EDF1F5]">
                     {kpis.disbPct.toFixed(1)}%
                   </strong>{' '}
                   of assessed compensation has been disbursed. Leading completion:{' '}
-                  <strong className="text-[#0B1524]">
+                  <strong className="text-[#0B1524] dark:text-[#EDF1F5]">
                     {insights.leader.state} ({insights.leader.completionPct}%)
                   </strong>
                   . Largest pending payout:{' '}
-                  <strong className="text-[#B45309]">
+                  <strong className="text-[#B45309] dark:text-[#FBBF24]">
                     {insights.highestPending.state} (₹{insights.highestPending.pendingCr} Cr)
                   </strong>
                   .
                 </p>
               </div>
               {kpis.projectsDelayed > 0 && (
-                <div className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-[#FEF2F2] border border-[#FECACA] text-[12px] font-medium text-[#991B1B] shrink-0">
+                <div className="inline-flex items-center gap-2 px-3 py-2 rounded-[4px] bg-[#FEF2F2] dark:bg-[#2A161A] border border-[#FECACA] text-[12px] font-medium text-[#991B1B] dark:text-[#FCA5A5] shrink-0">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>
                     {kpis.projectsDelayed} delayed{' '}
@@ -720,79 +726,79 @@ export const ReportsPage: React.FC = () => {
           )}
 
           {/* Unified 8-Cell Hairline KPI Matrix */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#0B1524]/8 border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
-            <div className="bg-white p-4">
-              <p className="text-[11.5px] font-medium text-[#5F6B7A]">Total Land Parcels</p>
-              <p className="font-mono-num text-[20px] font-semibold text-[#0B1524] mt-1 tracking-tight tabular-nums">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#0B1524]/8 dark:bg-slate-200/10 border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] overflow-hidden">
+            <div className="bg-white dark:bg-[#111A26] p-4">
+              <p className="text-[11.5px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Total Land Parcels</p>
+              <p className="font-mono-num text-[20px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mt-1 tracking-tight tabular-nums">
                 {kpis.totalParcels.toLocaleString('en-IN')}
               </p>
-              <p className="text-[11px] text-[#0F6B5C] mt-0.5 font-mono-num">
+              <p className="text-[11px] text-[#0F6B5C] dark:text-[#4CC4AE] mt-0.5 font-mono-num">
                 {kpis.verifiedPct.toFixed(1)}% ownership verified
               </p>
             </div>
 
-            <div className="bg-white p-4">
-              <p className="text-[11.5px] font-medium text-[#5F6B7A]">Area Under Acquisition</p>
-              <p className="font-mono-num text-[20px] font-semibold text-[#0B1524] mt-1 tracking-tight tabular-nums">
+            <div className="bg-white dark:bg-[#111A26] p-4">
+              <p className="text-[11.5px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Area Under Acquisition</p>
+              <p className="font-mono-num text-[20px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mt-1 tracking-tight tabular-nums">
                 {kpis.areaUnderAcqHa.toLocaleString('en-IN', { maximumFractionDigits: 1 })} ha
               </p>
-              <p className="text-[11px] text-[#64748B] mt-0.5 font-mono-num">
+              <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] mt-0.5 font-mono-num">
                 {kpis.areaAcquiredHa.toFixed(1)} ha acquired ({kpis.areaCompletionPct.toFixed(1)}%)
               </p>
             </div>
 
-            <div className="bg-white p-4">
-              <p className="text-[11.5px] font-medium text-[#5F6B7A]">Compensation Expenditure</p>
-              <p className="font-mono-num text-[20px] font-semibold text-[#0F6B5C] mt-1 tracking-tight tabular-nums">
+            <div className="bg-white dark:bg-[#111A26] p-4">
+              <p className="text-[11.5px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Compensation Expenditure</p>
+              <p className="font-mono-num text-[20px] font-semibold text-[#0F6B5C] dark:text-[#4CC4AE] mt-1 tracking-tight tabular-nums">
                 {formatINRFromCr(kpis.compDisbursedCr)}
               </p>
-              <p className="text-[11px] text-[#64748B] mt-0.5 font-mono-num">
+              <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] mt-0.5 font-mono-num">
                 {kpis.disbPct.toFixed(1)}% of {formatINRFromCr(kpis.compAssessedCr)} assessed
               </p>
             </div>
 
-            <div className="bg-white p-4">
-              <p className="text-[11.5px] font-medium text-[#5F6B7A]">Pending Compensation</p>
-              <p className="font-mono-num text-[20px] font-semibold text-[#B45309] mt-1 tracking-tight tabular-nums">
+            <div className="bg-white dark:bg-[#111A26] p-4">
+              <p className="text-[11.5px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Pending Compensation</p>
+              <p className="font-mono-num text-[20px] font-semibold text-[#B45309] dark:text-[#FBBF24] mt-1 tracking-tight tabular-nums">
                 {formatINRFromCr(kpis.compPendingCr)}
               </p>
-              <p className="text-[11px] text-[#64748B] mt-0.5">Awaiting approval or release</p>
+              <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] mt-0.5">Awaiting approval or release</p>
             </div>
 
-            <div className="bg-white p-4">
-              <p className="text-[11.5px] font-medium text-[#5F6B7A]">Completed Projects</p>
-              <p className="font-mono-num text-[20px] font-semibold text-[#0F6B5C] mt-1 tracking-tight tabular-nums">
+            <div className="bg-white dark:bg-[#111A26] p-4">
+              <p className="text-[11.5px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Completed Projects</p>
+              <p className="font-mono-num text-[20px] font-semibold text-[#0F6B5C] dark:text-[#4CC4AE] mt-1 tracking-tight tabular-nums">
                 {kpis.projectsCompleted}
-                <span className="text-[13px] font-normal text-[#64748B]">
+                <span className="text-[13px] font-normal text-[#64748B] dark:text-[#8C99AB]">
                   {' '}
                   / {kpis.totalProjectEntries}
                 </span>
               </p>
-              <p className="text-[11px] text-[#64748B] mt-0.5">Handover &amp; closure recorded</p>
+              <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] mt-0.5">Handover &amp; closure recorded</p>
             </div>
 
-            <div className="bg-white p-4">
-              <p className="text-[11.5px] font-medium text-[#5F6B7A]">Delayed Projects</p>
-              <p className="font-mono-num text-[20px] font-semibold text-[#B91C1C] mt-1 tracking-tight tabular-nums">
+            <div className="bg-white dark:bg-[#111A26] p-4">
+              <p className="text-[11.5px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Delayed Projects</p>
+              <p className="font-mono-num text-[20px] font-semibold text-[#B91C1C] dark:text-[#F87171] mt-1 tracking-tight tabular-nums">
                 {kpis.projectsDelayed}
               </p>
-              <p className="text-[11px] text-[#64748B] mt-0.5">Beyond target schedule</p>
+              <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] mt-0.5">Beyond target schedule</p>
             </div>
 
-            <div className="bg-white p-4">
-              <p className="text-[11.5px] font-medium text-[#5F6B7A]">Pending Verification</p>
-              <p className="font-mono-num text-[20px] font-semibold text-[#2563EB] mt-1 tracking-tight tabular-nums">
+            <div className="bg-white dark:bg-[#111A26] p-4">
+              <p className="text-[11.5px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Pending Verification</p>
+              <p className="font-mono-num text-[20px] font-semibold text-[#2563EB] dark:text-[#60A5FA] mt-1 tracking-tight tabular-nums">
                 {kpis.pendingVerification.toLocaleString('en-IN')}
               </p>
-              <p className="text-[11px] text-[#64748B] mt-0.5">Parcels awaiting title sign-off</p>
+              <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] mt-0.5">Parcels awaiting title sign-off</p>
             </div>
 
-            <div className="bg-white p-4">
-              <p className="text-[11.5px] font-medium text-[#5F6B7A]">Grievance Resolution</p>
-              <p className="font-mono-num text-[20px] font-semibold text-[#0B1524] mt-1 tracking-tight tabular-nums">
+            <div className="bg-white dark:bg-[#111A26] p-4">
+              <p className="text-[11.5px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Grievance Resolution</p>
+              <p className="font-mono-num text-[20px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mt-1 tracking-tight tabular-nums">
                 {kpis.grvClosurePct.toFixed(1)}%
               </p>
-              <p className="text-[11px] text-[#64748B] mt-0.5 font-mono-num">
+              <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] mt-0.5 font-mono-num">
                 {kpis.grievancesResolved}/{kpis.grievancesTotal} closed · avg{' '}
                 {kpis.avgResolutionDays.toFixed(0)}d
               </p>
@@ -801,13 +807,13 @@ export const ReportsPage: React.FC = () => {
 
           {/* Row 1: India State Map + Acquisition Status Distribution */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div className="lg:col-span-7 bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5 space-y-3">
+            <div className="lg:col-span-7 bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] p-4 sm:p-5 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">
+                  <h2 className="font-display text-[14.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                     India State-Wise Acquisition Map
                   </h2>
-                  <p className="text-[12px] text-[#5F6B7A]">
+                  <p className="text-[12px] text-[#5F6875] dark:text-[#8F9CAE]">
                     Marker size reflects land area (ha); color reflects completion %. Click a state
                     to filter the dashboard.
                   </p>
@@ -816,7 +822,7 @@ export const ReportsPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleStateChange('All')}
-                    className="text-[12px] font-semibold text-[#0F6B5C] hover:underline whitespace-nowrap"
+                    className="text-[12px] font-semibold text-[#0F6B5C] dark:text-[#4CC4AE] hover:underline whitespace-nowrap"
                   >
                     Clear {stateFilter}
                   </button>
@@ -829,12 +835,12 @@ export const ReportsPage: React.FC = () => {
               />
             </div>
 
-            <div className="lg:col-span-5 bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5 flex flex-col">
+            <div className="lg:col-span-5 bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] p-4 sm:p-5 flex flex-col">
               <div>
-                <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">
+                <h2 className="font-display text-[14.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                   Acquisition Status Distribution
                 </h2>
-                <p className="text-[12px] text-[#5F6B7A] mt-0.5">
+                <p className="text-[12px] text-[#5F6875] dark:text-[#8F9CAE] mt-0.5">
                   Parcel distribution across stages. Click a row to filter.
                 </p>
               </div>
@@ -868,12 +874,12 @@ export const ReportsPage: React.FC = () => {
                       key={s.status}
                       type="button"
                       onClick={() => setStatusFilter(active ? 'All' : s.status)}
-                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-[12px] transition-colors ${
-                        active ? 'bg-[#F5F5F2] font-semibold' : 'hover:bg-[#FAFAF8]'
+                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-[4px] text-[12px] transition-colors ${
+                        active ? 'bg-[#F4F4F1] dark:bg-[#162231] font-semibold' : 'hover:bg-[#FAFAF8] dark:hover:bg-[#162231]'
                       }`}
                     >
                       <StatusText label={s.status} color={s.color} />
-                      <span className="font-mono-num text-[#475569]">
+                      <span className="font-mono-num text-[#475569] dark:text-[#9DA9B9]">
                         {s.parcels.toLocaleString('en-IN')} ({pct.toFixed(0)}%)
                       </span>
                     </button>
@@ -885,22 +891,22 @@ export const ReportsPage: React.FC = () => {
 
           {/* Row 2: State/District Comparison + Compensation Distribution */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5">
+            <div className="bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] p-4 sm:p-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
-                  <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">
+                  <h2 className="font-display text-[14.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                     {compareMode === 'state' ? 'State' : 'District'} Land Acquisition Comparison
                   </h2>
-                  <p className="text-[12px] text-[#5F6B7A]">
+                  <p className="text-[12px] text-[#5F6875] dark:text-[#8F9CAE]">
                     Target area under acquisition vs. acquired area (ha).
                   </p>
                 </div>
-                <div className="inline-flex rounded-md border border-[#0B1524]/12 p-0.5 bg-[#F5F5F2] self-start">
+                <div className="inline-flex rounded-[4px] border border-[#0B1524]/12 dark:border-slate-200/14 p-0.5 bg-[#F4F4F1] dark:bg-[#162231] self-start">
                   <button
                     type="button"
                     onClick={() => setCompareMode('state')}
                     className={`px-2.5 py-1 text-[11.5px] font-semibold rounded-[4px] ${
-                      compareMode === 'state' ? 'bg-white text-[#0B1524]' : 'text-[#5A6577]'
+                      compareMode === 'state' ? 'bg-white dark:bg-[#111A26] text-[#0B1524] dark:text-[#EDF1F5]' : 'text-[#5F6875] dark:text-[#8F9CAE]'
                     }`}
                   >
                     By State
@@ -909,7 +915,7 @@ export const ReportsPage: React.FC = () => {
                     type="button"
                     onClick={() => setCompareMode('district')}
                     className={`px-2.5 py-1 text-[11.5px] font-semibold rounded-[4px] ${
-                      compareMode === 'district' ? 'bg-white text-[#0B1524]' : 'text-[#5A6577]'
+                      compareMode === 'district' ? 'bg-white dark:bg-[#111A26] text-[#0B1524] dark:text-[#EDF1F5]' : 'text-[#5F6875] dark:text-[#8F9CAE]'
                     }`}
                   >
                     By District
@@ -924,12 +930,12 @@ export const ReportsPage: React.FC = () => {
                   >
                     <CartesianGrid
                       strokeDasharray="3 3"
-                      stroke="rgba(11,21,36,0.06)"
+                      stroke={chartGrid}
                       vertical={false}
                     />
                     <XAxis
                       dataKey="label"
-                      tick={{ fill: '#5F6B7A', fontSize: 11 }}
+                      tick={{ fill: chartTick, fontSize: 11 }}
                       axisLine={false}
                       tickLine={false}
                       interval={0}
@@ -937,7 +943,7 @@ export const ReportsPage: React.FC = () => {
                       textAnchor="end"
                     />
                     <YAxis
-                      tick={{ fill: '#5F6B7A', fontSize: 11.5 }}
+                      tick={{ fill: chartTick, fontSize: 11.5 }}
                       axisLine={false}
                       tickLine={false}
                     />
@@ -945,14 +951,14 @@ export const ReportsPage: React.FC = () => {
                     <Bar
                       dataKey="areaHa"
                       name="Under Acquisition"
-                      fill="#CBD5E1"
+                      fill={chartNeutralBar}
                       radius={[3, 3, 0, 0]}
                       maxBarSize={32}
                     />
                     <Bar
                       dataKey="acquiredHa"
                       name="Acquired"
-                      fill="#0F6B5C"
+                      fill={chartAccent}
                       radius={[3, 3, 0, 0]}
                       maxBarSize={32}
                     />
@@ -961,17 +967,17 @@ export const ReportsPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5">
+            <div className="bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] p-4 sm:p-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
-                  <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">
+                  <h2 className="font-display text-[14.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                     Compensation Distribution (₹ Cr)
                   </h2>
-                  <p className="text-[12px] text-[#5F6B7A]">
+                  <p className="text-[12px] text-[#5F6875] dark:text-[#8F9CAE]">
                     Disbursed expenditure vs. pending compensation by state.
                   </p>
                 </div>
-                <div className="flex items-center gap-3 text-[11.5px] text-[#5F6B7A]">
+                <div className="flex items-center gap-3 text-[11.5px] text-[#5F6875] dark:text-[#8F9CAE]">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-[2px] bg-[#0F6B5C]" />
                     Disbursed
@@ -990,12 +996,12 @@ export const ReportsPage: React.FC = () => {
                   >
                     <CartesianGrid
                       strokeDasharray="3 3"
-                      stroke="rgba(11,21,36,0.06)"
+                      stroke={chartGrid}
                       vertical={false}
                     />
                     <XAxis
                       dataKey="name"
-                      tick={{ fill: '#5F6B7A', fontSize: 11 }}
+                      tick={{ fill: chartTick, fontSize: 11 }}
                       axisLine={false}
                       tickLine={false}
                       interval={0}
@@ -1003,7 +1009,7 @@ export const ReportsPage: React.FC = () => {
                       textAnchor="end"
                     />
                     <YAxis
-                      tick={{ fill: '#5F6B7A', fontSize: 11.5 }}
+                      tick={{ fill: chartTick, fontSize: 11.5 }}
                       axisLine={false}
                       tickLine={false}
                     />
@@ -1012,14 +1018,14 @@ export const ReportsPage: React.FC = () => {
                       dataKey="disbursedCr"
                       name="Disbursed"
                       stackId="a"
-                      fill="#0F6B5C"
+                      fill={chartAccent}
                       maxBarSize={38}
                     />
                     <Bar
                       dataKey="pendingCr"
                       name="Pending"
                       stackId="a"
-                      fill="#D97706"
+                      fill={isDark ? '#F59E0B' : '#D97706'}
                       radius={[3, 3, 0, 0]}
                       maxBarSize={38}
                     />
@@ -1031,11 +1037,11 @@ export const ReportsPage: React.FC = () => {
 
           {/* Row 3: Monthly Acquisition Progress + Project Completion Trends + Grievance Resolution Trends */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5">
-              <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">
+            <div className="bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] p-4 sm:p-5">
+              <h2 className="font-display text-[14.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                 Monthly Acquisition Progress
               </h2>
-              <p className="text-[12px] text-[#5F6B7A] mt-0.5 mb-3">
+              <p className="text-[12px] text-[#5F6875] dark:text-[#8F9CAE] mt-0.5 mb-3">
                 Cumulative acquired land area (ha) across fiscal months.
               </p>
               <div className="h-[220px] w-full">
@@ -1046,17 +1052,17 @@ export const ReportsPage: React.FC = () => {
                   >
                     <CartesianGrid
                       strokeDasharray="3 3"
-                      stroke="rgba(11,21,36,0.06)"
+                      stroke={chartGrid}
                       vertical={false}
                     />
                     <XAxis
                       dataKey="month"
-                      tick={{ fill: '#5F6B7A', fontSize: 11 }}
+                      tick={{ fill: chartTick, fontSize: 11 }}
                       axisLine={false}
                       tickLine={false}
                     />
                     <YAxis
-                      tick={{ fill: '#5F6B7A', fontSize: 11 }}
+                      tick={{ fill: chartTick, fontSize: 11 }}
                       axisLine={false}
                       tickLine={false}
                     />
@@ -1065,8 +1071,8 @@ export const ReportsPage: React.FC = () => {
                       type="monotone"
                       dataKey="cumulativeHa"
                       name="Cumulative Acquired"
-                      stroke="#0F6B5C"
-                      fill="#ECF5F3"
+                      stroke={chartAccent}
+                      fill={isDark ? 'rgba(46,166,143,0.16)' : '#ECF5F3'}
                       strokeWidth={2}
                     />
                   </AreaChart>
@@ -1074,11 +1080,11 @@ export const ReportsPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5">
-              <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">
+            <div className="bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] p-4 sm:p-5">
+              <h2 className="font-display text-[14.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                 Project Completion Trends
               </h2>
-              <p className="text-[12px] text-[#5F6B7A] mt-0.5 mb-3">
+              <p className="text-[12px] text-[#5F6875] dark:text-[#8F9CAE] mt-0.5 mb-3">
                 Completed, active &amp; delayed projects (FY 2024–27).
               </p>
               <div className="h-[220px] w-full">
@@ -1089,18 +1095,18 @@ export const ReportsPage: React.FC = () => {
                   >
                     <CartesianGrid
                       strokeDasharray="3 3"
-                      stroke="rgba(11,21,36,0.06)"
+                      stroke={chartGrid}
                       vertical={false}
                     />
                     <XAxis
                       dataKey="fy"
-                      tick={{ fill: '#5F6B7A', fontSize: 11 }}
+                      tick={{ fill: chartTick, fontSize: 11 }}
                       axisLine={false}
                       tickLine={false}
                     />
                     <YAxis
                       allowDecimals={false}
-                      tick={{ fill: '#5F6B7A', fontSize: 11 }}
+                      tick={{ fill: chartTick, fontSize: 11 }}
                       axisLine={false}
                       tickLine={false}
                     />
@@ -1109,7 +1115,7 @@ export const ReportsPage: React.FC = () => {
                       type="monotone"
                       dataKey="completed"
                       name="Completed"
-                      stroke="#0F6B5C"
+                      stroke={chartAccent}
                       strokeWidth={2.2}
                       dot={{ r: 3.5 }}
                     />
@@ -1117,7 +1123,7 @@ export const ReportsPage: React.FC = () => {
                       type="monotone"
                       dataKey="active"
                       name="Active"
-                      stroke="#2563EB"
+                      stroke={isDark ? '#60A5FA' : '#2563EB'}
                       strokeWidth={2}
                       dot={{ r: 3 }}
                     />
@@ -1125,7 +1131,7 @@ export const ReportsPage: React.FC = () => {
                       type="monotone"
                       dataKey="delayed"
                       name="Delayed"
-                      stroke="#B91C1C"
+                      stroke={isDark ? '#F87171' : '#B91C1C'}
                       strokeWidth={2}
                       strokeDasharray="4 3"
                       dot={{ r: 3 }}
@@ -1135,11 +1141,11 @@ export const ReportsPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5">
-              <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">
+            <div className="bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] p-4 sm:p-5">
+              <h2 className="font-display text-[14.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                 Grievance Resolution Trends
               </h2>
-              <p className="text-[12px] text-[#5F6B7A] mt-0.5 mb-3">
+              <p className="text-[12px] text-[#5F6875] dark:text-[#8F9CAE] mt-0.5 mb-3">
                 Monthly complaints filed vs. resolved.
               </p>
               <div className="h-[220px] w-full">
@@ -1150,18 +1156,18 @@ export const ReportsPage: React.FC = () => {
                   >
                     <CartesianGrid
                       strokeDasharray="3 3"
-                      stroke="rgba(11,21,36,0.06)"
+                      stroke={chartGrid}
                       vertical={false}
                     />
                     <XAxis
                       dataKey="month"
-                      tick={{ fill: '#5F6B7A', fontSize: 11 }}
+                      tick={{ fill: chartTick, fontSize: 11 }}
                       axisLine={false}
                       tickLine={false}
                     />
                     <YAxis
                       allowDecimals={false}
-                      tick={{ fill: '#5F6B7A', fontSize: 11 }}
+                      tick={{ fill: chartTick, fontSize: 11 }}
                       axisLine={false}
                       tickLine={false}
                     />
@@ -1169,7 +1175,7 @@ export const ReportsPage: React.FC = () => {
                     <Bar
                       dataKey="filed"
                       name="Filed"
-                      fill="#CBD5E1"
+                      fill={chartNeutralBar}
                       radius={[2, 2, 0, 0]}
                       maxBarSize={16}
                     />
@@ -1191,14 +1197,14 @@ export const ReportsPage: React.FC = () => {
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
               <div>
-                <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">
+                <h2 className="font-display text-[14.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                   State-Wise Acquisition Statistics (Demo)
                 </h2>
-                <p className="text-[12px] text-[#64748B]">
+                <p className="text-[12px] text-[#64748B] dark:text-[#8C99AB]">
                   Sort any column, toggle visible metrics, or click a state row to filter charts.
                 </p>
               </div>
-              <span className="font-mono-num text-[11px] text-[#7A8594]">
+              <span className="font-mono-num text-[11px] text-[#7A8594] dark:text-[#7D8A9E]">
                 {stateRows.length} {stateRows.length === 1 ? 'state' : 'states'} ·{' '}
                 {filteredRecords.length} project entries
               </span>
@@ -1231,8 +1237,8 @@ export const ReportsPage: React.FC = () => {
                     exportValue: (row) => row.state,
                     render: (row) => (
                       <div className="whitespace-nowrap">
-                        <p className="font-semibold text-[#0B1524]">{row.state}</p>
-                        <p className="text-[11px] text-[#7A8594]">
+                        <p className="font-semibold text-[#0B1524] dark:text-[#EDF1F5]">{row.state}</p>
+                        <p className="text-[11px] text-[#7A8594] dark:text-[#7D8A9E]">
                           {row.districtCount} districts · {row.projectCount} projects
                         </p>
                       </div>
@@ -1246,7 +1252,7 @@ export const ReportsPage: React.FC = () => {
                     sortValue: (row) => row.parcels,
                     exportValue: (row) => row.parcels,
                     render: (row) => (
-                      <span className="font-mono-num text-[#0B1524]">
+                      <span className="font-mono-num text-[#0B1524] dark:text-[#EDF1F5]">
                         {row.parcels.toLocaleString('en-IN')}
                       </span>
                     ),
@@ -1259,7 +1265,7 @@ export const ReportsPage: React.FC = () => {
                     sortValue: (row) => row.areaHa,
                     exportValue: (row) => Number(row.areaHa.toFixed(1)),
                     render: (row) => (
-                      <span className="font-mono-num text-[#0B1524]">{row.areaHa.toFixed(1)}</span>
+                      <span className="font-mono-num text-[#0B1524] dark:text-[#EDF1F5]">{row.areaHa.toFixed(1)}</span>
                     ),
                   },
                   {
@@ -1270,7 +1276,7 @@ export const ReportsPage: React.FC = () => {
                     sortValue: (row) => row.completionPct,
                     exportValue: (row) => `${row.completionPct.toFixed(1)}%`,
                     render: (row) => (
-                      <span className="font-mono-num font-semibold text-[#0F6B5C]">
+                      <span className="font-mono-num font-semibold text-[#0F6B5C] dark:text-[#4CC4AE]">
                         {row.completionPct.toFixed(1)}%
                       </span>
                     ),
@@ -1283,7 +1289,7 @@ export const ReportsPage: React.FC = () => {
                     sortValue: (row) => row.pendingVerif,
                     exportValue: (row) => row.pendingVerif,
                     render: (row) => (
-                      <span className="font-mono-num text-[#2563EB]">
+                      <span className="font-mono-num text-[#2563EB] dark:text-[#60A5FA]">
                         {row.pendingVerif.toLocaleString('en-IN')}
                       </span>
                     ),
@@ -1296,7 +1302,7 @@ export const ReportsPage: React.FC = () => {
                     sortValue: (row) => row.disbursedCr,
                     exportValue: (row) => Number(row.disbursedCr.toFixed(1)),
                     render: (row) => (
-                      <span className="font-mono-num font-semibold text-[#0F6B5C]">
+                      <span className="font-mono-num font-semibold text-[#0F6B5C] dark:text-[#4CC4AE]">
                         ₹{row.disbursedCr.toFixed(1)}
                       </span>
                     ),
@@ -1309,7 +1315,7 @@ export const ReportsPage: React.FC = () => {
                     sortValue: (row) => row.pendingCr,
                     exportValue: (row) => Number(row.pendingCr.toFixed(1)),
                     render: (row) => (
-                      <span className="font-mono-num text-[#B45309]">
+                      <span className="font-mono-num text-[#B45309] dark:text-[#FBBF24]">
                         ₹{row.pendingCr.toFixed(1)}
                       </span>
                     ),
@@ -1325,8 +1331,8 @@ export const ReportsPage: React.FC = () => {
                       <span
                         className={`font-mono-num ${
                           row.delayedProjects > 0
-                            ? 'font-semibold text-[#B91C1C]'
-                            : 'text-[#64748B]'
+                            ? 'font-semibold text-[#B91C1C] dark:text-[#F87171]'
+                            : 'text-[#64748B] dark:text-[#8C99AB]'
                         }`}
                       >
                         {row.delayedProjects}
@@ -1341,7 +1347,7 @@ export const ReportsPage: React.FC = () => {
                     sortValue: (row) => row.grvClosurePct,
                     exportValue: (row) => `${row.grvClosurePct.toFixed(1)}%`,
                     render: (row) => (
-                      <span className="font-mono-num text-[#0B1524]">
+                      <span className="font-mono-num text-[#0B1524] dark:text-[#EDF1F5]">
                         {row.grvClosurePct.toFixed(1)}%
                       </span>
                     ),

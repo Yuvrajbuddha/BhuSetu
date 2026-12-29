@@ -15,6 +15,7 @@ import grievancesRouter from './src/server/routes/grievances.ts';
 import notificationsRouter from './src/server/routes/notifications.ts';
 import usersRouter from './src/server/routes/users.ts';
 import auditRouter from './src/server/routes/audit.ts';
+import intelligenceRouter from './src/server/routes/intelligence.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -26,7 +27,7 @@ async function startServer() {
   const PORT = Number(process.env.PORT) || 3000;
   const HOST = '0.0.0.0';
 
-  app.use(express.json({ limit: '1mb' }));
+  app.use(express.json({ limit: '4mb' }));
 
   // Preserve existing BhuSetu portal auth & demo session endpoints
   app.use('/api/auth', (req, res) => {
@@ -37,6 +38,7 @@ async function startServer() {
   // Versioned PostgreSQL-backed REST API (/api/v1/*)
   const apiV1 = express.Router();
   apiV1.use('/health', healthRouter);
+  apiV1.use('/intelligence', intelligenceRouter);
   apiV1.use('/', geographyRouter);
   apiV1.use('/parcels', parcelsRouter);
   apiV1.use('/projects', projectsRouter);

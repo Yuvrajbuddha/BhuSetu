@@ -89,7 +89,7 @@ export const LandRecordsPage: React.FC = () => {
         sortValue: (p) => p.parcelCode,
         exportValue: (p) => p.parcelCode,
         render: (p) => (
-          <span className="font-mono-num text-[12px] font-medium text-[#0B1524] whitespace-nowrap">
+          <span className="font-mono-num text-[12px] font-medium text-[#0B1524] dark:text-[#EDF1F5] whitespace-nowrap">
             {p.parcelCode}
           </span>
         ),
@@ -102,8 +102,8 @@ export const LandRecordsPage: React.FC = () => {
         exportValue: (p) => p.ownerName,
         render: (p) => (
           <div className="min-w-[150px]">
-            <p className="font-medium text-[#0B1524] whitespace-nowrap">{p.ownerName}</p>
-            <p className="text-[11px] text-[#7A8594] whitespace-nowrap">
+            <p className="font-medium text-[#0B1524] dark:text-[#EDF1F5] whitespace-nowrap">{p.ownerName}</p>
+            <p className="text-[11px] text-[#7A8594] dark:text-[#7D8A9E] whitespace-nowrap">
               {p.village}, {p.district}
             </p>
           </div>
@@ -116,7 +116,7 @@ export const LandRecordsPage: React.FC = () => {
         sortValue: (p) => p.khasraNo,
         exportValue: (p) => `${p.khasraNo} / ${p.khataNo}`,
         render: (p) => (
-          <span className="font-mono-num text-[12px] text-[#526071] whitespace-nowrap">
+          <span className="font-mono-num text-[12px] text-[#526071] dark:text-[#97A3B4] whitespace-nowrap">
             {p.khasraNo} · {p.khataNo}
           </span>
         ),
@@ -128,7 +128,7 @@ export const LandRecordsPage: React.FC = () => {
         defaultHidden: true,
         sortValue: (p) => p.tehsil,
         exportValue: (p) => p.tehsil,
-        render: (p) => <span className="text-[#526071] whitespace-nowrap">{p.tehsil}</span>,
+        render: (p) => <span className="text-[#526071] dark:text-[#97A3B4] whitespace-nowrap">{p.tehsil}</span>,
       },
       {
         id: 'areaHectares',
@@ -138,7 +138,7 @@ export const LandRecordsPage: React.FC = () => {
         sortValue: (p) => p.areaHectares,
         exportValue: (p) => p.areaHectares,
         render: (p) => (
-          <span className="font-mono-num text-[#0B1524] whitespace-nowrap">
+          <span className="font-mono-num text-[#0B1524] dark:text-[#EDF1F5] whitespace-nowrap">
             {p.areaHectares.toFixed(2)}
           </span>
         ),
@@ -149,7 +149,7 @@ export const LandRecordsPage: React.FC = () => {
         sortable: true,
         sortValue: (p) => p.classification,
         exportValue: (p) => p.classification,
-        render: (p) => <span className="text-[#526071] whitespace-nowrap">{p.classification}</span>,
+        render: (p) => <span className="text-[#526071] dark:text-[#97A3B4] whitespace-nowrap">{p.classification}</span>,
       },
       {
         id: 'verificationStatus',
@@ -189,7 +189,7 @@ export const LandRecordsPage: React.FC = () => {
         sortValue: (p) => p.assessedAmountLakhs,
         exportValue: (p) => p.assessedAmountLakhs,
         render: (p) => (
-          <span className="font-mono-num text-[#0B1524] whitespace-nowrap">
+          <span className="font-mono-num text-[#0B1524] dark:text-[#EDF1F5] whitespace-nowrap">
             {p.assessedAmountLakhs > 0 ? formatINRFromLakhs(p.assessedAmountLakhs) : '—'}
           </span>
         ),
@@ -202,7 +202,7 @@ export const LandRecordsPage: React.FC = () => {
         sortValue: (p) => p.lastUpdated,
         exportValue: (p) => p.lastUpdated,
         render: (p) => (
-          <span className="font-mono-num text-[11.5px] text-[#64748B] whitespace-nowrap">
+          <span className="font-mono-num text-[11.5px] text-[#64748B] dark:text-[#8C99AB] whitespace-nowrap">
             {p.lastUpdated}
           </span>
         ),
@@ -306,7 +306,7 @@ export const LandRecordsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setAddOpen(true)}
-              className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#162336] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12.5px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px] hover:bg-[#162336] transition-colors whitespace-nowrap shrink-0"
             >
               <Plus className="w-3.5 h-3.5" />
               Add Parcel
@@ -329,7 +329,7 @@ export const LandRecordsPage: React.FC = () => {
               value={districtFilter}
               onChange={(e) => setDistrictFilter(e.target.value)}
               aria-label="Filter by district"
-              className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:outline-none focus:border-[#0F6B5C]"
+              className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] focus:outline-none focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
             >
               <option value="All">All Districts</option>
               {districts.map((d) => (
@@ -342,7 +342,7 @@ export const LandRecordsPage: React.FC = () => {
               value={classificationFilter}
               onChange={(e) => setClassificationFilter(e.target.value)}
               aria-label="Filter by land classification"
-              className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:outline-none focus:border-[#0F6B5C]"
+              className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] focus:outline-none focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
             >
               <option value="All">All Classifications</option>
               <option value="Agricultural">Agricultural</option>
@@ -355,7 +355,7 @@ export const LandRecordsPage: React.FC = () => {
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               aria-label="Filter by acquisition status"
-              className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:outline-none focus:border-[#0F6B5C]"
+              className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] focus:outline-none focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
             >
               <option value="All">All Statuses</option>
               {Object.keys(STATUS_COLORS).map((st) => (
@@ -394,7 +394,7 @@ export const LandRecordsPage: React.FC = () => {
       >
         {selectedParcel && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between pb-4 border-b border-[#0B1524]/8">
+            <div className="flex items-center justify-between pb-4 border-b border-[#0B1524]/8 dark:border-slate-200/9">
               <StatusBadge
                 label={selectedParcel.acquisitionStatus}
                 color={STATUS_COLORS[selectedParcel.acquisitionStatus].stroke}
@@ -402,7 +402,7 @@ export const LandRecordsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate(`/app/map?parcel=${selectedParcel.id}`)}
-                className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#0F6B5C] hover:text-[#0B5448]"
+                className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#0F6B5C] dark:text-[#4CC4AE] hover:text-[#0B5448] dark:hover:text-[#7DD3C4]"
               >
                 <MapIcon className="w-3.5 h-3.5" />
                 View on GIS Map
@@ -411,68 +411,68 @@ export const LandRecordsPage: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-4 text-[13px]">
               <div>
-                <p className="text-[11.5px] text-[#64748B]">State / District</p>
-                <p className="font-medium text-[#0B1524] mt-0.5">
+                <p className="text-[11.5px] text-[#64748B] dark:text-[#8C99AB]">State / District</p>
+                <p className="font-medium text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">
                   {selectedParcel.state}, {selectedParcel.district}
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] text-[#64748B]">Tehsil / Village</p>
-                <p className="font-medium text-[#0B1524] mt-0.5">
+                <p className="text-[11.5px] text-[#64748B] dark:text-[#8C99AB]">Tehsil / Village</p>
+                <p className="font-medium text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">
                   {selectedParcel.tehsil} · {selectedParcel.village}
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] text-[#64748B]">Survey Number</p>
-                <p className="font-mono-num font-medium text-[#0B1524] mt-0.5">
+                <p className="text-[11.5px] text-[#64748B] dark:text-[#8C99AB]">Survey Number</p>
+                <p className="font-mono-num font-medium text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">
                   {selectedParcel.surveyNo}
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] text-[#64748B]">Khasra / Khata</p>
-                <p className="font-mono-num font-medium text-[#0B1524] mt-0.5">
+                <p className="text-[11.5px] text-[#64748B] dark:text-[#8C99AB]">Khasra / Khata</p>
+                <p className="font-mono-num font-medium text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">
                   {selectedParcel.khasraNo} / {selectedParcel.khataNo}
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] text-[#64748B]">Total Area</p>
-                <p className="font-mono-num font-medium text-[#0B1524] mt-0.5">
+                <p className="text-[11.5px] text-[#64748B] dark:text-[#8C99AB]">Total Area</p>
+                <p className="font-mono-num font-medium text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">
                   {formatHectares(selectedParcel.areaHectares)} ({haToSqm(selectedParcel.areaHectares)} m²)
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] text-[#64748B]">Classification</p>
-                <p className="font-medium text-[#0B1524] mt-0.5">{selectedParcel.classification}</p>
+                <p className="text-[11.5px] text-[#64748B] dark:text-[#8C99AB]">Classification</p>
+                <p className="font-medium text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">{selectedParcel.classification}</p>
               </div>
               <div>
-                <p className="text-[11.5px] text-[#64748B]">Verification</p>
-                <p className="font-medium text-[#0B1524] mt-0.5">
+                <p className="text-[11.5px] text-[#64748B] dark:text-[#8C99AB]">Verification</p>
+                <p className="font-medium text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">
                   {selectedParcel.verificationStatus}
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] text-[#64748B]">Contact (Masked)</p>
-                <p className="font-mono-num font-medium text-[#0B1524] mt-0.5">
+                <p className="text-[11.5px] text-[#64748B] dark:text-[#8C99AB]">Contact (Masked)</p>
+                <p className="font-mono-num font-medium text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">
                   {selectedParcel.ownerPhoneMasked}
                 </p>
               </div>
             </div>
 
-            <div className="p-4 bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[6px] space-y-2 text-[13px]">
-              <p className="text-[11.5px] font-medium text-[#64748B]">
+            <div className="p-4 bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] space-y-2 text-[13px]">
+              <p className="text-[11.5px] font-medium text-[#64748B] dark:text-[#8C99AB]">
                 Illustrative Compensation Record (Demo)
               </p>
               <div className="flex justify-between">
-                <span className="text-[#526071]">Assessed Award</span>
-                <span className="font-mono-num font-semibold text-[#0B1524]">
+                <span className="text-[#526071] dark:text-[#97A3B4]">Assessed Award</span>
+                <span className="font-mono-num font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                   {selectedParcel.assessedAmountLakhs > 0
                     ? formatINRFromLakhs(selectedParcel.assessedAmountLakhs)
                     : 'Not Assessed'}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#526071]">Disbursed Amount</span>
-                <span className="font-mono-num font-semibold text-[#0F6B5C]">
+                <span className="text-[#526071] dark:text-[#97A3B4]">Disbursed Amount</span>
+                <span className="font-mono-num font-semibold text-[#0F6B5C] dark:text-[#4CC4AE]">
                   {formatINRFromLakhs(selectedParcel.disbursedAmountLakhs)}
                 </span>
               </div>
@@ -480,7 +480,7 @@ export const LandRecordsPage: React.FC = () => {
 
             {canManage && (
               <div>
-                <label className="block text-[12px] font-medium text-[#64748B] mb-1.5">
+                <label className="block text-[12px] font-medium text-[#64748B] dark:text-[#8C99AB] mb-1.5">
                   Update Acquisition Stage
                 </label>
                 <select
@@ -490,7 +490,7 @@ export const LandRecordsPage: React.FC = () => {
                     updateParcelStatus(selectedParcel.id, next);
                     setSelectedParcel({ ...selectedParcel, acquisitionStatus: next });
                   }}
-                  className="w-full h-9 px-3 text-[13px] border border-[#0B1524]/15 rounded-[4px] bg-white focus:border-[#0F6B5C]"
+                  className="w-full h-9 px-3 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-white dark:bg-[#111A26] focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
                 >
                   {Object.keys(STATUS_COLORS).map((st) => (
                     <option key={st} value={st}>
@@ -502,8 +502,8 @@ export const LandRecordsPage: React.FC = () => {
             )}
 
             <div>
-              <p className="text-[11.5px] text-[#64748B] mb-1">Remarks</p>
-              <p className="text-[13px] text-[#526071] leading-relaxed">{selectedParcel.remarks}</p>
+              <p className="text-[11.5px] text-[#64748B] dark:text-[#8C99AB] mb-1">Remarks</p>
+              <p className="text-[13px] text-[#526071] dark:text-[#97A3B4] leading-relaxed">{selectedParcel.remarks}</p>
             </div>
           </div>
         )}
@@ -519,23 +519,23 @@ export const LandRecordsPage: React.FC = () => {
         <form onSubmit={handleAddSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">District</label>
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">District</label>
               <select
                 value={form.district}
                 onChange={(e) => setForm((s) => ({ ...s, district: e.target.value }))}
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               >
                 <option value="Lucknow">Lucknow</option>
                 <option value="Gorakhpur">Gorakhpur</option>
               </select>
             </div>
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">Tehsil</label>
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">Tehsil</label>
               <input
                 type="text"
                 value={form.tehsil}
                 onChange={(e) => setForm((s) => ({ ...s, tehsil: e.target.value }))}
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
                 required
               />
             </div>
@@ -543,24 +543,24 @@ export const LandRecordsPage: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">Village</label>
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">Village</label>
               <input
                 type="text"
                 value={form.village}
                 onChange={(e) => setForm((s) => ({ ...s, village: e.target.value }))}
                 placeholder="e.g. Nigohan"
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
                 required
               />
             </div>
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">Owner Name</label>
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">Owner Name</label>
               <input
                 type="text"
                 value={form.ownerName}
                 onChange={(e) => setForm((s) => ({ ...s, ownerName: e.target.value }))}
                 placeholder="Full name"
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
                 required
               />
             </div>
@@ -568,42 +568,42 @@ export const LandRecordsPage: React.FC = () => {
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">Khasra No.</label>
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">Khasra No.</label>
               <input
                 type="text"
                 value={form.khasraNo}
                 onChange={(e) => setForm((s) => ({ ...s, khasraNo: e.target.value }))}
                 placeholder="142/1"
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
                 required
               />
             </div>
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">Khata No.</label>
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">Khata No.</label>
               <input
                 type="text"
                 value={form.khataNo}
                 onChange={(e) => setForm((s) => ({ ...s, khataNo: e.target.value }))}
                 placeholder="KH-05201"
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               />
             </div>
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">Area (ha)</label>
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">Area (ha)</label>
               <input
                 type="number"
                 step="0.01"
                 min="0.05"
                 value={form.areaHectares}
                 onChange={(e) => setForm((s) => ({ ...s, areaHectares: e.target.value }))}
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">
                 Classification
               </label>
               <select
@@ -611,7 +611,7 @@ export const LandRecordsPage: React.FC = () => {
                 onChange={(e) =>
                   setForm((s) => ({ ...s, classification: e.target.value as LandClassification }))
                 }
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               >
                 <option value="Agricultural">Agricultural</option>
                 <option value="Commercial">Commercial</option>
@@ -621,13 +621,13 @@ export const LandRecordsPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">
                 Acquisition Project
               </label>
               <select
                 value={form.projectId}
                 onChange={(e) => setForm((s) => ({ ...s, projectId: e.target.value }))}
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               >
                 {projects.map((pr) => (
                   <option key={pr.id} value={pr.id}>
@@ -642,13 +642,13 @@ export const LandRecordsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setAddOpen(false)}
-              className="px-4 py-2 text-[13px] font-medium text-[#475569] hover:text-[#0B1524] rounded-md"
+              className="px-4 py-2 text-[13px] font-medium text-[#475569] dark:text-[#9DA9B9] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] rounded-[4px]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338]"
+              className="px-5 py-2 text-[13px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px] hover:bg-[#152338]"
             >
               Save Parcel
             </button>

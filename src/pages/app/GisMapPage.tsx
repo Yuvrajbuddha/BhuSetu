@@ -21,6 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import { useBhuSetu } from '../../context/BhuSetuContext';
+import { useTheme } from '../../context/ThemeContext';
 import { AcquisitionStatus, LandParcel } from '../../types/bhusetu';
 import { STATUS_COLORS, formatHectares } from '../../utils/format';
 import {
@@ -59,6 +60,7 @@ export const GisMapPage: React.FC = () => {
     updateParcelStatus,
     pushToast,
   } = useBhuSetu();
+  const { isDark } = useTheme();
 
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -376,7 +378,11 @@ export const GisMapPage: React.FC = () => {
     }
 
     const cfg = BASEMAP_OPTIONS[basemap];
-    tileLayerRef.current = L.tileLayer(cfg.url, {
+    const resolvedUrl =
+      basemap === 'editorial' && isDark
+        ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+        : cfg.url;
+    tileLayerRef.current = L.tileLayer(resolvedUrl, {
       attribution: cfg.attribution,
       maxZoom: 19,
     }).addTo(map);
@@ -387,7 +393,7 @@ export const GisMapPage: React.FC = () => {
         opacity: 0.9,
       }).addTo(map);
     }
-  }, [basemap, showSatLabels]);
+  }, [basemap, showSatLabels, isDark]);
 
   // Corridor alignment overlay
   useEffect(() => {
@@ -396,12 +402,13 @@ export const GisMapPage: React.FC = () => {
     layer.clearLayers();
     if (!showCorridors) return;
 
+    const useLightStroke = basemap === 'satellite' || (basemap === 'editorial' && isDark);
     DEMO_CORRIDORS.forEach((corridor) => {
       if (districtFilter !== 'All' && corridor.district !== districtFilter) return;
       const line = L.polyline(corridor.path, {
-        color: basemap === 'satellite' ? '#FFFFFF' : '#334155',
+        color: useLightStroke ? '#E2E8F0' : '#334155',
         weight: 2,
-        opacity: basemap === 'satellite' ? 0.72 : 0.36,
+        opacity: useLightStroke ? 0.65 : 0.36,
         dashArray: '7 6',
       });
       line.bindTooltip(corridor.name, {
@@ -410,7 +417,7 @@ export const GisMapPage: React.FC = () => {
       });
       line.addTo(layer);
     });
-  }, [showCorridors, districtFilter, basemap]);
+  }, [showCorridors, districtFilter, basemap, isDark]);
 
   // Nearby proximity connector lines (when single parcel is selected)
   useEffect(() => {
@@ -419,9 +426,10 @@ export const GisMapPage: React.FC = () => {
     layer.clearLayers();
     if (!showNearbyLinks || !primaryParcel || selectedParcels.length > 1) return;
 
+    const useLightStroke = basemap === 'satellite' || (basemap === 'editorial' && isDark);
     nearbyParcels.forEach(({ parcel: np }) => {
       const connector = L.polyline([primaryParcel.center, np.center], {
-        color: basemap === 'satellite' ? '#7DD3C4' : '#0F6B5C',
+        color: useLightStroke ? '#7DD3C4' : '#0F6B5C',
         weight: 1.25,
         opacity: 0.55,
         dashArray: '3 5',
@@ -429,7 +437,7 @@ export const GisMapPage: React.FC = () => {
       });
       connector.addTo(layer);
     });
-  }, [showNearbyLinks, primaryParcel, selectedParcels.length, nearbyParcels, basemap]);
+  }, [showNearbyLinks, primaryParcel, selectedParcels.length, nearbyParcels, basemap, isDark]);
 
   // Draw parcel polygons with crisp distinct boundaries + selection double-stroke highlight
   useEffect(() => {
@@ -438,7 +446,7 @@ export const GisMapPage: React.FC = () => {
     layer.clearLayers();
     if (!showBoundaries) return;
 
-    const isDarkTiles = basemap === 'satellite';
+    const isDarkTiles = basemap === 'satellite' || (basemap === 'editorial' && isDark);
 
     filteredParcels.forEach((parcel) => {
       const catMeta = getParcelGisMeta(parcel.acquisitionStatus);
@@ -709,10 +717,10 @@ export const GisMapPage: React.FC = () => {
               : 'sm:max-w-[min(540px,calc(100%-252px))]'
           }`}
         >
-          <div className="flex items-center bg-white/95 backdrop-blur-md border border-[#0B1524]/12 rounded-[6px] shadow-[0_8px_24px_-10px_rgba(11,21,36,0.22)] h-10 px-1.5 gap-1">
+          <div className="flex items-center bg-white dark:bg-[#111A26] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[6px] shadow-[0_1px_4px_rgba(11,21,36,0.08)] h-10 px-1.5 gap-1">
             {/* Search input */}
             <div className="relative flex-1 min-w-[140px] flex items-center h-full">
-              <Search className="w-3.5 h-3.5 text-[#64748B] ml-2 mr-2 shrink-0 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-[#64748B] dark:text-[#8C99AB] ml-2 mr-2 shrink-0 pointer-events-none" />
               <input
                 type="text"
                 value={query}
@@ -721,14 +729,14 @@ export const GisMapPage: React.FC = () => {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search Khasra, village, or district…"
                 aria-label="Search Khasra number, village, or district"
-                className="w-full h-full text-[12.5px] bg-transparent text-[#0B1524] placeholder:text-[#8A94A3] focus:outline-none pr-6"
+                className="w-full h-full text-[12.5px] bg-transparent text-[#0B1524] dark:text-[#EDF1F5] placeholder:text-[#8A94A3] focus:outline-none pr-6"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
                   aria-label="Clear search"
-                  className="absolute right-1.5 text-[#7A8594] hover:text-[#0B1524] p-0.5"
+                  className="absolute right-1.5 text-[#7A8594] dark:text-[#7D8A9E] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] p-0.5"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -742,7 +750,7 @@ export const GisMapPage: React.FC = () => {
               value={districtFilter}
               onChange={(e) => setDistrictFilter(e.target.value as 'All' | 'Lucknow' | 'Gorakhpur')}
               aria-label="Filter by district"
-              className="hidden sm:block h-7 px-2 text-[12px] font-medium bg-transparent text-[#0B1524] rounded-[4px] hover:bg-[#F3F3F0] focus:outline-none cursor-pointer shrink-0"
+              className="hidden sm:block h-7 px-2 text-[12px] font-medium bg-transparent text-[#0B1524] dark:text-[#EDF1F5] rounded-[4px] hover:bg-[#F3F3F0] dark:hover:bg-[#1B293B] focus:outline-none cursor-pointer shrink-0"
             >
               <option value="Lucknow">Lucknow</option>
               <option value="Gorakhpur">Gorakhpur</option>
@@ -756,7 +764,7 @@ export const GisMapPage: React.FC = () => {
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value as 'All' | GisCategoryKey)}
               aria-label="Filter acquisition status"
-              className="hidden md:block h-7 px-2 text-[12px] font-medium bg-transparent text-[#0B1524] rounded-[4px] hover:bg-[#F3F3F0] focus:outline-none cursor-pointer shrink-0 max-w-[146px]"
+              className="hidden md:block h-7 px-2 text-[12px] font-medium bg-transparent text-[#0B1524] dark:text-[#EDF1F5] rounded-[4px] hover:bg-[#F3F3F0] dark:hover:bg-[#1B293B] focus:outline-none cursor-pointer shrink-0 max-w-[146px]"
             >
               <option value="All">All statuses ({districtScopedParcels.length})</option>
               {GIS_CATEGORIES.map((cat) => (
@@ -777,7 +785,7 @@ export const GisMapPage: React.FC = () => {
               className={`h-7 px-2 rounded-[4px] inline-flex items-center gap-1 text-[11.5px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                 multiSelectMode
                   ? 'bg-[#0F6B5C] text-white'
-                  : 'text-[#526071] hover:text-[#0B1524] hover:bg-[#F3F3F0]'
+                  : 'text-[#526071] dark:text-[#97A3B4] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] hover:bg-[#F3F3F0] dark:hover:bg-[#1B293B]'
               }`}
             >
               <CheckSquare className="w-3.5 h-3.5" />
@@ -790,7 +798,7 @@ export const GisMapPage: React.FC = () => {
                 onClick={resetFilters}
                 title="Reset filters"
                 aria-label="Reset filters"
-                className="h-7 w-7 rounded-[4px] inline-flex items-center justify-center text-[#64748B] hover:text-[#0B1524] hover:bg-[#F3F3F0] transition-colors shrink-0"
+                className="h-7 w-7 rounded-[4px] inline-flex items-center justify-center text-[#64748B] dark:text-[#8C99AB] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] hover:bg-[#F3F3F0] dark:hover:bg-[#1B293B] transition-colors shrink-0"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
@@ -803,7 +811,7 @@ export const GisMapPage: React.FC = () => {
               value={districtFilter}
               onChange={(e) => setDistrictFilter(e.target.value as 'All' | 'Lucknow' | 'Gorakhpur')}
               aria-label="Filter by district"
-              className="flex-1 h-8 px-2.5 text-[12px] font-medium bg-white/95 backdrop-blur-md border border-[#0B1524]/12 rounded-[6px] text-[#0B1524] shadow-sm"
+              className="flex-1 h-8 px-2.5 text-[12px] font-medium bg-white dark:bg-[#111A26] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[6px] text-[#0B1524] dark:text-[#EDF1F5] shadow-sm"
             >
               <option value="Lucknow">Lucknow</option>
               <option value="Gorakhpur">Gorakhpur</option>
@@ -813,7 +821,7 @@ export const GisMapPage: React.FC = () => {
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value as 'All' | GisCategoryKey)}
               aria-label="Filter acquisition status"
-              className="flex-1 h-8 px-2.5 text-[12px] font-medium bg-white/95 backdrop-blur-md border border-[#0B1524]/12 rounded-[6px] text-[#0B1524] shadow-sm"
+              className="flex-1 h-8 px-2.5 text-[12px] font-medium bg-white dark:bg-[#111A26] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[6px] text-[#0B1524] dark:text-[#EDF1F5] shadow-sm"
             >
               <option value="All">All statuses</option>
               {GIS_CATEGORIES.map((cat) => (
@@ -832,10 +840,10 @@ export const GisMapPage: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.12 }}
-                className="bg-white border border-[#0B1524]/12 rounded-[6px] shadow-[0_14px_32px_-10px_rgba(11,21,36,0.22)] max-h-[300px] overflow-y-auto divide-y divide-[#0B1524]/6"
+                className="bg-white dark:bg-[#111A26] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[6px] shadow-[0_14px_32px_-10px_rgba(11,21,36,0.22)] max-h-[300px] overflow-y-auto divide-y divide-[#0B1524]/6 dark:divide-slate-200/8"
               >
                 {searchMatches.length === 0 ? (
-                  <p className="px-3.5 py-3 text-[12px] text-[#64748B]">
+                  <p className="px-3.5 py-3 text-[12px] text-[#64748B] dark:text-[#8C99AB]">
                     No parcels match &ldquo;{query}&rdquo;.
                   </p>
                 ) : (
@@ -845,7 +853,7 @@ export const GisMapPage: React.FC = () => {
                     return (
                       <div
                         key={p.id}
-                        className="flex items-center justify-between gap-2 px-3 py-2 hover:bg-[#F7F7F4] transition-colors"
+                        className="flex items-center justify-between gap-2 px-3 py-2 hover:bg-[#F7F7F4] dark:hover:bg-[#182536] transition-colors"
                       >
                         <button
                           type="button"
@@ -856,11 +864,11 @@ export const GisMapPage: React.FC = () => {
                           }}
                           className="min-w-0 flex-1 text-left"
                         >
-                          <p className="text-[12px] font-semibold text-[#0B1524] truncate">
+                          <p className="text-[12px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] truncate">
                             <span className="font-mono-num">Khasra {p.khasraNo}</span>
-                            <span className="text-[#7A8594] font-normal"> · {p.parcelCode}</span>
+                            <span className="text-[#7A8594] dark:text-[#7D8A9E] font-normal"> · {p.parcelCode}</span>
                           </p>
-                          <p className="text-[11px] text-[#64748B] truncate">
+                          <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] truncate">
                             {p.village}, {p.district} — {p.ownerName}
                           </p>
                         </button>
@@ -884,7 +892,7 @@ export const GisMapPage: React.FC = () => {
                           className={`h-6 w-6 rounded-[4px] inline-flex items-center justify-center shrink-0 transition-colors ${
                             isPicked
                               ? 'bg-[#0F6B5C] text-white'
-                              : 'border border-[#0B1524]/12 text-[#64748B] hover:text-[#0F6B5C] hover:border-[#0F6B5C]'
+                              : 'border border-[#0B1524]/12 dark:border-slate-200/14 text-[#64748B] dark:text-[#8C99AB] hover:text-[#0F6B5C] dark:hover:text-[#5CD0BA] hover:border-[#0F6B5C] dark:hover:border-[#2EA68F]'
                           }`}
                         >
                           <Plus className="w-3 h-3" />
@@ -905,10 +913,10 @@ export const GisMapPage: React.FC = () => {
               type="button"
               onClick={() => setLayerPanelOpen((v) => !v)}
               aria-expanded={layerPanelOpen}
-              className={`inline-flex items-center gap-1.5 h-9 px-3 text-[12px] font-medium rounded-[6px] border shadow-[0_6px_20px_-8px_rgba(11,21,36,0.2)] transition-colors whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 h-9 px-3 text-[12px] font-medium rounded-[6px] border shadow-[0_1px_4px_rgba(11,21,36,0.08)] transition-colors whitespace-nowrap ${
                 layerPanelOpen
-                  ? 'bg-[#0B1524] text-white border-[#0B1524]'
-                  : 'bg-white/95 backdrop-blur-md text-[#0B1524] border-[#0B1524]/12 hover:bg-white'
+                  ? 'bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] border-[#0B1524] dark:border-[#4CC4AE]'
+                  : 'bg-white dark:bg-[#111A26] text-[#0B1524] dark:text-[#EDF1F5] border-[#0B1524]/12 dark:border-slate-200/14 hover:bg-white dark:hover:bg-[#1B293B]'
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
@@ -922,18 +930,18 @@ export const GisMapPage: React.FC = () => {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 3 }}
                   transition={{ duration: 0.13 }}
-                  className="absolute right-0 top-full mt-2 w-[264px] bg-white border border-[#0B1524]/12 rounded-[6px] shadow-[0_16px_38px_-12px_rgba(11,21,36,0.24)] p-3.5 space-y-3.5 z-[500]"
+                  className="absolute right-0 top-full mt-2 w-[264px] bg-white dark:bg-[#111A26] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[6px] shadow-[0_16px_38px_-12px_rgba(11,21,36,0.24)] p-3.5 space-y-3.5 z-[500]"
                 >
-                  <div className="flex items-center justify-between pb-2 border-b border-[#0B1524]/8">
-                    <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#0B1524]">
-                      <SlidersHorizontal className="w-3.5 h-3.5 text-[#0F6B5C]" />
+                  <div className="flex items-center justify-between pb-2 border-b border-[#0B1524]/8 dark:border-slate-200/9">
+                    <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
+                      <SlidersHorizontal className="w-3.5 h-3.5 text-[#0F6B5C] dark:text-[#4CC4AE]" />
                       Map layers &amp; style
                     </span>
                     <button
                       type="button"
                       onClick={() => setLayerPanelOpen(false)}
                       aria-label="Close layers"
-                      className="text-[#64748B] hover:text-[#0B1524]"
+                      className="text-[#64748B] dark:text-[#8C99AB] hover:text-[#0B1524] dark:hover:text-[#EDF1F5]"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -941,7 +949,7 @@ export const GisMapPage: React.FC = () => {
 
                   {/* Base map */}
                   <div className="space-y-1.5">
-                    <p className="text-[11px] font-semibold text-[#64748B]">Base map</p>
+                    <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#8C99AB]">Base map</p>
                     <div className="grid grid-cols-1 gap-1">
                       {(['editorial', 'osm', 'satellite'] as MapBasemapId[]).map((id) => (
                         <button
@@ -950,8 +958,8 @@ export const GisMapPage: React.FC = () => {
                           onClick={() => handleSelectBasemap(id)}
                           className={`text-left px-2.5 py-1.5 text-[12px] font-medium rounded-[4px] border transition-colors ${
                             basemap === id
-                              ? 'bg-[#EFF5F3] border-[#0F6B5C]/40 text-[#0B5448]'
-                              : 'bg-white border-[#0B1524]/8 text-[#334155] hover:bg-[#F8F8F6]'
+                              ? 'bg-[#EFF5F3] dark:bg-[#132926] border-[#0F6B5C]/40 text-[#0B5448] dark:text-[#5CD0BA]'
+                              : 'bg-white dark:bg-[#111A26] border-[#0B1524]/8 dark:border-slate-200/9 text-[#334155] dark:text-[#C5D0DD] hover:bg-[#F8F8F6] dark:hover:bg-[#162231]'
                           }`}
                         >
                           {BASEMAP_OPTIONS[id].label}
@@ -961,8 +969,8 @@ export const GisMapPage: React.FC = () => {
                   </div>
 
                   {/* Overlays */}
-                  <div className="space-y-2 pt-2.5 border-t border-[#0B1524]/8 text-[12px] text-[#334155]">
-                    <p className="text-[11px] font-semibold text-[#64748B]">Overlays</p>
+                  <div className="space-y-2 pt-2.5 border-t border-[#0B1524]/8 dark:border-slate-200/9 text-[12px] text-[#334155] dark:text-[#C5D0DD]">
+                    <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#8C99AB]">Overlays</p>
                     <label className="flex items-center justify-between cursor-pointer">
                       <span>Parcel boundaries</span>
                       <input
@@ -1013,16 +1021,16 @@ export const GisMapPage: React.FC = () => {
                   </div>
 
                   {/* Coloring */}
-                  <div className="space-y-1.5 pt-2.5 border-t border-[#0B1524]/8">
-                    <p className="text-[11px] font-semibold text-[#64748B]">Polygon coloring</p>
-                    <div className="grid grid-cols-2 gap-1 p-0.5 bg-[#F3F3F0] rounded-[4px]">
+                  <div className="space-y-1.5 pt-2.5 border-t border-[#0B1524]/8 dark:border-slate-200/9">
+                    <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#8C99AB]">Polygon coloring</p>
+                    <div className="grid grid-cols-2 gap-1 p-0.5 bg-[#F3F3F0] dark:bg-[#182536] rounded-[4px]">
                       <button
                         type="button"
                         onClick={() => setColorMode('category')}
                         className={`py-1 text-[11.5px] font-medium rounded-[3px] transition-colors ${
                           colorMode === 'category'
-                            ? 'bg-white text-[#0B1524]'
-                            : 'text-[#64748B] hover:text-[#0B1524]'
+                            ? 'bg-white dark:bg-[#111A26] text-[#0B1524] dark:text-[#EDF1F5]'
+                            : 'text-[#64748B] dark:text-[#8C99AB] hover:text-[#0B1524] dark:hover:text-[#EDF1F5]'
                         }`}
                       >
                         5 Categories
@@ -1032,8 +1040,8 @@ export const GisMapPage: React.FC = () => {
                         onClick={() => setColorMode('workflow')}
                         className={`py-1 text-[11.5px] font-medium rounded-[3px] transition-colors ${
                           colorMode === 'workflow'
-                            ? 'bg-white text-[#0B1524]'
-                            : 'text-[#64748B] hover:text-[#0B1524]'
+                            ? 'bg-white dark:bg-[#111A26] text-[#0B1524] dark:text-[#EDF1F5]'
+                            : 'text-[#64748B] dark:text-[#8C99AB] hover:text-[#0B1524] dark:hover:text-[#EDF1F5]'
                         }`}
                       >
                         8 Stages
@@ -1042,10 +1050,10 @@ export const GisMapPage: React.FC = () => {
                   </div>
 
                   {/* Fill opacity */}
-                  <div className="space-y-1 pt-2.5 border-t border-[#0B1524]/8">
-                    <div className="flex justify-between text-[11.5px] text-[#526071]">
+                  <div className="space-y-1 pt-2.5 border-t border-[#0B1524]/8 dark:border-slate-200/9">
+                    <div className="flex justify-between text-[11.5px] text-[#526071] dark:text-[#97A3B4]">
                       <span>Fill opacity</span>
-                      <span className="font-mono-num font-medium text-[#0B1524]">
+                      <span className="font-mono-num font-medium text-[#0B1524] dark:text-[#EDF1F5]">
                         {Math.round(fillOpacity * 100)}%
                       </span>
                     </div>
@@ -1061,16 +1069,16 @@ export const GisMapPage: React.FC = () => {
                   </div>
 
                   {/* Export visible */}
-                  <div className="pt-2.5 border-t border-[#0B1524]/8">
+                  <div className="pt-2.5 border-t border-[#0B1524]/8 dark:border-slate-200/9">
                     <button
                       type="button"
                       onClick={() => {
                         handleExport(filteredParcels);
                         setLayerPanelOpen(false);
                       }}
-                      className="w-full h-8 inline-flex items-center justify-center gap-1.5 text-[12px] font-medium bg-[#F6F6F4] hover:bg-[#ECECE8] text-[#0B1524] rounded-[4px] transition-colors"
+                      className="w-full h-8 inline-flex items-center justify-center gap-1.5 text-[12px] font-medium bg-[#F6F6F4] dark:bg-[#162231] hover:bg-[#ECECE8] dark:hover:bg-[#223349] text-[#0B1524] dark:text-[#EDF1F5] rounded-[4px] transition-colors"
                     >
-                      <Download className="w-3.5 h-3.5 text-[#0F6B5C]" />
+                      <Download className="w-3.5 h-3.5 text-[#0F6B5C] dark:text-[#4CC4AE]" />
                       Export visible GeoJSON
                     </button>
                   </div>
@@ -1084,12 +1092,12 @@ export const GisMapPage: React.FC = () => {
             onClick={toggleFullscreen}
             title={inFullscreen ? 'Exit fullscreen' : 'Fullscreen map'}
             aria-label={inFullscreen ? 'Exit fullscreen' : 'Fullscreen map'}
-            className="inline-flex items-center justify-center h-9 w-9 bg-white/95 backdrop-blur-md border border-[#0B1524]/12 rounded-[6px] text-[#0B1524] shadow-[0_6px_20px_-8px_rgba(11,21,36,0.2)] hover:bg-white transition-colors"
+            className="inline-flex items-center justify-center h-9 w-9 bg-white dark:bg-[#111A26] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[6px] text-[#0B1524] dark:text-[#EDF1F5] shadow-[0_1px_4px_rgba(11,21,36,0.08)] hover:bg-white dark:hover:bg-[#1B293B] transition-colors"
           >
             {inFullscreen ? (
-              <Minimize2 className="w-4 h-4 text-[#0F6B5C]" />
+              <Minimize2 className="w-4 h-4 text-[#0F6B5C] dark:text-[#4CC4AE]" />
             ) : (
-              <Maximize2 className="w-4 h-4 text-[#0B1524]" />
+              <Maximize2 className="w-4 h-4 text-[#0B1524] dark:text-[#EDF1F5]" />
             )}
           </button>
 
@@ -1099,9 +1107,9 @@ export const GisMapPage: React.FC = () => {
               onClick={() => setPanelOpen(true)}
               title="Open parcel details panel"
               aria-label="Open parcel details panel"
-              className="hidden lg:inline-flex items-center gap-1.5 h-9 px-3 bg-white/95 backdrop-blur-md border border-[#0B1524]/12 rounded-[6px] text-[12px] font-medium text-[#0B1524] shadow-[0_6px_20px_-8px_rgba(11,21,36,0.2)] hover:bg-white transition-colors whitespace-nowrap"
+              className="hidden lg:inline-flex items-center gap-1.5 h-9 px-3 bg-white dark:bg-[#111A26] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[6px] text-[12px] font-medium text-[#0B1524] dark:text-[#EDF1F5] shadow-[0_1px_4px_rgba(11,21,36,0.08)] hover:bg-white dark:hover:bg-[#1B293B] transition-colors whitespace-nowrap"
             >
-              <PanelRightOpen className="w-3.5 h-3.5 text-[#0F6B5C]" />
+              <PanelRightOpen className="w-3.5 h-3.5 text-[#0F6B5C] dark:text-[#4CC4AE]" />
               <span>Details</span>
             </button>
           )}
@@ -1109,13 +1117,13 @@ export const GisMapPage: React.FC = () => {
 
         {/* BOTTOM-RIGHT: Clean Stacked Zoom & Fit Controls */}
         <div className="absolute bottom-8 right-3 z-[450] flex flex-col gap-1.5">
-          <div className="flex flex-col bg-white/95 backdrop-blur-md border border-[#0B1524]/12 rounded-[6px] shadow-[0_6px_20px_-8px_rgba(11,21,36,0.2)] overflow-hidden">
+          <div className="flex flex-col bg-white dark:bg-[#111A26] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[6px] shadow-[0_1px_4px_rgba(11,21,36,0.08)] overflow-hidden">
             <button
               type="button"
               onClick={() => mapRef.current?.zoomIn()}
               title="Zoom in"
               aria-label="Zoom in"
-              className="w-8 h-8 flex items-center justify-center text-[#0B1524] hover:bg-[#F3F3F0] border-b border-[#0B1524]/8 transition-colors"
+              className="w-8 h-8 flex items-center justify-center text-[#0B1524] dark:text-[#EDF1F5] hover:bg-[#F3F3F0] dark:hover:bg-[#1B293B] border-b border-[#0B1524]/8 dark:border-slate-200/9 transition-colors"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -1124,7 +1132,7 @@ export const GisMapPage: React.FC = () => {
               onClick={() => mapRef.current?.zoomOut()}
               title="Zoom out"
               aria-label="Zoom out"
-              className="w-8 h-8 flex items-center justify-center text-[#0B1524] hover:bg-[#F3F3F0] border-b border-[#0B1524]/8 transition-colors"
+              className="w-8 h-8 flex items-center justify-center text-[#0B1524] dark:text-[#EDF1F5] hover:bg-[#F3F3F0] dark:hover:bg-[#1B293B] border-b border-[#0B1524]/8 dark:border-slate-200/9 transition-colors"
             >
               <Minus className="w-4 h-4" />
             </button>
@@ -1133,35 +1141,35 @@ export const GisMapPage: React.FC = () => {
               onClick={handleResetView}
               title="Fit visible parcels"
               aria-label="Fit visible parcels"
-              className="w-8 h-8 flex items-center justify-center text-[#0F6B5C] hover:bg-[#F3F3F0] transition-colors"
+              className="w-8 h-8 flex items-center justify-center text-[#0F6B5C] dark:text-[#4CC4AE] hover:bg-[#F3F3F0] dark:hover:bg-[#1B293B] transition-colors"
             >
               <Crosshair className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className="w-8 py-0.5 text-center text-[10px] font-mono-num font-medium text-[#526071] bg-white/90 backdrop-blur-sm border border-[#0B1524]/10 rounded-[4px]">
+          <div className="w-8 py-0.5 text-center text-[10px] font-mono-num font-medium text-[#526071] dark:text-[#97A3B4] bg-white dark:bg-[#111A26] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[4px]">
             Z{zoomLevel}
           </div>
         </div>
 
         {/* BOTTOM-LEFT: Elegant Collapsible Map Legend & Live Coordinates */}
         <div className="hidden sm:flex flex-col items-start gap-1.5 absolute bottom-6 left-3 z-[450]">
-          <div className="bg-white/95 backdrop-blur-md border border-[#0B1524]/12 rounded-[6px] shadow-[0_6px_20px_-8px_rgba(11,21,36,0.18)] overflow-hidden min-w-[206px]">
+          <div className="bg-white dark:bg-[#111A26] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[6px] shadow-[0_1px_4px_rgba(11,21,36,0.08)] overflow-hidden min-w-[206px]">
             <button
               type="button"
               onClick={() => setLegendExpanded((v) => !v)}
               aria-expanded={legendExpanded}
-              className="w-full px-3 py-2 flex items-center justify-between gap-4 text-[11.5px] font-semibold text-[#0B1524] hover:bg-[#F8F8F6] transition-colors"
+              className="w-full px-3 py-2 flex items-center justify-between gap-4 text-[11.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] hover:bg-[#F8F8F6] dark:hover:bg-[#162231] transition-colors"
             >
               <span>{colorMode === 'category' ? 'Parcel legend' : 'Workflow stages'}</span>
               {legendExpanded ? (
-                <ChevronDown className="w-3.5 h-3.5 text-[#64748B]" />
+                <ChevronDown className="w-3.5 h-3.5 text-[#64748B] dark:text-[#8C99AB]" />
               ) : (
-                <ChevronUp className="w-3.5 h-3.5 text-[#64748B]" />
+                <ChevronUp className="w-3.5 h-3.5 text-[#64748B] dark:text-[#8C99AB]" />
               )}
             </button>
 
             {legendExpanded && (
-              <div className="px-2.5 pb-2.5 pt-1 border-t border-[#0B1524]/7 space-y-0.5">
+              <div className="px-2.5 pb-2.5 pt-1 border-t border-[#0B1524]/7 dark:border-slate-200/9 space-y-0.5">
                 {colorMode === 'category' ? (
                   GIS_CATEGORIES.map((cat) => {
                     const active = categoryFilter === cat.key;
@@ -1172,7 +1180,7 @@ export const GisMapPage: React.FC = () => {
                         type="button"
                         onClick={() => setCategoryFilter(active ? 'All' : cat.key)}
                         className={`w-full px-1.5 py-1 rounded-[4px] flex items-center justify-between gap-3 text-[11.5px] transition-colors ${
-                          active ? 'bg-[#F1F1EE] font-semibold text-[#0B1524]' : 'hover:bg-[#F8F8F6] text-[#334155]'
+                          active ? 'bg-[#F1F1EE] dark:bg-[#1B293B] font-semibold text-[#0B1524] dark:text-[#EDF1F5]' : 'hover:bg-[#F8F8F6] dark:hover:bg-[#162231] text-[#334155] dark:text-[#C5D0DD]'
                         } ${dimmed ? 'opacity-45 hover:opacity-85' : ''}`}
                       >
                         <span className="inline-flex items-center gap-2">
@@ -1182,14 +1190,14 @@ export const GisMapPage: React.FC = () => {
                           />
                           <span>{cat.shortLabel}</span>
                         </span>
-                        <span className="font-mono-num text-[11px] text-[#64748B]">
+                        <span className="font-mono-num text-[11px] text-[#64748B] dark:text-[#8C99AB]">
                           {categoryCounts[cat.key]}
                         </span>
                       </button>
                     );
                   })
                 ) : (
-                  <div className="space-y-1 px-1 py-0.5 text-[11px] text-[#334155]">
+                  <div className="space-y-1 px-1 py-0.5 text-[11px] text-[#334155] dark:text-[#C5D0DD]">
                     {ALL_STATUSES.map((st) => (
                       <div key={st} className="flex items-center gap-2">
                         <span
@@ -1204,14 +1212,14 @@ export const GisMapPage: React.FC = () => {
                     ))}
                   </div>
                 )}
-                <p className="px-1.5 pt-1.5 mt-1 border-t border-[#0B1524]/6 text-[10px] text-[#7A8594]">
+                <p className="px-1.5 pt-1.5 mt-1 border-t border-[#0B1524]/6 dark:border-slate-200/8 text-[10px] text-[#7A8594] dark:text-[#7D8A9E]">
                   Illustrative demo data · not official records
                 </p>
               </div>
             )}
           </div>
 
-          <div className="px-2.5 py-1 bg-white/90 backdrop-blur-sm border border-[#0B1524]/10 rounded-[4px] flex items-center gap-2.5 text-[10.5px] font-mono-num text-[#526071]">
+          <div className="px-2.5 py-1 bg-white dark:bg-[#111A26] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[4px] flex items-center gap-2.5 text-[10.5px] font-mono-num text-[#526071] dark:text-[#97A3B4]">
             <span>
               {cursorCoords
                 ? `${cursorCoords[0].toFixed(4)}°N, ${cursorCoords[1].toFixed(4)}°E`
@@ -1220,7 +1228,7 @@ export const GisMapPage: React.FC = () => {
             <span className="text-[#CBD5E1]" aria-hidden="true">
               |
             </span>
-            <span className="font-sans text-[#64748B]">
+            <span className="font-sans text-[#64748B] dark:text-[#8C99AB]">
               {BASEMAP_OPTIONS[basemap].shortLabel}
             </span>
           </div>
@@ -1234,7 +1242,7 @@ export const GisMapPage: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 10 }}
               transition={{ duration: 0.16 }}
-              className="hidden sm:flex absolute bottom-6 left-1/2 -translate-x-1/2 z-[460] items-center gap-3 px-3.5 h-10 bg-[#0B1524] text-white rounded-[6px] shadow-[0_12px_30px_-8px_rgba(11,21,36,0.4)] text-[12px] whitespace-nowrap"
+              className="hidden sm:flex absolute bottom-6 left-1/2 -translate-x-1/2 z-[460] items-center gap-3 px-3.5 h-10 bg-[#0B1524] dark:bg-[#162231] border dark:border-slate-200/16 text-white rounded-[6px] shadow-[0_12px_30px_-8px_rgba(11,21,36,0.4)] text-[12px] whitespace-nowrap"
             >
               <span className="font-medium tabular-nums">
                 {selectedParcels.length} selected{' '}
@@ -1274,7 +1282,7 @@ export const GisMapPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setMobileSheetOpen(true)}
-            className="lg:hidden absolute bottom-4 left-3 right-14 z-[460] flex items-center justify-between gap-3 px-3.5 py-2.5 bg-[#0B1524] text-white rounded-[6px] shadow-[0_10px_28px_rgba(11,21,36,0.32)]"
+            className="lg:hidden absolute bottom-4 left-3 right-14 z-[460] flex items-center justify-between gap-3 px-3.5 py-2.5 bg-[#0B1524] dark:bg-[#162231] border dark:border-slate-200/16 text-white rounded-[6px] shadow-[0_10px_28px_rgba(11,21,36,0.32)]"
           >
             <div className="min-w-0 text-left">
               <p className="font-mono-num text-[10.5px] text-[#7DD3C4] truncate">
@@ -1303,7 +1311,7 @@ export const GisMapPage: React.FC = () => {
             animate={{ width: 356, opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="hidden lg:flex flex-col shrink-0 h-full bg-white border-l border-[#0B1524]/10 overflow-hidden z-[470]"
+            className="hidden lg:flex flex-col shrink-0 h-full bg-white dark:bg-[#111A26] border-l border-[#0B1524]/9 dark:border-slate-200/10 overflow-hidden z-[470]"
           >
             <div className="w-[356px] h-full flex flex-col">
               {primaryParcel ? (
@@ -1337,28 +1345,28 @@ export const GisMapPage: React.FC = () => {
                   onZoomToSelection={zoomToSelection}
                 />
               ) : (
-                <div className="flex flex-col h-full bg-white">
-                  <div className="px-4 py-3 border-b border-[#0B1524]/8 flex items-center justify-between bg-[#FBFBFA]">
-                    <span className="text-[12.5px] font-semibold text-[#0B1524]">
+                <div className="flex flex-col h-full bg-white dark:bg-[#111A26]">
+                  <div className="px-4 py-3 border-b border-[#0B1524]/8 dark:border-slate-200/9 flex items-center justify-between bg-[#FBFBFA] dark:bg-[#141F2E]">
+                    <span className="text-[12.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                       Parcel Inspector
                     </span>
                     <button
                       type="button"
                       onClick={() => setPanelOpen(false)}
                       aria-label="Collapse panel"
-                      className="p-1.5 rounded-[4px] text-[#64748B] hover:text-[#0B1524] hover:bg-[#ECECE8]"
+                      className="p-1.5 rounded-[4px] text-[#64748B] dark:text-[#8C99AB] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] hover:bg-[#ECECE8] dark:hover:bg-[#223349]"
                     >
                       <X className="w-4 h-4" />
                     </button>
                   </div>
                   <div className="flex-1 p-8 flex flex-col items-center justify-center text-center">
-                    <div className="w-10 h-10 rounded-[6px] bg-[#F3F3F0] flex items-center justify-center mb-3">
-                      <MapPin className="w-4 h-4 text-[#0F6B5C]" />
+                    <div className="w-10 h-10 rounded-[6px] bg-[#F3F3F0] dark:bg-[#182536] flex items-center justify-center mb-3">
+                      <MapPin className="w-4 h-4 text-[#0F6B5C] dark:text-[#4CC4AE]" />
                     </div>
-                    <h3 className="font-display text-[15px] font-bold text-[#0B1524]">
+                    <h3 className="font-display text-[15px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                       Select a parcel
                     </h3>
-                    <p className="text-[12.5px] text-[#64748B] mt-1.5 max-w-[240px] leading-relaxed">
+                    <p className="text-[12.5px] text-[#64748B] dark:text-[#8C99AB] mt-1.5 max-w-[240px] leading-relaxed">
                       Click any boundary on the map to view Khasra records, ownership, acquisition
                       stage, and nearby parcels. Hold Shift or toggle Select to pick multiple.
                     </p>
@@ -1390,9 +1398,9 @@ export const GisMapPage: React.FC = () => {
               role="dialog"
               aria-modal="true"
               aria-label="Parcel details"
-              className="relative z-10 w-full h-[80vh] bg-white rounded-t-[10px] border-t border-[#0B1524]/12 shadow-[0_-12px_36px_rgba(11,21,36,0.22)] overflow-hidden flex flex-col"
+              className="relative z-10 w-full h-[80vh] bg-white dark:bg-[#111A26] rounded-t-[10px] border-t border-[#0B1524]/12 dark:border-slate-200/14 shadow-[0_-12px_36px_rgba(11,21,36,0.22)] overflow-hidden flex flex-col"
             >
-              <div className="pt-2 pb-1 flex justify-center bg-[#FBFBFA] shrink-0">
+              <div className="pt-2 pb-1 flex justify-center bg-[#FBFBFA] dark:bg-[#141F2E] shrink-0">
                 <span className="w-9 h-1 rounded-full bg-[#CBD5E1]" aria-hidden="true" />
               </div>
               <div className="flex-1 min-h-0">

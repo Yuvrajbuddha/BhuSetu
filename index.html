@@ -16,11 +16,20 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&family=Public+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('bhusetu_theme');
+          if (saved === 'dark') document.documentElement.classList.add('dark');
+          else document.documentElement.classList.remove('dark');
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#FAF9F6] text-[#0B1524] antialiased selection:bg-[#0F6B5C]/15 selection:text-[#0B1524]">
+  <body class="bg-[#F8F8F6] dark:bg-[#0C1219] text-[#1F2733] dark:text-[#CBD5E1] antialiased selection:bg-[#0F6B5C]/15 dark:selection:bg-[#2EA68F]/25 selection:text-[#0B1524] dark:selection:text-[#EDF1F5]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

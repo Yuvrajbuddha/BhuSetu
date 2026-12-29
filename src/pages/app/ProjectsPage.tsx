@@ -127,7 +127,7 @@ export const ProjectsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#162336] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12.5px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px] hover:bg-[#162336] transition-colors whitespace-nowrap shrink-0"
             >
               <Plus className="w-3.5 h-3.5" />
               New Project
@@ -137,56 +137,56 @@ export const ProjectsPage: React.FC = () => {
       />
 
       {/* Unified Hairline Portfolio Strip */}
-      <div className="bg-white border border-[#0B1524]/8 rounded-[6px] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#0B1524]/8 overflow-hidden">
+      <div className="bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#0B1524]/8 dark:divide-slate-200/9 overflow-hidden">
         <div className="p-4">
-          <p className="text-[11.5px] font-medium text-[#64748B]">Total Projects</p>
-          <p className="font-mono-num text-[22px] font-semibold text-[#0B1524] mt-1 tracking-tight">
+          <p className="text-[11.5px] font-medium text-[#64748B] dark:text-[#8C99AB]">Total Projects</p>
+          <p className="font-mono-num text-[22px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mt-1 tracking-tight">
             {projects.length}
           </p>
-          <p className="text-[11px] text-[#7A8594] mt-0.5">12 mandatory stages</p>
+          <p className="text-[11px] text-[#7A8594] dark:text-[#7D8A9E] mt-0.5">12 mandatory stages</p>
         </div>
         <div className="p-4">
-          <p className="text-[11.5px] font-medium text-[#64748B]">Pending Approvals</p>
+          <p className="text-[11.5px] font-medium text-[#64748B] dark:text-[#8C99AB]">Pending Approvals</p>
           <p
             className={`font-mono-num text-[22px] font-semibold mt-1 tracking-tight ${
-              portfolioStats.pendingApprovals > 0 ? 'text-[#B45309]' : 'text-[#0B1524]'
+              portfolioStats.pendingApprovals > 0 ? 'text-[#B45309] dark:text-[#FBBF24]' : 'text-[#0B1524] dark:text-[#EDF1F5]'
             }`}
           >
             {portfolioStats.pendingApprovals}
           </p>
-          <p className="text-[11px] text-[#7A8594] mt-0.5">Awaiting sign-off</p>
+          <p className="text-[11px] text-[#7A8594] dark:text-[#7D8A9E] mt-0.5">Awaiting sign-off</p>
         </div>
         <div className="p-4">
-          <p className="text-[11.5px] font-medium text-[#64748B]">Overdue Milestones</p>
+          <p className="text-[11.5px] font-medium text-[#64748B] dark:text-[#8C99AB]">Overdue Milestones</p>
           <p
             className={`font-mono-num text-[22px] font-semibold mt-1 tracking-tight ${
-              portfolioStats.overdueCount > 0 ? 'text-[#B91C1C]' : 'text-[#0F6B5C]'
+              portfolioStats.overdueCount > 0 ? 'text-[#B91C1C] dark:text-[#F87171]' : 'text-[#0F6B5C] dark:text-[#4CC4AE]'
             }`}
           >
             {portfolioStats.overdueCount}
           </p>
-          <p className="text-[11px] text-[#7A8594] mt-0.5">Past target due date</p>
+          <p className="text-[11px] text-[#7A8594] dark:text-[#7D8A9E] mt-0.5">Past target due date</p>
         </div>
         <div className="p-4">
-          <p className="text-[11.5px] font-medium text-[#64748B]">Avg. Lifecycle Progress</p>
-          <p className="font-mono-num text-[22px] font-semibold text-[#0F6B5C] mt-1 tracking-tight">
+          <p className="text-[11.5px] font-medium text-[#64748B] dark:text-[#8C99AB]">Avg. Lifecycle Progress</p>
+          <p className="font-mono-num text-[22px] font-semibold text-[#0F6B5C] dark:text-[#4CC4AE] mt-1 tracking-tight">
             {portfolioStats.avgPct}%
           </p>
-          <p className="text-[11px] text-[#7A8594] mt-0.5">Across portfolio</p>
+          <p className="text-[11px] text-[#7A8594] dark:text-[#7D8A9E] mt-0.5">Across portfolio</p>
         </div>
       </div>
 
       {/* Pending Approvals Callout */}
       {portfolioStats.approvalItems.length > 0 && (
-        <div className="bg-white border border-[#B45309]/25 rounded-[6px] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-white dark:bg-[#111A26] border border-[#B45309]/25 rounded-[6px] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-2.5 min-w-0">
-            <AlertCircle className="w-4 h-4 text-[#B45309] shrink-0 mt-0.5" />
+            <AlertCircle className="w-4 h-4 text-[#B45309] dark:text-[#FBBF24] shrink-0 mt-0.5" />
             <div className="min-w-0 text-[12.5px]">
-              <p className="font-semibold text-[#0B1524]">
+              <p className="font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                 {portfolioStats.approvalItems.length} stage approval
                 {portfolioStats.approvalItems.length > 1 ? 's' : ''} pending review
               </p>
-              <p className="text-[#5B6675] mt-0.5 truncate">
+              <p className="text-[#5F6875] dark:text-[#8F9CAE] mt-0.5 truncate">
                 {portfolioStats.approvalItems[0].code} — Stage{' '}
                 {String(portfolioStats.approvalItems[0].stageNumber).padStart(2, '0')}:{' '}
                 {portfolioStats.approvalItems[0].stageTitle} ({portfolioStats.approvalItems[0].title})
@@ -195,7 +195,7 @@ export const ProjectsPage: React.FC = () => {
           </div>
           <Link
             to={`/app/projects/${portfolioStats.approvalItems[0].projectId}?stage=${portfolioStats.approvalItems[0].stageNumber}`}
-            className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#162336] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px] hover:bg-[#162336] whitespace-nowrap shrink-0"
           >
             Review Gate
             <ArrowRight className="w-3.5 h-3.5" />
@@ -204,15 +204,15 @@ export const ProjectsPage: React.FC = () => {
       )}
 
       {/* Filter Bar */}
-      <div className="bg-white border border-[#0B1524]/8 rounded-[6px] p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+      <div className="bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
         <div className="relative flex-1">
-          <Search className="w-3.5 h-3.5 text-[#7A8594] absolute left-2.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[#7A8594] dark:text-[#7D8A9E] absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search project title, code, sector, agency, or stage…"
-            className="w-full h-8 pl-8 pr-3 text-[12.5px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] focus:bg-white focus:outline-none focus:border-[#0F6B5C]"
+            className="w-full h-8 pl-8 pr-3 text-[12.5px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[4px] focus:bg-white focus:outline-none focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -220,7 +220,7 @@ export const ProjectsPage: React.FC = () => {
             value={districtFilter}
             onChange={(e) => setDistrictFilter(e.target.value)}
             aria-label="Filter by district"
-            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:border-[#0F6B5C]"
+            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
           >
             <option value="All">All Districts</option>
             <option value="Lucknow">Lucknow</option>
@@ -230,7 +230,7 @@ export const ProjectsPage: React.FC = () => {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter by project status"
-            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:border-[#0F6B5C]"
+            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
           >
             <option value="All">All Statuses</option>
             <option value="Planning">Planning</option>
@@ -242,7 +242,7 @@ export const ProjectsPage: React.FC = () => {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1 h-8 px-2.5 text-[12px] font-medium text-[#64748B] hover:text-[#0B1524] rounded-[4px] hover:bg-[#F3F3F0] whitespace-nowrap"
+              className="inline-flex items-center gap-1 h-8 px-2.5 text-[12px] font-medium text-[#64748B] dark:text-[#8C99AB] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] rounded-[4px] hover:bg-[#F3F3F0] dark:hover:bg-[#1B293B] whitespace-nowrap"
             >
               <RotateCcw className="w-3 h-3" />
               Clear
@@ -259,7 +259,7 @@ export const ProjectsPage: React.FC = () => {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338]"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px] hover:bg-[#152338]"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset Filters
@@ -294,34 +294,34 @@ export const ProjectsPage: React.FC = () => {
             return (
               <div
                 key={proj.id}
-                className="bg-white border border-[#0B1524]/8 rounded-[6px] p-5 flex flex-col justify-between gap-4 hover:border-[#0B1524]/18 transition-colors"
+                className="bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] p-5 flex flex-col justify-between gap-4 hover:border-[#0B1524]/18 dark:hover:border-slate-200/24 transition-colors"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="font-mono-num text-[11px] font-medium text-[#64748B]">
+                      <p className="font-mono-num text-[11px] font-medium text-[#64748B] dark:text-[#8C99AB]">
                         {proj.code} · {proj.sector}
                       </p>
                       <Link
                         to={`/app/projects/${proj.id}`}
-                        className="font-display text-[16.5px] font-bold text-[#0B1524] hover:text-[#0F6B5C] transition-colors mt-1 tracking-tight block"
+                        className="font-display text-[16.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] hover:text-[#0F6B5C] dark:hover:text-[#5CD0BA] transition-colors mt-1 tracking-tight block"
                       >
                         {proj.title}
                       </Link>
                     </div>
                     <StatusText label={proj.status} color={statusColor} />
                   </div>
-                  <p className="text-[12.5px] leading-[1.55] text-[#526071] mt-1.5">{proj.summary}</p>
-                  <p className="text-[11.5px] text-[#7A8594] mt-1.5">
+                  <p className="text-[12.5px] leading-[1.55] text-[#526071] dark:text-[#97A3B4] mt-1.5">{proj.summary}</p>
+                  <p className="text-[11.5px] text-[#7A8594] dark:text-[#7D8A9E] mt-1.5">
                     {proj.agency} · {proj.districts.join(', ')}, {proj.state}
                   </p>
                 </div>
 
                 {/* 12-Stage Workflow Mini Timeline (hairline separated, no nested box) */}
                 {wf && activeStage && (
-                  <div className="pt-3.5 border-t border-[#0B1524]/7 space-y-2">
+                  <div className="pt-3.5 border-t border-[#0B1524]/7 dark:border-slate-200/9 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-                      <span className="font-semibold text-[#0B1524]">
+                      <span className="font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                         Stage {String(activeStage.stageNumber).padStart(2, '0')} / 12 ·{' '}
                         {activeStage.title}
                       </span>
@@ -350,19 +350,19 @@ export const ProjectsPage: React.FC = () => {
                       ))}
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#64748B]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#64748B] dark:text-[#8C99AB]">
                       <span className="inline-flex items-center gap-1">
-                        <UserCheck className="w-3 h-3 text-[#7A8594]" />
+                        <UserCheck className="w-3 h-3 text-[#7A8594] dark:text-[#7D8A9E]" />
                         {activeStage.responsibleOfficer}
                       </span>
                       {due && (
                         <span
                           className={`inline-flex items-center gap-1 font-mono-num font-medium ${
                             due.tone === 'overdue'
-                              ? 'text-[#B91C1C]'
+                              ? 'text-[#B91C1C] dark:text-[#F87171]'
                               : due.tone === 'due_soon'
-                              ? 'text-[#B45309]'
-                              : 'text-[#64748B]'
+                              ? 'text-[#B45309] dark:text-[#FBBF24]'
+                              : 'text-[#64748B] dark:text-[#8C99AB]'
                           }`}
                         >
                           {due.tone === 'overdue' ? (
@@ -381,49 +381,49 @@ export const ProjectsPage: React.FC = () => {
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <div className="flex justify-between text-[11.5px] mb-1">
-                        <span className="text-[#64748B]">Area Acquired</span>
-                        <span className="font-mono-num font-medium text-[#0B1524]">{areaPct}%</span>
+                        <span className="text-[#64748B] dark:text-[#8C99AB]">Area Acquired</span>
+                        <span className="font-mono-num font-medium text-[#0B1524] dark:text-[#EDF1F5]">{areaPct}%</span>
                       </div>
-                      <div className="h-1 bg-[#ECECE8] rounded-[1px] overflow-hidden">
+                      <div className="h-1 bg-[#ECECE8] dark:bg-[#1E2E42] rounded-[1px] overflow-hidden">
                         <div className="h-full bg-[#0F6B5C]" style={{ width: `${areaPct}%` }} />
                       </div>
-                      <p className="font-mono-num text-[11px] text-[#7A8594] mt-1">
+                      <p className="font-mono-num text-[11px] text-[#7A8594] dark:text-[#7D8A9E] mt-1">
                         {proj.areaAcquiredHa.toFixed(1)} / {proj.areaRequiredHa.toFixed(1)} ha
                       </p>
                     </div>
 
                     <div>
                       <div className="flex justify-between text-[11.5px] mb-1">
-                        <span className="text-[#64748B]">Budget (Demo)</span>
-                        <span className="font-mono-num font-medium text-[#0B1524]">
+                        <span className="text-[#64748B] dark:text-[#8C99AB]">Budget (Demo)</span>
+                        <span className="font-mono-num font-medium text-[#0B1524] dark:text-[#EDF1F5]">
                           {budgetPct}%
                         </span>
                       </div>
-                      <div className="h-1 bg-[#ECECE8] rounded-[1px] overflow-hidden">
-                        <div className="h-full bg-[#0B1524]" style={{ width: `${budgetPct}%` }} />
+                      <div className="h-1 bg-[#ECECE8] dark:bg-[#1E2E42] rounded-[1px] overflow-hidden">
+                        <div className="h-full bg-[#0B1524] dark:bg-[#4CC4AE]" style={{ width: `${budgetPct}%` }} />
                       </div>
-                      <p className="font-mono-num text-[11px] text-[#7A8594] mt-1">
+                      <p className="font-mono-num text-[11px] text-[#7A8594] dark:text-[#7D8A9E] mt-1">
                         {formatINRFromCr(proj.budgetDisbursedCr)} /{' '}
                         {formatINRFromCr(proj.budgetAllocatedCr)}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between pt-3 border-t border-[#0B1524]/7 gap-3">
-                    <span className="text-[11.5px] text-[#64748B] font-mono-num whitespace-nowrap">
+                  <div className="flex items-center justify-between pt-3 border-t border-[#0B1524]/7 dark:border-slate-200/9 gap-3">
+                    <span className="text-[11.5px] text-[#64748B] dark:text-[#8C99AB] font-mono-num whitespace-nowrap">
                       {completedCount}/12 stages · {stagePct}%
                     </span>
                     <div className="flex items-center gap-3">
                       <Link
                         to="/app/map"
-                        className="inline-flex items-center gap-1 text-[12px] font-medium text-[#526071] hover:text-[#0B1524] whitespace-nowrap"
+                        className="inline-flex items-center gap-1 text-[12px] font-medium text-[#526071] dark:text-[#97A3B4] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] whitespace-nowrap"
                       >
                         Map
                         <ArrowUpRight className="w-3.5 h-3.5" />
                       </Link>
                       <Link
                         to={`/app/projects/${proj.id}`}
-                        className="inline-flex items-center gap-1.5 h-7 px-3 text-[12px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#162336] transition-colors whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 h-7 px-3 text-[12px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px] hover:bg-[#162336] transition-colors whitespace-nowrap"
                       >
                         Open Workflow
                         <ArrowRight className="w-3 h-3" />
@@ -445,7 +445,7 @@ export const ProjectsPage: React.FC = () => {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-[12px] font-medium text-[#334155] mb-1">
+            <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">
               Project Title
             </label>
             <input
@@ -453,30 +453,30 @@ export const ProjectsPage: React.FC = () => {
               value={form.title}
               onChange={(e) => setForm((s) => ({ ...s, title: e.target.value }))}
               placeholder="e.g. Bakshi Ka Talab Logistics Spur"
-              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               required
             />
           </div>
           <div className="grid grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">District</label>
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">District</label>
               <select
                 value={form.district}
                 onChange={(e) => setForm((s) => ({ ...s, district: e.target.value }))}
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               >
                 <option value="Lucknow">Lucknow</option>
                 <option value="Gorakhpur">Gorakhpur</option>
               </select>
             </div>
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">Sector</label>
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">Sector</label>
               <select
                 value={form.sector}
                 onChange={(e) =>
                   setForm((s) => ({ ...s, sector: e.target.value as AcquisitionProject['sector'] }))
                 }
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               >
                 <option value="Highway Corridor">Highway Corridor</option>
                 <option value="Industrial Park">Industrial Park</option>
@@ -487,37 +487,37 @@ export const ProjectsPage: React.FC = () => {
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">Parcels</label>
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">Parcels</label>
               <input
                 type="number"
                 value={form.totalParcelsTarget}
                 onChange={(e) => setForm((s) => ({ ...s, totalParcelsTarget: e.target.value }))}
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               />
             </div>
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">Area (ha)</label>
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">Area (ha)</label>
               <input
                 type="number"
                 value={form.areaRequiredHa}
                 onChange={(e) => setForm((s) => ({ ...s, areaRequiredHa: e.target.value }))}
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               />
             </div>
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">
                 Budget (₹ Cr)
               </label>
               <input
                 type="number"
                 value={form.budgetAllocatedCr}
                 onChange={(e) => setForm((s) => ({ ...s, budgetAllocatedCr: e.target.value }))}
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               />
             </div>
           </div>
           <div>
-            <label className="block text-[12px] font-medium text-[#334155] mb-1">
+            <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">
               Acquisition Purpose / Scope Summary
             </label>
             <textarea
@@ -525,7 +525,7 @@ export const ProjectsPage: React.FC = () => {
               value={form.summary}
               onChange={(e) => setForm((s) => ({ ...s, summary: e.target.value }))}
               placeholder="Outline corridor objectives, public purpose, and affected tehsils."
-              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8] resize-none"
+              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E] resize-none"
               required
             />
           </div>
@@ -533,13 +533,13 @@ export const ProjectsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 text-[13px] font-medium text-[#475569] hover:text-[#0B1524] rounded-md"
+              className="px-4 py-2 text-[13px] font-medium text-[#475569] dark:text-[#9DA9B9] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] rounded-[4px]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338]"
+              className="px-5 py-2 text-[13px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px] hover:bg-[#152338]"
             >
               Submit Proposal
             </button>

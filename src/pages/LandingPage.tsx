@@ -22,6 +22,7 @@ import { ImageWithFallback } from '../components/shared/ImageWithFallback';
 import { ASSETS, ROLE_PROFILES, WORKFLOW_STEPS } from '../data/demoData';
 import { useBhuSetu } from '../context/BhuSetuContext';
 import { PORTAL_BY_ROLE } from '../context/AuthContext';
+import { ThemeToggle } from '../context/ThemeContext';
 import { UserRole } from '../types/bhusetu';
 
 const OVERVIEW_ITEMS = [
@@ -329,37 +330,38 @@ export const LandingPage: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#0B1524] flex flex-col">
+    <div className="min-h-screen bg-[#F8F8F6] dark:bg-[#0C1219] text-[#0B1524] dark:text-[#EDF1F5] flex flex-col">
       {/* Navigation Bar — Clean 3-zone contract */}
-      <header className="sticky top-0 z-40 bg-[#FAF9F6] border-b border-[#0B1524]/10">
+      <header className="sticky top-0 z-40 bg-[#F8F8F6] dark:bg-[#0C1219] border-b border-[#0B1524]/9 dark:border-slate-200/10">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
           <Link to="/" className="shrink-0">
             <BrandMark />
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-7 text-[13.5px] font-medium text-[#475569]">
+          <nav className="hidden lg:flex items-center gap-7 text-[13.5px] font-medium text-[#475569] dark:text-[#9DA9B9]">
             {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="hover:text-[#0B1524] transition-colors whitespace-nowrap shrink-0"
+                className="hover:text-[#0B1524] dark:hover:text-[#EDF1F5] transition-colors whitespace-nowrap shrink-0"
               >
                 {item.label}
               </a>
             ))}
           </nav>
 
-          <div className="hidden sm:flex items-center gap-3 shrink-0">
+          <div className="hidden sm:flex items-center gap-2.5 shrink-0">
+            <ThemeToggle />
             <Link
               to="/login"
-              className="px-3 py-2 text-[13.5px] font-medium text-[#334155] hover:text-[#0B1524] transition-colors whitespace-nowrap shrink-0"
+              className="px-3 py-2 text-[13.5px] font-medium text-[#334155] dark:text-[#C5D0DD] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] transition-colors whitespace-nowrap shrink-0"
             >
               Log in
             </Link>
             <button
               type="button"
               onClick={() => navigate('/login')}
-              className="px-4 py-2 text-[13.5px] font-semibold bg-[#0B1524] text-[#FAF9F6] rounded-lg hover:bg-[#142238] transition-colors whitespace-nowrap shrink-0"
+              className="px-4 py-2 text-[13px] font-medium bg-[#0B1524] dark:bg-[#2EA68F] text-[#F8F8F6] dark:text-[#071815] rounded-[4px] hover:bg-[#162336] transition-colors whitespace-nowrap shrink-0"
             >
               Get Started
             </button>
@@ -369,7 +371,7 @@ export const LandingPage: React.FC = () => {
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="lg:hidden p-2 -mr-2 text-[#0B1524] hover:bg-[#F4F2EC] rounded-lg transition-colors"
+            className="lg:hidden p-2 -mr-2 text-[#0B1524] dark:text-[#EDF1F5] hover:bg-[#F4F2EC] dark:hover:bg-[#1B293B] rounded-[6px] transition-colors"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -383,7 +385,7 @@ export const LandingPage: React.FC = () => {
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.2 }}
-              className="lg:hidden border-t border-[#0B1524]/8 bg-[#FAF9F6] overflow-hidden"
+              className="lg:hidden border-t border-[#0B1524]/8 dark:border-slate-200/9 bg-[#F8F8F6] dark:bg-[#0C1219] overflow-hidden"
             >
               <div className="px-5 py-4 flex flex-col gap-3">
                 {navItems.map((item) => (
@@ -391,16 +393,16 @@ export const LandingPage: React.FC = () => {
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="py-1.5 text-[15px] font-medium text-[#334155] hover:text-[#0B1524]"
+                    className="py-1.5 text-[15px] font-medium text-[#334155] dark:text-[#C5D0DD] hover:text-[#0B1524] dark:hover:text-[#EDF1F5]"
                   >
                     {item.label}
                   </a>
                 ))}
-                <div className="pt-3 mt-1 border-t border-[#0B1524]/8 flex flex-col gap-2">
+                <div className="pt-3 mt-1 border-t border-[#0B1524]/8 dark:border-slate-200/9 flex flex-col gap-2">
                   <Link
                     to="/login"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="w-full py-2.5 text-center text-[14px] font-medium text-[#0B1524] border border-[#0B1524]/15 rounded-lg"
+                    className="w-full py-2.5 text-center text-[14px] font-medium text-[#0B1524] dark:text-[#EDF1F5] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[6px]"
                   >
                     Log in
                   </Link>
@@ -410,7 +412,7 @@ export const LandingPage: React.FC = () => {
                       setMobileMenuOpen(false);
                       navigate('/login');
                     }}
-                    className="w-full py-2.5 text-center text-[14px] font-semibold bg-[#0B1524] text-[#FAF9F6] rounded-lg"
+                    className="w-full py-2.5 text-center text-[13.5px] font-medium bg-[#0B1524] dark:bg-[#2EA68F] text-[#F8F8F6] dark:text-[#071815] rounded-[4px]"
                   >
                     Get Started
                   </button>
@@ -423,7 +425,7 @@ export const LandingPage: React.FC = () => {
 
       <main className="flex-1">
         {/* B. Hero Section */}
-        <section className="max-w-7xl mx-auto px-5 sm:px-8 pt-12 pb-14 lg:pt-18 lg:pb-20">
+        <section className="max-w-7xl mx-auto px-5 sm:px-8 pt-10 pb-12 lg:pt-14 lg:pb-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <motion.div
               initial={{ opacity: 0, y: 12 }}
@@ -431,13 +433,13 @@ export const LandingPage: React.FC = () => {
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
               className="lg:col-span-6"
             >
-              <p className="text-[12.5px] font-semibold tracking-[0.04em] text-[#0F6B5C] mb-5">
+              <p className="text-[12.5px] font-semibold tracking-[0.04em] text-[#0F6B5C] dark:text-[#4CC4AE] mb-5">
                 National Land Acquisition & Management Platform
               </p>
-              <h1 className="font-display text-[clamp(2.25rem,4.1vw,3.65rem)] font-extrabold tracking-[-0.03em] leading-[1.06] text-[#0B1524] [text-wrap:balance]">
+              <h1 className="font-display text-[clamp(2.25rem,4.1vw,3.65rem)] font-semibold tracking-[-0.03em] leading-[1.06] text-[#0B1524] dark:text-[#EDF1F5] [text-wrap:balance]">
                 Bringing India&apos;s Land Acquisition Process Into One Connected System.
               </h1>
-              <p className="mt-6 text-[16.5px] leading-[1.68] text-[#475569] max-w-xl">
+              <p className="mt-6 text-[16.5px] leading-[1.68] text-[#475569] dark:text-[#9DA9B9] max-w-xl">
                 From land identification and acquisition to compensation, documentation, and project monitoring,
                 BhuSetu brings transparency, accountability, and efficiency to every stage of land management.
               </p>
@@ -446,20 +448,20 @@ export const LandingPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('/app')}
-                  className="inline-flex items-center gap-2 px-6 py-3 text-[14.5px] font-semibold bg-[#0B1524] text-[#FAF9F6] rounded-lg hover:bg-[#142238] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-[14px] font-medium bg-[#0B1524] dark:bg-[#2EA68F] text-[#F8F8F6] dark:text-[#071815] rounded-[4px] hover:bg-[#162336] transition-colors whitespace-nowrap shrink-0"
                 >
                   Explore Platform
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <a
                   href="#how-it-works"
-                  className="inline-flex items-center gap-2 px-5 py-3 text-[14.5px] font-semibold text-[#0B1524] border border-[#0B1524]/15 bg-white rounded-lg hover:bg-[#F4F2EC] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 px-5 py-3 text-[14.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] border border-[#0B1524]/15 dark:border-slate-200/16 bg-white dark:bg-[#111A26] rounded-[6px] hover:bg-[#F4F2EC] dark:hover:bg-[#1B293B] transition-colors whitespace-nowrap shrink-0"
                 >
                   See How It Works
                 </a>
               </div>
 
-              <p className="mt-6 text-[12.5px] text-[#5A6577]">
+              <p className="mt-6 text-[12.5px] text-[#5F6875] dark:text-[#8F9CAE]">
                 Smart India Hackathon prototype · Interactive demo dataset for Lucknow & Gorakhpur, Uttar Pradesh
               </p>
             </motion.div>
@@ -475,28 +477,28 @@ export const LandingPage: React.FC = () => {
           </div>
 
           {/* Grounded Editorial Proof Strip */}
-          <div className="mt-14 pt-8 border-t border-[#0B1524]/10 grid grid-cols-2 md:grid-cols-4 gap-8">
+          <div className="mt-14 pt-8 border-t border-[#0B1524]/9 dark:border-slate-200/10 grid grid-cols-2 md:grid-cols-4 gap-8">
             <div>
-              <p className="font-display text-[28px] font-bold tracking-tight text-[#0B1524] tabular-nums">16</p>
-              <p className="text-[13px] text-[#5A6577] mt-1">Interactive Demo Parcels Mapped</p>
+              <p className="font-display text-[28px] font-semibold tracking-tight text-[#0B1524] dark:text-[#EDF1F5] tabular-nums">16</p>
+              <p className="text-[13px] text-[#5F6875] dark:text-[#8F9CAE] mt-1">Interactive Demo Parcels Mapped</p>
             </div>
             <div>
-              <p className="font-display text-[28px] font-bold tracking-tight text-[#0B1524] tabular-nums">4</p>
-              <p className="text-[13px] text-[#5A6577] mt-1">Stakeholder Role Dashboards</p>
+              <p className="font-display text-[28px] font-semibold tracking-tight text-[#0B1524] dark:text-[#EDF1F5] tabular-nums">4</p>
+              <p className="text-[13px] text-[#5F6875] dark:text-[#8F9CAE] mt-1">Stakeholder Role Dashboards</p>
             </div>
             <div>
-              <p className="font-display text-[28px] font-bold tracking-tight text-[#0B1524] tabular-nums">8</p>
-              <p className="text-[13px] text-[#5A6577] mt-1">Tracked Acquisition Stages</p>
+              <p className="font-display text-[28px] font-semibold tracking-tight text-[#0B1524] dark:text-[#EDF1F5] tabular-nums">8</p>
+              <p className="text-[13px] text-[#5F6875] dark:text-[#8F9CAE] mt-1">Tracked Acquisition Stages</p>
             </div>
             <div>
-              <p className="font-display text-[28px] font-bold tracking-tight text-[#0F6B5C] tabular-nums">2</p>
-              <p className="text-[13px] text-[#5A6577] mt-1">UP Pilot Districts (Lucknow · Gorakhpur)</p>
+              <p className="font-display text-[28px] font-semibold tracking-tight text-[#0F6B5C] dark:text-[#4CC4AE] tabular-nums">2</p>
+              <p className="text-[13px] text-[#5F6875] dark:text-[#8F9CAE] mt-1">UP Pilot Districts (Lucknow · Gorakhpur)</p>
             </div>
           </div>
         </section>
 
         {/* C. Platform Overview */}
-        <section id="overview" className="border-t border-[#0B1524]/8 bg-white py-20 lg:py-26">
+        <section id="overview" className="border-t border-[#0B1524]/8 dark:border-slate-200/9 bg-white dark:bg-[#111A26] py-16 lg:py-20">
           <div className="max-w-7xl mx-auto px-5 sm:px-8">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
               <SectionHeading
@@ -506,14 +508,14 @@ export const LandingPage: React.FC = () => {
               />
               <Link
                 to="/app"
-                className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0F6B5C] hover:text-[#0B5448] transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0F6B5C] dark:text-[#4CC4AE] hover:text-[#0B5448] dark:hover:text-[#7DD3C4] transition-colors whitespace-nowrap shrink-0"
               >
                 Open live workspace
                 <ArrowUpRight className="w-4 h-4" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10 pt-4 border-t border-[#0B1524]/8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10 pt-4 border-t border-[#0B1524]/8 dark:border-slate-200/9">
               {OVERVIEW_ITEMS.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -526,13 +528,13 @@ export const LandingPage: React.FC = () => {
                     className="pt-4 flex flex-col"
                   >
                     <div className="flex items-center justify-between mb-4">
-                      <span className="font-mono-num text-[12px] text-[#5A6577]">{item.index}</span>
-                      <Icon className="w-4 h-4 text-[#0F6B5C]" strokeWidth={1.75} />
+                      <span className="font-mono-num text-[12px] text-[#5F6875] dark:text-[#8F9CAE]">{item.index}</span>
+                      <Icon className="w-4 h-4 text-[#0F6B5C] dark:text-[#4CC4AE]" strokeWidth={1.75} />
                     </div>
-                    <h3 className="font-display text-[17px] font-bold text-[#0B1524] tracking-tight">
+                    <h3 className="font-display text-[17px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] tracking-tight">
                       {item.title}
                     </h3>
-                    <p className="mt-2.5 text-[14px] leading-[1.6] text-[#5A6577]">{item.desc}</p>
+                    <p className="mt-2.5 text-[14px] leading-[1.6] text-[#5F6875] dark:text-[#8F9CAE]">{item.desc}</p>
                   </motion.div>
                 );
               })}
@@ -541,7 +543,7 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* D. How It Works — Interactive 8-Step Workflow */}
-        <section id="how-it-works" className="border-t border-[#0B1524]/8 bg-[#FAF9F6] py-20 lg:py-26">
+        <section id="how-it-works" className="border-t border-[#0B1524]/8 dark:border-slate-200/9 bg-[#F8F8F6] dark:bg-[#0C1219] py-16 lg:py-20">
           <div className="max-w-7xl mx-auto px-5 sm:px-8">
             <SectionHeading
               label="How It Works"
@@ -575,22 +577,22 @@ export const LandingPage: React.FC = () => {
                         key={step.number}
                         type="button"
                         onClick={() => setActiveStepIndex(idx)}
-                        className="group flex flex-col items-start text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5C] rounded-lg p-1"
+                        className="group flex flex-col items-start text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5C] rounded-[6px] p-1"
                       >
                         <span
                           className={`w-9 h-9 rounded-full flex items-center justify-center font-mono-num text-[12px] font-medium border transition-colors ${
                             isActive
-                              ? 'bg-[#0B1524] text-[#FAF9F6] border-[#0B1524]'
+                              ? 'bg-[#0B1524] dark:bg-[#2EA68F] text-[#F8F8F6] dark:text-[#071815] border-[#0B1524] dark:border-[#4CC4AE]'
                               : isCompleted
-                              ? 'bg-[#0F6B5C] text-white border-[#0F6B5C]'
-                              : 'bg-[#FAF9F6] text-[#475569] border-[#0B1524]/20 group-hover:border-[#0B1524]/50'
+                              ? 'bg-[#0F6B5C] text-white border-[#0F6B5C] dark:border-[#2EA68F]'
+                              : 'bg-[#F8F8F6] dark:bg-[#0C1219] text-[#475569] dark:text-[#9DA9B9] border-[#0B1524]/20 dark:border-slate-200/22 group-hover:border-[#0B1524]/50 dark:hover:border-slate-200/42'
                           }`}
                         >
                           {isCompleted ? <Check className="w-4 h-4" /> : step.number}
                         </span>
                         <span
                           className={`mt-3 text-[13px] font-semibold leading-tight transition-colors ${
-                            isActive ? 'text-[#0B1524]' : 'text-[#5A6577] group-hover:text-[#0B1524]'
+                            isActive ? 'text-[#0B1524] dark:text-[#EDF1F5]' : 'text-[#5F6875] dark:text-[#8F9CAE] group-hover:text-[#0B1524] dark:hover:text-[#EDF1F5]'
                           }`}
                         >
                           {step.title}
@@ -610,32 +612,32 @@ export const LandingPage: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.2 }}
-                className="mt-8 bg-white border border-[#0B1524]/10 rounded-lg p-6 sm:p-9 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+                className="mt-6 bg-white dark:bg-[#111A26] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[6px] p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-7 items-center"
               >
                 <div className="lg:col-span-7">
-                  <p className="font-mono-num text-[12.5px] font-medium text-[#0F6B5C]">
+                  <p className="font-mono-num text-[12.5px] font-medium text-[#0F6B5C] dark:text-[#4CC4AE]">
                     Stage {activeStep.number} of 08
                   </p>
-                  <h3 className="font-display text-[26px] sm:text-[30px] font-bold tracking-tight text-[#0B1524] mt-2">
+                  <h3 className="font-display text-[26px] sm:text-[30px] font-semibold tracking-tight text-[#0B1524] dark:text-[#EDF1F5] mt-2">
                     {activeStep.title}
                   </h3>
-                  <p className="mt-3 text-[15.5px] leading-[1.68] text-[#475569] max-w-2xl">
+                  <p className="mt-3 text-[15.5px] leading-[1.68] text-[#475569] dark:text-[#9DA9B9] max-w-2xl">
                     {activeStep.summary}
                   </p>
                 </div>
 
                 <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-4 lg:border-l lg:border-[#0B1524]/8 lg:pl-8">
                   <div>
-                    <p className="text-[12px] text-[#5A6577]">Primary Stakeholder</p>
-                    <p className="text-[14.5px] font-semibold text-[#0B1524] mt-0.5">{activeStep.owner}</p>
+                    <p className="text-[12px] text-[#5F6875] dark:text-[#8F9CAE]">Primary Stakeholder</p>
+                    <p className="text-[14.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">{activeStep.owner}</p>
                   </div>
                   <div>
-                    <p className="text-[12px] text-[#5A6577]">Key Deliverable</p>
-                    <p className="text-[14.5px] font-semibold text-[#0B1524] mt-0.5">{activeStep.output}</p>
+                    <p className="text-[12px] text-[#5F6875] dark:text-[#8F9CAE]">Key Deliverable</p>
+                    <p className="text-[14.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">{activeStep.output}</p>
                   </div>
                   <div>
-                    <p className="text-[12px] text-[#5A6577]">Illustrative Window</p>
-                    <p className="font-mono-num text-[14px] font-medium text-[#0B1524] mt-0.5">
+                    <p className="text-[12px] text-[#5F6875] dark:text-[#8F9CAE]">Illustrative Window</p>
+                    <p className="font-mono-num text-[14px] font-medium text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">
                       {activeStep.typicalWindow}
                     </p>
                   </div>
@@ -646,7 +648,7 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* E. Feature Showcase — Interactive Tabbed Editorial Split */}
-        <section id="features" className="border-t border-[#0B1524]/8 bg-white py-20 lg:py-26">
+        <section id="features" className="border-t border-[#0B1524]/8 dark:border-slate-200/9 bg-white dark:bg-[#111A26] py-16 lg:py-20">
           <div className="max-w-7xl mx-auto px-5 sm:px-8">
             <SectionHeading
               label="Feature Showcase"
@@ -654,7 +656,7 @@ export const LandingPage: React.FC = () => {
             />
 
             {/* Single-line Horizontal Filter Tabs */}
-            <div className="mt-9 flex items-center gap-2 overflow-x-auto pb-2 border-b border-[#0B1524]/8">
+            <div className="mt-9 flex items-center gap-2 overflow-x-auto pb-2 border-b border-[#0B1524]/8 dark:border-slate-200/9">
               {SHOWCASE_TABS.map((tab) => {
                 const active = tab.id === activeTabId;
                 return (
@@ -663,7 +665,7 @@ export const LandingPage: React.FC = () => {
                     type="button"
                     onClick={() => setActiveTabId(tab.id)}
                     className={`relative px-3.5 py-2.5 text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
-                      active ? 'text-[#0B1524]' : 'text-[#5A6577] hover:text-[#0B1524]'
+                      active ? 'text-[#0B1524] dark:text-[#EDF1F5]' : 'text-[#5F6875] dark:text-[#8F9CAE] hover:text-[#0B1524] dark:hover:text-[#EDF1F5]'
                     }`}
                   >
                     {tab.label}
@@ -690,23 +692,23 @@ export const LandingPage: React.FC = () => {
               >
                 <div className="lg:col-span-5 flex flex-col justify-between">
                   <div>
-                    <h3 className="font-display text-[26px] sm:text-[30px] font-bold tracking-[-0.02em] leading-[1.16] text-[#0B1524] [text-wrap:balance]">
+                    <h3 className="font-display text-[26px] sm:text-[30px] font-semibold tracking-[-0.02em] leading-[1.16] text-[#0B1524] dark:text-[#EDF1F5] [text-wrap:balance]">
                       {activeTab.title}
                     </h3>
-                    <p className="mt-4 text-[15px] leading-[1.68] text-[#475569]">{activeTab.description}</p>
+                    <p className="mt-4 text-[15px] leading-[1.68] text-[#475569] dark:text-[#9DA9B9]">{activeTab.description}</p>
                     <ul className="mt-7 space-y-3.5">
                       {activeTab.points.map((pt) => (
-                        <li key={pt} className="flex items-start gap-3 text-[14px] text-[#334155]">
-                          <Check className="w-4 h-4 text-[#0F6B5C] mt-0.5 shrink-0" />
+                        <li key={pt} className="flex items-start gap-3 text-[14px] text-[#334155] dark:text-[#C5D0DD]">
+                          <Check className="w-4 h-4 text-[#0F6B5C] dark:text-[#4CC4AE] mt-0.5 shrink-0" />
                           <span>{pt}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
-                  <div className="mt-8 pt-6 border-t border-[#0B1524]/8">
+                  <div className="mt-8 pt-6 border-t border-[#0B1524]/8 dark:border-slate-200/9">
                     <Link
                       to={activeTab.route}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 text-[14px] font-semibold bg-[#0B1524] text-[#FAF9F6] rounded-lg hover:bg-[#142238] transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 text-[13.5px] font-medium bg-[#0B1524] dark:bg-[#2EA68F] text-[#F8F8F6] dark:text-[#071815] rounded-[4px] hover:bg-[#162336] transition-colors whitespace-nowrap"
                     >
                       {activeTab.cta}
                       <ArrowRight className="w-4 h-4" />
@@ -715,7 +717,7 @@ export const LandingPage: React.FC = () => {
                 </div>
 
                 <div className="lg:col-span-7 flex flex-col">
-                  <div className="rounded-lg overflow-hidden border border-[#0B1524]/10 bg-[#F4F2EC] flex-1 min-h-[280px] lg:min-h-[380px]">
+                  <div className="rounded-[6px] overflow-hidden border border-[#0B1524]/9 dark:border-slate-200/10 bg-[#F4F2EC] flex-1 min-h-[280px] lg:min-h-[380px]">
                     <ImageWithFallback
                       src={activeTab.image}
                       alt={activeTab.imageAlt}
@@ -723,7 +725,7 @@ export const LandingPage: React.FC = () => {
                       fallbackLabel={activeTab.label}
                     />
                   </div>
-                  <p className="text-[12px] text-[#5A6577] mt-3">{activeTab.caption}</p>
+                  <p className="text-[12px] text-[#5F6875] dark:text-[#8F9CAE] mt-3">{activeTab.caption}</p>
                 </div>
               </motion.div>
             </AnimatePresence>
@@ -731,7 +733,7 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* F. Transparency Section — Deep Navy Contrast Band */}
-        <section id="transparency" className="bg-[#0B1524] text-[#FAF9F6] py-20 lg:py-26">
+        <section id="transparency" className="bg-[#0B1524] dark:bg-[#2EA68F] text-[#F8F8F6] dark:text-[#071815] py-16 lg:py-20">
           <div className="max-w-7xl mx-auto px-5 sm:px-8">
             <SectionHeading
               light
@@ -752,16 +754,16 @@ export const LandingPage: React.FC = () => {
                       type="button"
                       onClick={() => setSelectedRole(roleKey)}
                       className={`py-4 px-2 text-left transition-colors flex items-center justify-between gap-4 ${
-                        active ? 'text-[#FAF9F6]' : 'text-[#94A3B8] hover:text-[#FAF9F6]'
+                        active ? 'text-[#F8F8F6]' : 'text-[#94A3B8] hover:text-[#F8F8F6]'
                       }`}
                     >
                       <div>
-                        <p className="font-display text-[15.5px] font-bold">{prof.label}</p>
+                        <p className="font-display text-[15.5px] font-semibold">{prof.label}</p>
                         <p className="text-[12.5px] text-[#94A3B8] mt-0.5">{prof.jurisdiction}</p>
                       </div>
                       <ArrowRight
                         className={`w-4 h-4 shrink-0 transition-transform ${
-                          active ? 'text-[#3AB7A1] translate-x-0.5' : 'text-[#475569]'
+                          active ? 'text-[#3AB7A1] translate-x-0.5' : 'text-[#475569] dark:text-[#9DA9B9]'
                         }`}
                       />
                     </button>
@@ -778,14 +780,14 @@ export const LandingPage: React.FC = () => {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.2 }}
-                    className="bg-[#142238] border border-white/10 rounded-lg p-6 sm:p-8"
+                    className="bg-[#142238] border border-white/10 rounded-[6px] p-5 sm:p-6"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-white/10">
                       <div>
                         <p className="text-[12px] font-medium text-[#7DD3C4]">
                           {TRANSPARENCY_ACCESS[selectedRole].sampleScope}
                         </p>
-                        <h3 className="font-display text-[22px] font-bold text-[#FAF9F6] mt-1">
+                        <h3 className="font-display text-[21px] font-semibold text-[#F8F8F6] mt-1">
                           {ROLE_PROFILES[selectedRole].label}
                         </h3>
                         <p className="text-[14px] text-[#CBD5E1] mt-1.5 max-w-xl">
@@ -795,7 +797,7 @@ export const LandingPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => enterWorkspaceAs(selectedRole)}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 text-[13.5px] font-semibold bg-[#0F6B5C] text-white rounded-lg hover:bg-[#14806E] transition-colors whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 text-[13.5px] font-semibold bg-[#0F6B5C] text-white rounded-[6px] hover:bg-[#14806E] transition-colors whitespace-nowrap shrink-0"
                       >
                         Enter Demo View
                         <ArrowUpRight className="w-4 h-4" />
@@ -834,7 +836,7 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* G. Contact Section */}
-        <section id="contact" className="bg-[#FAF9F6] py-20 lg:py-24 border-t border-[#0B1524]/8">
+        <section id="contact" className="bg-[#F8F8F6] dark:bg-[#0C1219] py-16 lg:py-20 border-t border-[#0B1524]/8 dark:border-slate-200/9">
           <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             <div className="lg:col-span-5">
               <SectionHeading
@@ -842,27 +844,27 @@ export const LandingPage: React.FC = () => {
                 title="Built for national scale. Ready for district evaluation."
                 description="This Smart India Hackathon prototype demonstrates how authorized land-record systems and GIS layers can unify acquisition governance. Share feedback or request a walkthrough."
               />
-              <div className="mt-8 space-y-3 text-[14px] text-[#475569]">
+              <div className="mt-8 space-y-3 text-[14px] text-[#475569] dark:text-[#9DA9B9]">
                 <p>
-                  <span className="font-semibold text-[#0B1524]">Project Track:</span> Smart India Hackathon (SIH)
+                  <span className="font-semibold text-[#0B1524] dark:text-[#EDF1F5]">Project Track:</span> Smart India Hackathon (SIH)
                 </p>
                 <p>
-                  <span className="font-semibold text-[#0B1524]">Pilot Dataset:</span> Lucknow & Gorakhpur, Uttar Pradesh (Demo)
+                  <span className="font-semibold text-[#0B1524] dark:text-[#EDF1F5]">Pilot Dataset:</span> Lucknow & Gorakhpur, Uttar Pradesh (Demo)
                 </p>
                 <p>
-                  <span className="font-semibold text-[#0B1524]">Data Notice:</span> No live government database connections active
+                  <span className="font-semibold text-[#0B1524] dark:text-[#EDF1F5]">Data Notice:</span> No live government database connections active
                 </p>
               </div>
             </div>
 
-            <div className="lg:col-span-7 bg-white border border-[#0B1524]/10 rounded-lg p-6 sm:p-8">
+            <div className="lg:col-span-7 bg-white dark:bg-[#111A26] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[6px] p-5 sm:p-6">
               {contactSubmitted ? (
                 <div className="py-10 text-center">
-                  <div className="w-11 h-11 rounded-full bg-[#ECF5F3] text-[#0F6B5C] flex items-center justify-center mx-auto">
+                  <div className="w-11 h-11 rounded-full bg-[#ECF5F3] dark:bg-[#132926] text-[#0F6B5C] dark:text-[#4CC4AE] flex items-center justify-center mx-auto">
                     <Check className="w-5 h-5" />
                   </div>
-                  <h3 className="font-display text-xl font-bold text-[#0B1524] mt-4">Message recorded</h3>
-                  <p className="text-[14px] text-[#5A6577] mt-2 max-w-md mx-auto">
+                  <h3 className="font-display text-xl font-semibold text-[#0B1524] dark:text-[#EDF1F5] mt-4">Message recorded</h3>
+                  <p className="text-[14px] text-[#5F6875] dark:text-[#8F9CAE] mt-2 max-w-md mx-auto">
                     Thank you, {contactForm.name}. Your inquiry has been noted in this demo session.
                   </p>
                   <button
@@ -871,7 +873,7 @@ export const LandingPage: React.FC = () => {
                       setContactSubmitted(false);
                       setContactForm({ name: '', email: '', organization: '', message: '' });
                     }}
-                    className="mt-6 text-[13.5px] font-semibold text-[#0F6B5C] hover:text-[#0B5448]"
+                    className="mt-6 text-[13.5px] font-semibold text-[#0F6B5C] dark:text-[#4CC4AE] hover:text-[#0B5448] dark:hover:text-[#7DD3C4]"
                   >
                     Send another message
                   </button>
@@ -880,7 +882,7 @@ export const LandingPage: React.FC = () => {
                 <form onSubmit={handleContactSubmit} className="space-y-4" noValidate>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="c-name" className="block text-[12.5px] font-medium text-[#334155] mb-1.5">
+                      <label htmlFor="c-name" className="block text-[12.5px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1.5">
                         Full Name
                       </label>
                       <input
@@ -889,11 +891,11 @@ export const LandingPage: React.FC = () => {
                         value={contactForm.name}
                         onChange={(e) => setContactForm((s) => ({ ...s, name: e.target.value }))}
                         placeholder="Dr. Ananya Sharma"
-                        className="w-full px-3.5 py-2.5 text-[14px] bg-[#FAF9F6] border border-[#0B1524]/12 rounded-lg focus:outline-none focus:border-[#0F6B5C] focus:ring-2 focus:ring-[#0F6B5C]/15"
+                        className="w-full px-3.5 py-2.5 text-[14px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[6px] focus:outline-none focus:border-[#0F6B5C] dark:focus:border-[#2EA68F] focus:ring-2 focus:ring-[#0F6B5C]/15"
                       />
                     </div>
                     <div>
-                      <label htmlFor="c-email" className="block text-[12.5px] font-medium text-[#334155] mb-1.5">
+                      <label htmlFor="c-email" className="block text-[12.5px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1.5">
                         Work Email
                       </label>
                       <input
@@ -902,12 +904,12 @@ export const LandingPage: React.FC = () => {
                         value={contactForm.email}
                         onChange={(e) => setContactForm((s) => ({ ...s, email: e.target.value }))}
                         placeholder="ananya@example.org"
-                        className="w-full px-3.5 py-2.5 text-[14px] bg-[#FAF9F6] border border-[#0B1524]/12 rounded-lg focus:outline-none focus:border-[#0F6B5C] focus:ring-2 focus:ring-[#0F6B5C]/15"
+                        className="w-full px-3.5 py-2.5 text-[14px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[6px] focus:outline-none focus:border-[#0F6B5C] dark:focus:border-[#2EA68F] focus:ring-2 focus:ring-[#0F6B5C]/15"
                       />
                     </div>
                   </div>
                   <div>
-                    <label htmlFor="c-org" className="block text-[12.5px] font-medium text-[#334155] mb-1.5">
+                    <label htmlFor="c-org" className="block text-[12.5px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1.5">
                       Department / Institution (optional)
                     </label>
                     <input
@@ -916,11 +918,11 @@ export const LandingPage: React.FC = () => {
                       value={contactForm.organization}
                       onChange={(e) => setContactForm((s) => ({ ...s, organization: e.target.value }))}
                       placeholder="District Collectorate or SIH Evaluation Panel"
-                      className="w-full px-3.5 py-2.5 text-[14px] bg-[#FAF9F6] border border-[#0B1524]/12 rounded-lg focus:outline-none focus:border-[#0F6B5C] focus:ring-2 focus:ring-[#0F6B5C]/15"
+                      className="w-full px-3.5 py-2.5 text-[14px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[6px] focus:outline-none focus:border-[#0F6B5C] dark:focus:border-[#2EA68F] focus:ring-2 focus:ring-[#0F6B5C]/15"
                     />
                   </div>
                   <div>
-                    <label htmlFor="c-msg" className="block text-[12.5px] font-medium text-[#334155] mb-1.5">
+                    <label htmlFor="c-msg" className="block text-[12.5px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1.5">
                       Message
                     </label>
                     <textarea
@@ -929,14 +931,14 @@ export const LandingPage: React.FC = () => {
                       value={contactForm.message}
                       onChange={(e) => setContactForm((s) => ({ ...s, message: e.target.value }))}
                       placeholder="Tell us what workflow or integration question you would like to discuss."
-                      className="w-full px-3.5 py-2.5 text-[14px] bg-[#FAF9F6] border border-[#0B1524]/12 rounded-lg focus:outline-none focus:border-[#0F6B5C] focus:ring-2 focus:ring-[#0F6B5C]/15 resize-none"
+                      className="w-full px-3.5 py-2.5 text-[14px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[6px] focus:outline-none focus:border-[#0F6B5C] dark:focus:border-[#2EA68F] focus:ring-2 focus:ring-[#0F6B5C]/15 resize-none"
                     />
                   </div>
-                  {contactError && <p className="text-[13px] text-[#B91C1C]">{contactError}</p>}
+                  {contactError && <p className="text-[13px] text-[#B91C1C] dark:text-[#F87171]">{contactError}</p>}
                   <div className="pt-1">
                     <button
                       type="submit"
-                      className="px-6 py-2.5 text-[14px] font-semibold bg-[#0B1524] text-[#FAF9F6] rounded-lg hover:bg-[#142238] transition-colors"
+                      className="px-5 py-2.5 text-[13.5px] font-medium bg-[#0B1524] dark:bg-[#2EA68F] text-[#F8F8F6] dark:text-[#071815] rounded-[4px] hover:bg-[#162336] transition-colors"
                     >
                       Send Inquiry
                     </button>
@@ -949,43 +951,43 @@ export const LandingPage: React.FC = () => {
       </main>
 
       {/* Quiet Editorial Footer */}
-      <footer className="bg-white border-t border-[#0B1524]/8 py-14">
+      <footer className="bg-white dark:bg-[#111A26] border-t border-[#0B1524]/8 dark:border-slate-200/9 py-14">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-[#0B1524]/8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-[#0B1524]/8 dark:border-slate-200/9">
             <div className="lg:col-span-2">
               <BrandMark />
-              <p className="mt-4 text-[14px] leading-[1.65] text-[#5A6577] max-w-md">
+              <p className="mt-4 text-[14px] leading-[1.65] text-[#5F6875] dark:text-[#8F9CAE] max-w-md">
                 BhuSetu is a conceptual National Land Acquisition & Management System created for Smart India
                 Hackathon. All records, names, valuations, and notices shown inside the platform are illustrative
                 DEMO DATA.
               </p>
             </div>
             <div>
-              <p className="text-[12.5px] font-semibold text-[#0B1524] mb-3.5">Platform</p>
-              <ul className="space-y-2.5 text-[13.5px] text-[#5A6577]">
-                <li><a href="#overview" className="hover:text-[#0B1524]">Overview</a></li>
-                <li><a href="#how-it-works" className="hover:text-[#0B1524]">How It Works</a></li>
-                <li><a href="#features" className="hover:text-[#0B1524]">Features</a></li>
-                <li><Link to="/app/map" className="hover:text-[#0B1524]">GIS Land Map</Link></li>
-                <li><Link to="/login" className="hover:text-[#0B1524]">Stakeholder Login</Link></li>
+              <p className="text-[12.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mb-3.5">Platform</p>
+              <ul className="space-y-2.5 text-[13.5px] text-[#5F6875] dark:text-[#8F9CAE]">
+                <li><a href="#overview" className="hover:text-[#0B1524] dark:hover:text-[#EDF1F5]">Overview</a></li>
+                <li><a href="#how-it-works" className="hover:text-[#0B1524] dark:hover:text-[#EDF1F5]">How It Works</a></li>
+                <li><a href="#features" className="hover:text-[#0B1524] dark:hover:text-[#EDF1F5]">Features</a></li>
+                <li><Link to="/app/map" className="hover:text-[#0B1524] dark:hover:text-[#EDF1F5]">GIS Land Map</Link></li>
+                <li><Link to="/login" className="hover:text-[#0B1524] dark:hover:text-[#EDF1F5]">Stakeholder Login</Link></li>
               </ul>
             </div>
             <div>
-              <p className="text-[12.5px] font-semibold text-[#0B1524] mb-3.5">Information</p>
-              <ul className="space-y-2.5 text-[13.5px] text-[#5A6577]">
-                <li><a href="#contact" className="hover:text-[#0B1524]">Contact</a></li>
+              <p className="text-[12.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mb-3.5">Information</p>
+              <ul className="space-y-2.5 text-[13.5px] text-[#5F6875] dark:text-[#8F9CAE]">
+                <li><a href="#contact" className="hover:text-[#0B1524] dark:hover:text-[#EDF1F5]">Contact</a></li>
                 <li>
-                  <button type="button" onClick={() => setLegalModal('privacy')} className="hover:text-[#0B1524]">
+                  <button type="button" onClick={() => setLegalModal('privacy')} className="hover:text-[#0B1524] dark:hover:text-[#EDF1F5]">
                     Privacy Policy
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={() => setLegalModal('terms')} className="hover:text-[#0B1524]">
+                  <button type="button" onClick={() => setLegalModal('terms')} className="hover:text-[#0B1524] dark:hover:text-[#EDF1F5]">
                     Terms & Conditions
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={() => setLegalModal('sih')} className="hover:text-[#0B1524]">
+                  <button type="button" onClick={() => setLegalModal('sih')} className="hover:text-[#0B1524] dark:hover:text-[#EDF1F5]">
                     SIH Project Information
                   </button>
                 </li>
@@ -993,7 +995,7 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[12.5px] text-[#5A6577]">
+          <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[12.5px] text-[#5F6875] dark:text-[#8F9CAE]">
             <p>© 2026 BhuSetu. Smart India Hackathon Prototype.</p>
             <p>Demo Dataset · Designed for future integration with authorized land-record systems</p>
           </div>
@@ -1012,7 +1014,7 @@ export const LandingPage: React.FC = () => {
             : 'SIH Project Information'
         }
       >
-        <div className="space-y-3 text-[14px] leading-[1.68] text-[#475569]">
+        <div className="space-y-3 text-[14px] leading-[1.68] text-[#475569] dark:text-[#9DA9B9]">
           {legalModal === 'privacy' && (
             <>
               <p>
@@ -1041,15 +1043,15 @@ export const LandingPage: React.FC = () => {
           {legalModal === 'sih' && (
             <>
               <p>
-                <strong className="text-[#0B1524]">Project Name:</strong> BhuSetu – National Land Acquisition &
+                <strong className="text-[#0B1524] dark:text-[#EDF1F5]">Project Name:</strong> BhuSetu – National Land Acquisition &
                 Management System
               </p>
               <p>
-                <strong className="text-[#0B1524]">Problem Statement:</strong> Development of a Web-based National
+                <strong className="text-[#0B1524] dark:text-[#EDF1F5]">Problem Statement:</strong> Development of a Web-based National
                 Land Acquisition & Management System.
               </p>
               <p>
-                <strong className="text-[#0B1524]">Architecture Readiness:</strong> Designed with clean modular
+                <strong className="text-[#0B1524] dark:text-[#EDF1F5]">Architecture Readiness:</strong> Designed with clean modular
                 adapters so authorized state Bhulekh portals, GIS cadastral services, DigiLocker, and treasury APIs
                 can be integrated securely in production deployments.
               </p>

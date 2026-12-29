@@ -19,12 +19,12 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
   if (failed) {
     return (
       <div
-        className={`bg-gradient-to-br from-[#EAE8E1] via-[#F4F2EC] to-[#DDEAE6] flex flex-col items-center justify-center p-6 text-center ${className}`}
+        className={`bg-[#EFEFEA] dark:bg-[#182536] border border-[#0B1524]/8 dark:border-slate-200/9 flex flex-col items-center justify-center p-6 text-center ${className}`}
         role="img"
         aria-label={alt}
       >
-        <MapPin className="w-6 h-6 text-[#0F6B5C]/60 mb-2" />
-        <span className="text-[12.5px] font-medium text-[#334155]">{fallbackLabel}</span>
+        <MapPin className="w-5 h-5 text-[#0F6B5C] dark:text-[#4CC4AE]/70 mb-2" />
+        <span className="text-[12.5px] font-medium text-[#3A4352] dark:text-[#B9C5D4]">{fallbackLabel}</span>
       </div>
     );
   }

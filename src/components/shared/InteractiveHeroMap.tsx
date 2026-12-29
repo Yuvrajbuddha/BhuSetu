@@ -49,21 +49,21 @@ export const InteractiveHeroMap: React.FC = () => {
   const palette = STATUS_COLORS[selected.acquisitionStatus];
 
   return (
-    <div className="bg-white border border-[#0B1524]/10 rounded-lg overflow-hidden shadow-[0_24px_56px_-24px_rgba(11,21,36,0.16)] flex flex-col">
+    <div className="bg-white dark:bg-[#111A26] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[6px] overflow-hidden shadow-[0_24px_56px_-24px_rgba(11,21,36,0.16)] flex flex-col">
       {/* Top Map Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-[#0B1524]/8 bg-[#FAF9F6]">
-        <div className="flex items-center gap-2 text-[12.5px] font-medium text-[#0B1524]">
-          <Layers className="w-3.5 h-3.5 text-[#0F6B5C]" />
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-[#0B1524]/8 dark:border-slate-200/9 bg-[#F8F8F6] dark:bg-[#0C1219]">
+        <div className="flex items-center gap-2 text-[12.5px] font-medium text-[#0B1524] dark:text-[#EDF1F5]">
+          <Layers className="w-3.5 h-3.5 text-[#0F6B5C] dark:text-[#4CC4AE]" />
           <span>Lucknow Corridor · Mohanlalganj</span>
         </div>
-        <div className="flex items-center gap-1 p-0.5 bg-[#EAE8E1] rounded-md">
+        <div className="flex items-center gap-1 p-0.5 bg-[#EAE8E1] rounded-[4px]">
           {FILTERS.map((f) => (
             <button
               key={f}
               type="button"
               onClick={() => setFilter(f)}
               className={`px-2.5 py-1 text-[11.5px] font-medium rounded transition-colors whitespace-nowrap shrink-0 ${
-                filter === f ? 'bg-white text-[#0B1524] shadow-sm' : 'text-[#5A6577] hover:text-[#0B1524]'
+                filter === f ? 'bg-white dark:bg-[#111A26] text-[#0B1524] dark:text-[#EDF1F5] shadow-sm' : 'text-[#5F6875] dark:text-[#8F9CAE] hover:text-[#0B1524] dark:hover:text-[#EDF1F5]'
               }`}
             >
               {f}
@@ -178,12 +178,12 @@ export const InteractiveHeroMap: React.FC = () => {
         </motion.svg>
 
         {/* Zoom Controls */}
-        <div className="absolute top-3 right-3 flex flex-col bg-white border border-[#0B1524]/10 rounded-lg overflow-hidden shadow-sm">
+        <div className="absolute top-3 right-3 flex flex-col bg-white dark:bg-[#111A26] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[6px] overflow-hidden shadow-sm">
           <button
             type="button"
             onClick={() => setZoom((z) => Math.min(1.45, Number((z + 0.15).toFixed(2))))}
             aria-label="Zoom in map preview"
-            className="p-2 text-[#0B1524] hover:bg-[#F4F2EC] border-b border-[#0B1524]/8 transition-colors"
+            className="p-2 text-[#0B1524] dark:text-[#EDF1F5] hover:bg-[#F4F2EC] dark:hover:bg-[#1B293B] border-b border-[#0B1524]/8 dark:border-slate-200/9 transition-colors"
           >
             <ZoomIn className="w-3.5 h-3.5" />
           </button>
@@ -191,30 +191,30 @@ export const InteractiveHeroMap: React.FC = () => {
             type="button"
             onClick={() => setZoom((z) => Math.max(0.95, Number((z - 0.15).toFixed(2))))}
             aria-label="Zoom out map preview"
-            className="p-2 text-[#0B1524] hover:bg-[#F4F2EC] transition-colors"
+            className="p-2 text-[#0B1524] dark:text-[#EDF1F5] hover:bg-[#F4F2EC] dark:hover:bg-[#1B293B] transition-colors"
           >
             <ZoomOut className="w-3.5 h-3.5" />
           </button>
         </div>
 
         {/* Quiet Corner Label */}
-        <div className="absolute bottom-2.5 left-3 text-[11px] text-[#475569] bg-[#FAF9F6]/90 px-2 py-0.5 rounded border border-[#0B1524]/8">
+        <div className="absolute bottom-2.5 left-3 text-[11px] text-[#475569] dark:text-[#9DA9B9] bg-[#F8F8F6]/95 dark:bg-[#0C1219]/95 px-2 py-0.5 rounded border border-[#0B1524]/8 dark:border-slate-200/9">
           Demo Cadastral Preview · Click any parcel
         </div>
       </div>
 
       {/* Selected Parcel Inspector Strip */}
-      <div className="p-4 sm:p-5 border-t border-[#0B1524]/8 bg-white">
+      <div className="p-4 sm:p-5 border-t border-[#0B1524]/8 dark:border-slate-200/9 bg-white dark:bg-[#111A26]">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-[#5A6577]">
-              <span className="font-mono-num text-[#0B1524] font-medium">{selected.parcelCode}</span>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-[#5F6875] dark:text-[#8F9CAE]">
+              <span className="font-mono-num text-[#0B1524] dark:text-[#EDF1F5] font-medium">{selected.parcelCode}</span>
               <span aria-hidden="true">·</span>
               <span>Khasra {selected.khasraNo}</span>
               <span aria-hidden="true">·</span>
               <span>{selected.village}</span>
             </div>
-            <p className="font-display text-[15px] font-bold text-[#0B1524] mt-1 truncate">
+            <p className="font-display text-[15px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mt-1 truncate">
               {selected.ownerName}
             </p>
           </div>
@@ -227,32 +227,32 @@ export const InteractiveHeroMap: React.FC = () => {
           </span>
         </div>
 
-        <div className="grid grid-cols-3 gap-4 mt-4 pt-3.5 border-t border-[#0B1524]/6">
+        <div className="grid grid-cols-3 gap-4 mt-4 pt-3.5 border-t border-[#0B1524]/6 dark:border-slate-200/8">
           <div>
-            <p className="text-[11.5px] text-[#5A6577]">Parcel Area</p>
-            <p className="font-mono-num text-[13.5px] font-medium text-[#0B1524] mt-0.5">
+            <p className="text-[11.5px] text-[#5F6875] dark:text-[#8F9CAE]">Parcel Area</p>
+            <p className="font-mono-num text-[13.5px] font-medium text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">
               {formatHectares(selected.areaHectares)}
             </p>
           </div>
           <div>
-            <p className="text-[11.5px] text-[#5A6577]">Classification</p>
-            <p className="text-[13.5px] font-medium text-[#0B1524] mt-0.5">{selected.classification}</p>
+            <p className="text-[11.5px] text-[#5F6875] dark:text-[#8F9CAE]">Classification</p>
+            <p className="text-[13.5px] font-medium text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">{selected.classification}</p>
           </div>
           <div>
-            <p className="text-[11.5px] text-[#5A6577]">Demo Award</p>
-            <p className="font-mono-num text-[13.5px] font-medium text-[#0B1524] mt-0.5">
+            <p className="text-[11.5px] text-[#5F6875] dark:text-[#8F9CAE]">Demo Award</p>
+            <p className="font-mono-num text-[13.5px] font-medium text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">
               {selected.assessedAmountLakhs > 0 ? formatINRFromLakhs(selected.assessedAmountLakhs) : 'Pending'}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-4 mt-4 pt-3 border-t border-[#0B1524]/6">
-          <span className="text-[11.5px] text-[#5A6577]">
+        <div className="flex items-center justify-between gap-4 mt-4 pt-3 border-t border-[#0B1524]/6 dark:border-slate-200/8">
+          <span className="text-[11.5px] text-[#5F6875] dark:text-[#8F9CAE]">
             Workflow stage {selected.workflowStep} of 8 · {selected.district}, UP
           </span>
           <Link
             to="/app/map"
-            className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#0F6B5C] hover:text-[#0B5448] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#0F6B5C] dark:text-[#4CC4AE] hover:text-[#0B5448] dark:hover:text-[#7DD3C4] transition-colors whitespace-nowrap shrink-0"
           >
             Open full GIS map
             <ArrowUpRight className="w-3.5 h-3.5" />

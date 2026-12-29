@@ -14,6 +14,7 @@ import {
   User,
 } from 'lucide-react';
 import { useBhuSetu } from '../../context/BhuSetuContext';
+import { useTheme } from '../../context/ThemeContext';
 import { CompensationRecord, PaymentStageStatus } from '../../types/bhusetu';
 import {
   VERIFICATION_COLOR,
@@ -60,6 +61,7 @@ type CompSortKey =
   | 'paymentDate';
 
 export const CompensationPage: React.FC = () => {
+  const { isDark } = useTheme();
   const {
     compensations,
     parcels,
@@ -382,7 +384,7 @@ export const CompensationPage: React.FC = () => {
           <button
             type="button"
             onClick={handleExport}
-            className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium bg-white border border-[#0B1524]/12 rounded-[4px] text-[#0B1524] hover:bg-[#F4F4F1] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium bg-white dark:bg-[#111A26] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] hover:bg-[#F4F4F1] dark:hover:bg-[#1B293B] transition-colors whitespace-nowrap shrink-0"
           >
             <Download className="w-3.5 h-3.5" />
             Export Ledger CSV
@@ -392,7 +394,7 @@ export const CompensationPage: React.FC = () => {
 
       {/* Mock transactions disclosure */}
       <div className="flex items-start gap-2.5 px-3.5 py-2 rounded-[6px] bg-[#FEFCE8] border border-[#FDE68A]/80 text-[12px] text-[#854D0E]">
-        <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#B45309]" />
+        <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#B45309] dark:text-[#FBBF24]" />
         <p>
           <span className="font-semibold">Mock transactions only:</span> All amounts,{' '}
           <span className="font-mono-num">MOCK-TXN-*</span> references, and downloadable receipts are
@@ -402,59 +404,59 @@ export const CompensationPage: React.FC = () => {
       </div>
 
       {/* Unified hairline KPI strip */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-px bg-[#0B1524]/8 border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
-        <div className="bg-white p-4">
-          <p className="text-[11px] font-medium text-[#5F6B7A]">Total Assessed</p>
-          <p className="font-mono-num text-[18px] font-semibold text-[#0B1524] mt-1 tracking-tight tabular-nums">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-px bg-[#0B1524]/8 dark:bg-slate-200/10 border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] overflow-hidden">
+        <div className="bg-white dark:bg-[#111A26] p-4">
+          <p className="text-[11px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Total Assessed</p>
+          <p className="font-mono-num text-[18px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mt-1 tracking-tight tabular-nums">
             {formatINRFromLakhs(totals.assessed)}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-0.5">{totals.recordsCount} award records</p>
+          <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] mt-0.5">{totals.recordsCount} award records</p>
         </div>
 
-        <div className="bg-white p-4">
-          <p className="text-[11px] font-medium text-[#5F6B7A]">Total Approved</p>
-          <p className="font-mono-num text-[18px] font-semibold text-[#2563EB] mt-1 tracking-tight tabular-nums">
+        <div className="bg-white dark:bg-[#111A26] p-4">
+          <p className="text-[11px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Total Approved</p>
+          <p className="font-mono-num text-[18px] font-semibold text-[#2563EB] dark:text-[#60A5FA] mt-1 tracking-tight tabular-nums">
             {formatINRFromLakhs(totals.approved)}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-0.5 font-mono-num">
+          <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] mt-0.5 font-mono-num">
             {formatINRFromLakhs(totals.pendingApproval)} pending approval
           </p>
         </div>
 
-        <div className="bg-white p-4">
-          <p className="text-[11px] font-medium text-[#5F6B7A]">Total Disbursed</p>
-          <p className="font-mono-num text-[18px] font-semibold text-[#0F6B5C] mt-1 tracking-tight tabular-nums">
+        <div className="bg-white dark:bg-[#111A26] p-4">
+          <p className="text-[11px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Total Disbursed</p>
+          <p className="font-mono-num text-[18px] font-semibold text-[#0F6B5C] dark:text-[#4CC4AE] mt-1 tracking-tight tabular-nums">
             {formatINRFromLakhs(totals.disbursed)}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-0.5">Mock entries recorded</p>
+          <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] mt-0.5">Mock entries recorded</p>
         </div>
 
-        <div className="bg-white p-4">
-          <p className="text-[11px] font-medium text-[#5F6B7A]">Pending Disbursement</p>
-          <p className="font-mono-num text-[18px] font-semibold text-[#B45309] mt-1 tracking-tight tabular-nums">
+        <div className="bg-white dark:bg-[#111A26] p-4">
+          <p className="text-[11px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Pending Disbursement</p>
+          <p className="font-mono-num text-[18px] font-semibold text-[#B45309] dark:text-[#FBBF24] mt-1 tracking-tight tabular-nums">
             {formatINRFromLakhs(totals.pendingDisbursement)}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-0.5">Outstanding balance</p>
+          <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] mt-0.5">Outstanding balance</p>
         </div>
 
-        <div className="bg-white p-4">
-          <p className="text-[11px] font-medium text-[#5F6B7A]">Beneficiaries</p>
-          <p className="font-mono-num text-[18px] font-semibold text-[#0B1524] mt-1 tracking-tight tabular-nums">
+        <div className="bg-white dark:bg-[#111A26] p-4">
+          <p className="text-[11px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Beneficiaries</p>
+          <p className="font-mono-num text-[18px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mt-1 tracking-tight tabular-nums">
             {totals.beneficiaries}
           </p>
-          <p className="text-[11px] text-[#64748B] mt-0.5">
+          <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] mt-0.5">
             {totals.recordsCount === totals.beneficiaries
               ? 'Unique landowners'
               : `Across ${totals.recordsCount} parcels`}
           </p>
         </div>
 
-        <div className="bg-white p-4">
-          <p className="text-[11px] font-medium text-[#5F6B7A]">Payment Completion</p>
-          <p className="font-mono-num text-[18px] font-semibold text-[#0F6B5C] mt-1 tracking-tight tabular-nums">
+        <div className="bg-white dark:bg-[#111A26] p-4">
+          <p className="text-[11px] font-medium text-[#5F6875] dark:text-[#8F9CAE]">Payment Completion</p>
+          <p className="font-mono-num text-[18px] font-semibold text-[#0F6B5C] dark:text-[#4CC4AE] mt-1 tracking-tight tabular-nums">
             {totals.completionPct.toFixed(1)}%
           </p>
-          <div className="mt-2 h-1.5 w-full bg-[#ECECE8] rounded-[2px] overflow-hidden">
+          <div className="mt-2 h-1.5 w-full bg-[#ECECE8] dark:bg-[#1E2E42] rounded-[2px] overflow-hidden">
             <div
               className="h-full bg-[#0F6B5C] transition-all duration-300"
               style={{ width: `${totals.completionPct}%` }}
@@ -465,17 +467,17 @@ export const CompensationPage: React.FC = () => {
 
       {/* Charts & Status Distribution */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-7 bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5 flex flex-col">
+        <div className="lg:col-span-7 bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] p-4 sm:p-5 flex flex-col">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="font-display text-[14.5px] font-bold text-[#0B1524] tracking-tight">
+              <h2 className="font-display text-[14.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] tracking-tight">
                 Assessed, Approved &amp; Disbursed by District (₹ Cr)
               </h2>
-              <p className="text-[12px] text-[#5F6B7A] mt-0.5">
+              <p className="text-[12px] text-[#5F6875] dark:text-[#8F9CAE] mt-0.5">
                 Aggregate comparison across scoped landowner records.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-3 text-[11.5px] text-[#5F6B7A]">
+            <div className="flex flex-wrap items-center gap-3 text-[11.5px] text-[#5F6875] dark:text-[#8F9CAE]">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-[2px] bg-[#CBD5E1]" />
                 Assessed
@@ -493,33 +495,37 @@ export const CompensationPage: React.FC = () => {
           <div className="h-[220px] w-full mt-4 flex-1">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={districtBars} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(11,21,36,0.06)" vertical={false} />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke={isDark ? 'rgba(226,232,240,0.08)' : 'rgba(11,21,36,0.06)'}
+                  vertical={false}
+                />
                 <XAxis
                   dataKey="district"
-                  tick={{ fill: '#5F6B7A', fontSize: 12 }}
+                  tick={{ fill: isDark ? '#8F9CAE' : '#5F6875', fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fill: '#5F6B7A', fontSize: 12 }}
+                  tick={{ fill: isDark ? '#8F9CAE' : '#5F6875', fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
                   content={<ChartTooltip unit="₹ Cr" />}
-                  cursor={{ fill: 'rgba(11,21,36,0.03)' }}
+                  cursor={{ fill: isDark ? 'rgba(226,232,240,0.05)' : 'rgba(11,21,36,0.03)' }}
                 />
                 <Bar
                   dataKey="assessedCr"
                   name="Assessed"
-                  fill="#CBD5E1"
+                  fill={isDark ? '#475569' : '#CBD5E1'}
                   radius={[3, 3, 0, 0]}
                   maxBarSize={36}
                 />
                 <Bar
                   dataKey="approvedCr"
                   name="Approved"
-                  fill="#2563EB"
+                  fill={isDark ? '#60A5FA' : '#2563EB'}
                   radius={[3, 3, 0, 0]}
                   maxBarSize={36}
                 />
@@ -535,13 +541,13 @@ export const CompensationPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-5 bg-white border border-[#0B1524]/8 rounded-[6px] p-4 sm:p-5">
+        <div className="lg:col-span-5 bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] p-4 sm:p-5">
           <div className="flex items-start justify-between gap-2 mb-3.5">
             <div>
-              <h2 className="font-display text-[14.5px] font-bold text-[#0B1524] tracking-tight">
+              <h2 className="font-display text-[14.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] tracking-tight">
                 Payment Status Breakdown
               </h2>
-              <p className="text-[12px] text-[#5F6B7A] mt-0.5">
+              <p className="text-[12px] text-[#5F6875] dark:text-[#8F9CAE] mt-0.5">
                 Click any status to filter the compensation table below.
               </p>
             </div>
@@ -552,7 +558,7 @@ export const CompensationPage: React.FC = () => {
                   setStatusFilter('All');
                   setPage(1);
                 }}
-                className="text-[11.5px] font-medium text-[#0F6B5C] hover:underline whitespace-nowrap"
+                className="text-[11.5px] font-medium text-[#0F6B5C] dark:text-[#4CC4AE] hover:underline whitespace-nowrap"
               >
                 Show all
               </button>
@@ -569,24 +575,24 @@ export const CompensationPage: React.FC = () => {
                     setStatusFilter(isActive ? 'All' : stage);
                     setPage(1);
                   }}
-                  className={`w-full text-left px-2.5 py-2 rounded-md border transition-colors ${
+                  className={`w-full text-left px-2.5 py-2 rounded-[4px] border transition-colors ${
                     isActive
-                      ? 'border-[#0B1524]/25 bg-[#F5F5F2]'
-                      : 'border-transparent hover:bg-[#FAFAF8] hover:border-[#0B1524]/8'
+                      ? 'border-[#0B1524]/25 dark:border-slate-200/26 bg-[#F4F4F1] dark:bg-[#162231]'
+                      : 'border-transparent hover:bg-[#FAFAF8] dark:hover:bg-[#162231] hover:border-[#0B1524]/8'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-[12.5px]">
                     <StatusText label={stage} color={meta.color} />
                     <div className="flex items-center gap-3 shrink-0">
-                      <span className="font-mono-num text-[11.5px] text-[#5F6B7A]">
+                      <span className="font-mono-num text-[11.5px] text-[#5F6875] dark:text-[#8F9CAE]">
                         {formatINRFromLakhs(amountLakhs)}
                       </span>
-                      <span className="font-mono-num text-[12px] font-semibold text-[#0B1524] w-5 text-right">
+                      <span className="font-mono-num text-[12px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] w-5 text-right">
                         {count}
                       </span>
                     </div>
                   </div>
-                  <div className="mt-1.5 h-1.5 w-full bg-[#ECECE8] rounded-[2px] overflow-hidden">
+                  <div className="mt-1.5 h-1.5 w-full bg-[#ECECE8] dark:bg-[#1E2E42] rounded-[2px] overflow-hidden">
                     <div
                       className="h-full transition-all duration-300"
                       style={{ width: `${pct}%`, backgroundColor: meta.color }}
@@ -618,7 +624,7 @@ export const CompensationPage: React.FC = () => {
                 setPage(1);
               }}
               aria-label="Filter by district"
-              className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:outline-none focus:border-[#0F6B5C]"
+              className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] focus:outline-none focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
             >
               <option value="All">All Districts</option>
               {districts.map((d) => (
@@ -634,7 +640,7 @@ export const CompensationPage: React.FC = () => {
                 setPage(1);
               }}
               aria-label="Filter by payment status"
-              className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:outline-none focus:border-[#0F6B5C]"
+              className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] focus:outline-none focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
             >
               <option value="All">All Payment Statuses</option>
               {PAYMENT_STAGES.map((st) => (
@@ -666,7 +672,7 @@ export const CompensationPage: React.FC = () => {
               sortValue: (row) => row.rec.parcelCode,
               exportValue: (row) => row.rec.parcelCode,
               render: (row) => (
-                <span className="font-mono-num text-[12px] font-medium text-[#0B1524] whitespace-nowrap">
+                <span className="font-mono-num text-[12px] font-medium text-[#0B1524] dark:text-[#EDF1F5] whitespace-nowrap">
                   {row.rec.parcelCode}
                 </span>
               ),
@@ -679,8 +685,8 @@ export const CompensationPage: React.FC = () => {
               exportValue: (row) => `${row.rec.ownerName} (${row.rec.village}, ${row.rec.district})`,
               render: (row) => (
                 <div className="whitespace-nowrap">
-                  <p className="font-medium text-[#0B1524]">{row.rec.ownerName}</p>
-                  <p className="text-[11px] text-[#7A8594]">
+                  <p className="font-medium text-[#0B1524] dark:text-[#EDF1F5]">{row.rec.ownerName}</p>
+                  <p className="text-[11px] text-[#7A8594] dark:text-[#7D8A9E]">
                     {row.rec.village}, {row.rec.district}
                   </p>
                 </div>
@@ -694,7 +700,7 @@ export const CompensationPage: React.FC = () => {
               sortValue: (row) => row.rec.totalAssessedLakhs,
               exportValue: (row) => row.rec.totalAssessedLakhs,
               render: (row) => (
-                <span className="font-mono-num text-[#0B1524] font-medium whitespace-nowrap">
+                <span className="font-mono-num text-[#0B1524] dark:text-[#EDF1F5] font-medium whitespace-nowrap">
                   {formatINRFromLakhs(row.rec.totalAssessedLakhs)}
                 </span>
               ),
@@ -707,7 +713,7 @@ export const CompensationPage: React.FC = () => {
               sortValue: (row) => row.approvedLakhs,
               exportValue: (row) => row.approvedLakhs,
               render: (row) => (
-                <span className="font-mono-num text-[#2563EB] whitespace-nowrap">
+                <span className="font-mono-num text-[#2563EB] dark:text-[#60A5FA] whitespace-nowrap">
                   {formatINRFromLakhs(row.approvedLakhs)}
                 </span>
               ),
@@ -720,7 +726,7 @@ export const CompensationPage: React.FC = () => {
               sortValue: (row) => row.rec.disbursedLakhs,
               exportValue: (row) => row.rec.disbursedLakhs,
               render: (row) => (
-                <span className="font-mono-num font-semibold text-[#0F6B5C] whitespace-nowrap">
+                <span className="font-mono-num font-semibold text-[#0F6B5C] dark:text-[#4CC4AE] whitespace-nowrap">
                   {formatINRFromLakhs(row.rec.disbursedLakhs)}
                 </span>
               ),
@@ -733,7 +739,7 @@ export const CompensationPage: React.FC = () => {
               sortValue: (row) => row.outstandingLakhs,
               exportValue: (row) => row.outstandingLakhs,
               render: (row) => (
-                <span className="font-mono-num text-[#B45309] whitespace-nowrap">
+                <span className="font-mono-num text-[#B45309] dark:text-[#FBBF24] whitespace-nowrap">
                   {formatINRFromLakhs(row.outstandingLakhs)}
                 </span>
               ),
@@ -759,10 +765,10 @@ export const CompensationPage: React.FC = () => {
               exportValue: (row) => `${row.rec.paymentRef} (${row.paymentDateDisplay})`,
               render: (row) => (
                 <div className="whitespace-nowrap">
-                  <p className="font-mono-num text-[11.5px] text-[#334155]">
+                  <p className="font-mono-num text-[11.5px] text-[#334155] dark:text-[#C5D0DD]">
                     {row.rec.paymentRef}
                   </p>
-                  <p className="text-[11px] text-[#7A8594] font-mono-num">
+                  <p className="text-[11px] text-[#7A8594] dark:text-[#7D8A9E] font-mono-num">
                     {row.paymentDateDisplay}
                   </p>
                 </div>
@@ -821,21 +827,21 @@ export const CompensationPage: React.FC = () => {
           return (
             <div className="space-y-5">
               {/* Top Action & Status Strip */}
-              <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-md border border-[#0B1524]/10 bg-[#FAFAF8]">
+              <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-[4px] border border-[#0B1524]/9 dark:border-slate-200/10 bg-[#FAFAF8] dark:bg-[#141F2E]">
                 <div>
-                  <p className="text-[11px] uppercase tracking-wider text-[#64748B] font-medium">
+                  <p className="text-[11px] uppercase tracking-wider text-[#64748B] dark:text-[#8C99AB] font-medium">
                     Current Payment Status
                   </p>
                   <div className="mt-1">
                     <StatusText label={paymentStage} color={meta.color} />
                   </div>
-                  <p className="text-[11.5px] text-[#5F6B7A] mt-1">{meta.description}</p>
+                  <p className="text-[11.5px] text-[#5F6875] dark:text-[#8F9CAE] mt-1">{meta.description}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={() => handleDownloadReceipt(rec)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338] transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px] hover:bg-[#152338] transition-colors"
                   >
                     <Download className="w-3.5 h-3.5" />
                     Demo Receipt
@@ -843,7 +849,7 @@ export const CompensationPage: React.FC = () => {
                   {parcel && (
                     <Link
                       to={`/app/map?parcel=${encodeURIComponent(parcel.id)}`}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium bg-white border border-[#0B1524]/12 rounded-md text-[#0B1524] hover:bg-[#F1F1EE] transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium bg-white dark:bg-[#111A26] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] hover:bg-[#F1F1EE] dark:hover:bg-[#1E2E42] transition-colors"
                     >
                       <MapPin className="w-3.5 h-3.5" />
                       GIS Map
@@ -854,55 +860,55 @@ export const CompensationPage: React.FC = () => {
 
               {/* Land Parcel Information */}
               <section className="space-y-2.5">
-                <h4 className="font-display text-[13.5px] font-bold text-[#0B1524]">
+                <h4 className="font-display text-[13.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                   Land Parcel Information
                 </h4>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-3 p-4 rounded-md border border-[#0B1524]/10 bg-white text-[12.5px]">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-3 p-4 rounded-[4px] border border-[#0B1524]/9 dark:border-slate-200/10 bg-white dark:bg-[#111A26] text-[12.5px]">
                   <div>
-                    <p className="text-[11px] text-[#64748B]">Parcel ID</p>
-                    <p className="font-mono-num font-medium text-[#0B1524] mt-0.5">{rec.parcelCode}</p>
+                    <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB]">Parcel ID</p>
+                    <p className="font-mono-num font-medium text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">{rec.parcelCode}</p>
                   </div>
                   <div>
-                    <p className="text-[11px] text-[#64748B]">Khasra / Khata No.</p>
-                    <p className="font-mono-num font-medium text-[#0B1524] mt-0.5">
+                    <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB]">Khasra / Khata No.</p>
+                    <p className="font-mono-num font-medium text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">
                       {parcel ? `${parcel.khasraNo} / ${parcel.khataNo}` : '—'}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] text-[#64748B]">Survey No.</p>
-                    <p className="font-mono-num font-medium text-[#0B1524] mt-0.5">
+                    <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB]">Survey No.</p>
+                    <p className="font-mono-num font-medium text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">
                       {parcel?.surveyNo || '—'}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] text-[#64748B]">Total Area</p>
-                    <p className="font-mono-num font-medium text-[#0B1524] mt-0.5">
+                    <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB]">Total Area</p>
+                    <p className="font-mono-num font-medium text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">
                       {parcel
                         ? `${formatHectares(parcel.areaHectares)} (${haToSqm(parcel.areaHectares)} m²)`
                         : '—'}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] text-[#64748B]">Village / Tehsil</p>
-                    <p className="font-medium text-[#0B1524] mt-0.5">
+                    <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB]">Village / Tehsil</p>
+                    <p className="font-medium text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">
                       {rec.village}
                       {parcel?.tehsil ? `, ${parcel.tehsil}` : ''}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] text-[#64748B]">District / State</p>
-                    <p className="font-medium text-[#0B1524] mt-0.5">
+                    <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB]">District / State</p>
+                    <p className="font-medium text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">
                       {rec.district}, {parcel?.state || 'Uttar Pradesh'}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] text-[#64748B]">Land Classification</p>
-                    <p className="font-medium text-[#0B1524] mt-0.5">
+                    <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB]">Land Classification</p>
+                    <p className="font-medium text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">
                       {parcel?.classification || '—'}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] text-[#64748B]">Title Verification</p>
+                    <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB]">Title Verification</p>
                     <div className="mt-0.5">
                       {parcel ? (
                         <StatusText label={parcel.verificationStatus} color={verifColor} />
@@ -911,16 +917,16 @@ export const CompensationPage: React.FC = () => {
                       )}
                     </div>
                   </div>
-                  <div className="col-span-2 pt-2 border-t border-[#0B1524]/6 flex flex-wrap justify-between gap-2">
+                  <div className="col-span-2 pt-2 border-t border-[#0B1524]/6 dark:border-slate-200/8 flex flex-wrap justify-between gap-2">
                     <div>
-                      <p className="text-[11px] text-[#64748B]">Co-owners</p>
-                      <p className="font-medium text-[#0B1524] mt-0.5">
+                      <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB]">Co-owners</p>
+                      <p className="font-medium text-[#0B1524] dark:text-[#EDF1F5] mt-0.5">
                         {parcel && parcel.coOwners.length > 0 ? parcel.coOwners.join(', ') : 'None listed'}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-[11px] text-[#64748B]">Masked Contact</p>
-                      <p className="font-mono-num text-[#334155] mt-0.5">
+                      <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB]">Masked Contact</p>
+                      <p className="font-mono-num text-[#334155] dark:text-[#C5D0DD] mt-0.5">
                         {parcel?.ownerPhoneMasked || '—'}
                       </p>
                     </div>
@@ -930,14 +936,14 @@ export const CompensationPage: React.FC = () => {
 
               {/* Land Valuation & Compensation Breakdown */}
               <section className="space-y-2.5">
-                <h4 className="font-display text-[13.5px] font-bold text-[#0B1524]">
+                <h4 className="font-display text-[13.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                   Land Valuation &amp; Award Summary
                 </h4>
-                <div className="rounded-md border border-[#0B1524]/10 bg-white overflow-hidden">
-                  <div className="divide-y divide-[#0B1524]/6 text-[12.5px]">
+                <div className="rounded-[4px] border border-[#0B1524]/9 dark:border-slate-200/10 bg-white dark:bg-[#111A26] overflow-hidden">
+                  <div className="divide-y divide-[#0B1524]/6 dark:divide-slate-200/8 text-[12.5px]">
                     <div className="flex justify-between px-4 py-2.5">
-                      <span className="text-[#5F6B7A]">Circle Rate Reference (Demo)</span>
-                      <span className="font-mono-num font-medium text-[#0B1524]">
+                      <span className="text-[#5F6875] dark:text-[#8F9CAE]">Circle Rate Reference (Demo)</span>
+                      <span className="font-mono-num font-medium text-[#0B1524] dark:text-[#EDF1F5]">
                         {formatINRFromLakhs(
                           rec.circleRatePerHaLakhs ?? parcel?.circleRatePerHaLakhs ?? 0
                         )}{' '}
@@ -945,72 +951,72 @@ export const CompensationPage: React.FC = () => {
                       </span>
                     </div>
                     <div className="flex justify-between px-4 py-2.5">
-                      <span className="text-[#5F6B7A]">Base Land Valuation</span>
-                      <span className="font-mono-num font-medium text-[#0B1524]">
+                      <span className="text-[#5F6875] dark:text-[#8F9CAE]">Base Land Valuation</span>
+                      <span className="font-mono-num font-medium text-[#0B1524] dark:text-[#EDF1F5]">
                         {formatINRFromLakhs(rec.baseValueLakhs)}
                       </span>
                     </div>
                     <div className="flex justify-between px-4 py-2.5">
-                      <span className="text-[#5F6B7A]">Solatium / Statutory Multiplier (Demo)</span>
-                      <span className="font-mono-num font-medium text-[#0B1524]">
+                      <span className="text-[#5F6875] dark:text-[#8F9CAE]">Solatium / Statutory Multiplier (Demo)</span>
+                      <span className="font-mono-num font-medium text-[#0B1524] dark:text-[#EDF1F5]">
                         {formatINRFromLakhs(rec.solatiumLakhs)}
                       </span>
                     </div>
                     <div className="flex justify-between px-4 py-2.5">
-                      <span className="text-[#5F6B7A]">Structure &amp; Asset Bonus</span>
-                      <span className="font-mono-num font-medium text-[#0B1524]">
+                      <span className="text-[#5F6875] dark:text-[#8F9CAE]">Structure &amp; Asset Bonus</span>
+                      <span className="font-mono-num font-medium text-[#0B1524] dark:text-[#EDF1F5]">
                         {formatINRFromLakhs(rec.structureBonusLakhs)}
                       </span>
                     </div>
-                    <div className="flex justify-between px-4 py-2.5 bg-[#FAFAF8] font-semibold">
-                      <span className="text-[#0B1524]">Total Assessed Compensation</span>
-                      <span className="font-mono-num text-[#0B1524]">
+                    <div className="flex justify-between px-4 py-2.5 bg-[#FAFAF8] dark:bg-[#141F2E] font-semibold">
+                      <span className="text-[#0B1524] dark:text-[#EDF1F5]">Total Assessed Compensation</span>
+                      <span className="font-mono-num text-[#0B1524] dark:text-[#EDF1F5]">
                         {formatINRFromLakhs(rec.totalAssessedLakhs)}
                       </span>
                     </div>
                     <div className="flex justify-between px-4 py-2.5">
-                      <span className="text-[#5F6B7A]">Approved Amount</span>
-                      <span className="font-mono-num font-semibold text-[#2563EB]">
+                      <span className="text-[#5F6875] dark:text-[#8F9CAE]">Approved Amount</span>
+                      <span className="font-mono-num font-semibold text-[#2563EB] dark:text-[#60A5FA]">
                         {formatINRFromLakhs(approvedLakhs)}
                       </span>
                     </div>
                     <div className="flex justify-between px-4 py-2.5">
-                      <span className="text-[#5F6B7A]">Pending Approval</span>
-                      <span className="font-mono-num font-medium text-[#64748B]">
+                      <span className="text-[#5F6875] dark:text-[#8F9CAE]">Pending Approval</span>
+                      <span className="font-mono-num font-medium text-[#64748B] dark:text-[#8C99AB]">
                         {formatINRFromLakhs(pendingApprovalLakhs)}
                       </span>
                     </div>
                     <div className="flex justify-between px-4 py-2.5">
-                      <span className="text-[#5F6B7A]">Disbursed to Date (Mock)</span>
-                      <span className="font-mono-num font-semibold text-[#0F6B5C]">
+                      <span className="text-[#5F6875] dark:text-[#8F9CAE]">Disbursed to Date (Mock)</span>
+                      <span className="font-mono-num font-semibold text-[#0F6B5C] dark:text-[#4CC4AE]">
                         {formatINRFromLakhs(rec.disbursedLakhs)}
                       </span>
                     </div>
                     <div className="flex justify-between px-4 py-2.5">
-                      <span className="text-[#5F6B7A]">Outstanding Compensation</span>
-                      <span className="font-mono-num font-semibold text-[#B45309]">
+                      <span className="text-[#5F6875] dark:text-[#8F9CAE]">Outstanding Compensation</span>
+                      <span className="font-mono-num font-semibold text-[#B45309] dark:text-[#FBBF24]">
                         {formatINRFromLakhs(outstandingLakhs)}
                       </span>
                     </div>
                   </div>
-                  <div className="px-4 py-3 bg-[#FAFAF8] border-t border-[#0B1524]/8 space-y-1.5">
+                  <div className="px-4 py-3 bg-[#FAFAF8] dark:bg-[#141F2E] border-t border-[#0B1524]/8 dark:border-slate-200/9 space-y-1.5">
                     <div className="flex items-center justify-between text-[11.5px]">
-                      <span className="text-[#5F6B7A]">
+                      <span className="text-[#5F6875] dark:text-[#8F9CAE]">
                         Payment Completion · Last date:{' '}
-                        <span className="font-mono-num text-[#0B1524]">{paymentDateDisplay}</span>
+                        <span className="font-mono-num text-[#0B1524] dark:text-[#EDF1F5]">{paymentDateDisplay}</span>
                       </span>
-                      <span className="font-mono-num font-semibold text-[#0F6B5C]">
+                      <span className="font-mono-num font-semibold text-[#0F6B5C] dark:text-[#4CC4AE]">
                         {completion.toFixed(1)}%
                       </span>
                     </div>
-                    <div className="h-1.5 w-full bg-[#ECECE8] rounded-[2px] overflow-hidden">
+                    <div className="h-1.5 w-full bg-[#ECECE8] dark:bg-[#1E2E42] rounded-[2px] overflow-hidden">
                       <div
                         className="h-full bg-[#0F6B5C] transition-all duration-300"
                         style={{ width: `${completion}%` }}
                       />
                     </div>
                     {rec.valuationBasis && (
-                      <p className="text-[11px] text-[#64748B] pt-1">{rec.valuationBasis}</p>
+                      <p className="text-[11px] text-[#64748B] dark:text-[#8C99AB] pt-1">{rec.valuationBasis}</p>
                     )}
                   </div>
                 </div>
@@ -1020,14 +1026,14 @@ export const CompensationPage: React.FC = () => {
               {canManage && (
                 <section className="space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <h4 className="font-display text-[13.5px] font-bold text-[#0B1524]">
+                    <h4 className="font-display text-[13.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                       Update Payment Status (Demo)
                     </h4>
                     {outstandingLakhs > 0.01 && (
                       <button
                         type="button"
                         onClick={() => openDisburseModal(rec)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 text-[11.5px] font-semibold bg-[#0F6B5C] text-white rounded-md hover:bg-[#0B5448] transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 text-[11.5px] font-semibold bg-[#0F6B5C] text-white rounded-[4px] hover:bg-[#0B5448] transition-colors"
                       >
                         <IndianRupee className="w-3 h-3" />
                         Record Mock Disbursement
@@ -1036,17 +1042,17 @@ export const CompensationPage: React.FC = () => {
                   </div>
                   <form
                     onSubmit={handleStageUpdate}
-                    className="p-3.5 rounded-md border border-[#0B1524]/10 bg-[#FAFAF8] space-y-2.5"
+                    className="p-3.5 rounded-[4px] border border-[#0B1524]/9 dark:border-slate-200/10 bg-[#FAFAF8] dark:bg-[#141F2E] space-y-2.5"
                   >
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div>
-                        <label className="block text-[11px] font-medium text-[#5F6B7A] mb-1">
+                        <label className="block text-[11px] font-medium text-[#5F6875] dark:text-[#8F9CAE] mb-1">
                           Payment Status
                         </label>
                         <select
                           value={stageSelect}
                           onChange={(e) => setStageSelect(e.target.value as PaymentStageStatus)}
-                          className="w-full px-2.5 py-1.5 text-[12.5px] bg-white border border-[#0B1524]/12 rounded-md text-[#0B1524]"
+                          className="w-full px-2.5 py-1.5 text-[12.5px] bg-white dark:bg-[#111A26] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5]"
                         >
                           {PAYMENT_STAGES.map((st) => (
                             <option key={st} value={st}>
@@ -1056,7 +1062,7 @@ export const CompensationPage: React.FC = () => {
                         </select>
                       </div>
                       <div>
-                        <label className="block text-[11px] font-medium text-[#5F6B7A] mb-1">
+                        <label className="block text-[11px] font-medium text-[#5F6875] dark:text-[#8F9CAE] mb-1">
                           Remarks (optional)
                         </label>
                         <input
@@ -1064,14 +1070,14 @@ export const CompensationPage: React.FC = () => {
                           value={stageNote}
                           onChange={(e) => setStageNote(e.target.value)}
                           placeholder="Reason or reference note..."
-                          className="w-full px-2.5 py-1.5 text-[12.5px] bg-white border border-[#0B1524]/12 rounded-md text-[#0B1524]"
+                          className="w-full px-2.5 py-1.5 text-[12.5px] bg-white dark:bg-[#111A26] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5]"
                         />
                       </div>
                     </div>
                     <div className="flex justify-end">
                       <button
                         type="submit"
-                        className="px-3.5 py-1.5 text-[12px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338] transition-colors"
+                        className="px-3.5 py-1.5 text-[12px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px] hover:bg-[#152338] transition-colors"
                       >
                         Save Status Update
                       </button>
@@ -1083,21 +1089,21 @@ export const CompensationPage: React.FC = () => {
               {/* Payment History Timeline */}
               <section className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-display text-[13.5px] font-bold text-[#0B1524]">
+                  <h4 className="font-display text-[13.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                     Payment History Timeline
                   </h4>
-                  <span className="font-mono-num text-[11px] text-[#64748B]">
+                  <span className="font-mono-num text-[11px] text-[#64748B] dark:text-[#8C99AB]">
                     {transactions.length} {transactions.length === 1 ? 'entry' : 'entries'}
                   </span>
                 </div>
 
                 {transactions.length === 0 ? (
-                  <div className="p-4 rounded-md border border-[#0B1524]/10 bg-[#FAFAF8] text-[12.5px] text-[#5F6B7A] flex items-center gap-2">
+                  <div className="p-4 rounded-[4px] border border-[#0B1524]/9 dark:border-slate-200/10 bg-[#FAFAF8] dark:bg-[#141F2E] text-[12.5px] text-[#5F6875] dark:text-[#8F9CAE] flex items-center gap-2">
                     <Clock className="w-4 h-4 text-[#94A3B8]" />
                     No transactions recorded yet for this parcel.
                   </div>
                 ) : (
-                  <ol className="relative border-l border-[#0B1524]/12 ml-2 space-y-4 pl-5">
+                  <ol className="relative border-l border-[#0B1524]/12 dark:border-slate-200/14 ml-2 space-y-4 pl-5">
                     {transactions.map((tx) => {
                       const txMeta = PAYMENT_STAGE_META[tx.status];
                       return (
@@ -1107,30 +1113,30 @@ export const CompensationPage: React.FC = () => {
                             style={{ backgroundColor: txMeta.color }}
                             aria-hidden="true"
                           />
-                          <div className="p-3 rounded-md border border-[#0B1524]/10 bg-white space-y-1.5">
+                          <div className="p-3 rounded-[4px] border border-[#0B1524]/9 dark:border-slate-200/10 bg-white dark:bg-[#111A26] space-y-1.5">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <StatusText label={tx.status} color={txMeta.color} />
-                              <span className="font-mono-num text-[11px] text-[#64748B]">
+                              <span className="font-mono-num text-[11px] text-[#64748B] dark:text-[#8C99AB]">
                                 {tx.date}
                               </span>
                             </div>
                             <div className="flex flex-wrap items-baseline justify-between gap-2">
-                              <span className="font-mono-num text-[13px] font-semibold text-[#0B1524]">
+                              <span className="font-mono-num text-[13px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                                 {tx.amountLakhs > 0 ? formatINRFromLakhs(tx.amountLakhs) : 'Status entry'}
                               </span>
-                              <span className="font-mono-num text-[11px] text-[#475569]">
+                              <span className="font-mono-num text-[11px] text-[#475569] dark:text-[#9DA9B9]">
                                 Ref: {tx.referenceNo}
                               </span>
                             </div>
-                            <p className="text-[12px] text-[#475569] leading-snug">{tx.note}</p>
-                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#0B1524]/6">
-                              <span className="text-[11px] text-[#64748B]">
+                            <p className="text-[12px] text-[#475569] dark:text-[#9DA9B9] leading-snug">{tx.note}</p>
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#0B1524]/6 dark:border-slate-200/8">
+                              <span className="text-[11px] text-[#64748B] dark:text-[#8C99AB]">
                                 Recorded by {tx.recordedBy}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => handleDownloadReceipt(rec, tx)}
-                                className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#0F6B5C] hover:underline"
+                                className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#0F6B5C] dark:text-[#4CC4AE] hover:underline"
                               >
                                 <FileText className="w-3 h-3" />
                                 Download Receipt
@@ -1144,8 +1150,8 @@ export const CompensationPage: React.FC = () => {
                 )}
               </section>
 
-              <div className="flex items-start gap-2 p-3 rounded-md bg-[#FFFBEB] border border-[#FDE68A] text-[11.5px] text-[#92400E]">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#B45309]" />
+              <div className="flex items-start gap-2 p-3 rounded-[4px] bg-[#FFFBEB] dark:bg-[#2A2213] border border-[#FDE68A] text-[11.5px] text-[#92400E] dark:text-[#FCD34D]">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#B45309] dark:text-[#FBBF24]" />
                 <span>
                   Demo receipt and timeline entries are stored locally in your browser and do not
                   represent real banking or government treasury disbursements.
@@ -1167,17 +1173,17 @@ export const CompensationPage: React.FC = () => {
       >
         {disburseTarget && (
           <form onSubmit={handleDisburse} className="space-y-4">
-            <div className="p-3 bg-[#FFFBEB] border border-[#FDE68A] rounded-md text-[12px] text-[#92400E]">
+            <div className="p-3 bg-[#FFFBEB] dark:bg-[#2A2213] border border-[#FDE68A] rounded-[4px] text-[12px] text-[#92400E] dark:text-[#FCD34D]">
               Simulated entry only. No real bank transfer or payment gateway request will be made.
             </div>
-            <div className="p-3.5 bg-[#FAFAF8] border border-[#0B1524]/8 rounded-md text-[13px] flex justify-between">
-              <span className="text-[#475569]">Outstanding balance</span>
-              <span className="font-mono-num font-bold text-[#0B1524]">
+            <div className="p-3.5 bg-[#FAFAF8] dark:bg-[#141F2E] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[4px] text-[13px] flex justify-between">
+              <span className="text-[#475569] dark:text-[#9DA9B9]">Outstanding balance</span>
+              <span className="font-mono-num font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                 {formatINRFromLakhs(getOutstandingLakhs(disburseTarget))}
               </span>
             </div>
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">
                 Mock Release Amount (₹ Lakhs)
               </label>
               <input
@@ -1187,24 +1193,24 @@ export const CompensationPage: React.FC = () => {
                 max={getOutstandingLakhs(disburseTarget)}
                 value={amountInput}
                 onChange={(e) => setAmountInput(e.target.value)}
-                className="w-full px-3 py-2 text-[13px] font-mono-num border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] font-mono-num border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
                 required
               />
             </div>
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">
                 Mock Transaction Reference
               </label>
               <input
                 type="text"
                 value={refInput}
                 onChange={(e) => setRefInput(e.target.value)}
-                className="w-full px-3 py-2 text-[13px] font-mono-num border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] font-mono-num border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
                 required
               />
             </div>
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">
                 Note (optional)
               </label>
               <input
@@ -1212,20 +1218,20 @@ export const CompensationPage: React.FC = () => {
                 value={noteInput}
                 onChange={(e) => setNoteInput(e.target.value)}
                 placeholder="e.g., Tranche 2 mock settlement"
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               />
             </div>
             <div className="pt-2 flex justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setDisburseTarget(null)}
-                className="px-4 py-2 text-[13px] font-medium text-[#475569] hover:text-[#0B1524] rounded-md"
+                className="px-4 py-2 text-[13px] font-medium text-[#475569] dark:text-[#9DA9B9] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] rounded-[4px]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 text-[13px] font-semibold bg-[#0F6B5C] text-white rounded-md hover:bg-[#0B5448]"
+                className="px-5 py-2 text-[13px] font-semibold bg-[#0F6B5C] text-white rounded-[4px] hover:bg-[#0B5448]"
               >
                 Record Mock Entry
               </button>

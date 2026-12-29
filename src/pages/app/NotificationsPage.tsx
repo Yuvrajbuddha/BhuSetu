@@ -71,16 +71,16 @@ export const NotificationsPage: React.FC = () => {
             <button
               type="button"
               onClick={markAllNotificationsRead}
-              className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium bg-white border border-[#0B1524]/12 rounded-[4px] text-[#0B1524] hover:bg-[#F4F4F1] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium bg-white dark:bg-[#111A26] border border-[#0B1524]/12 dark:border-slate-200/14 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] hover:bg-[#F4F4F1] dark:hover:bg-[#1B293B] whitespace-nowrap shrink-0"
             >
-              <CheckCheck className="w-3.5 h-3.5 text-[#0F6B5C]" />
+              <CheckCheck className="w-3.5 h-3.5 text-[#0F6B5C] dark:text-[#4CC4AE]" />
               Mark all read
             </button>
             {(role === 'admin' || role === 'state_admin' || role === 'officer') && (
               <button
                 type="button"
                 onClick={() => setComposeOpen(true)}
-                className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#152338] whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px] hover:bg-[#152338] whitespace-nowrap shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Publish Notice
@@ -90,7 +90,7 @@ export const NotificationsPage: React.FC = () => {
         }
       />
 
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#0B1524]/8">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#0B1524]/8 dark:border-slate-200/9">
         <div className="flex items-center gap-1 overflow-x-auto">
           {CATEGORIES.map((cat) => (
             <button
@@ -99,8 +99,8 @@ export const NotificationsPage: React.FC = () => {
               onClick={() => setCategoryFilter(cat)}
               className={`px-3 py-2 text-[12.5px] font-medium border-b-2 whitespace-nowrap transition-colors ${
                 categoryFilter === cat
-                  ? 'border-[#0F6B5C] text-[#0B1524] font-semibold'
-                  : 'border-transparent text-[#5F6B7A] hover:text-[#0B1524]'
+                  ? 'border-[#0F6B5C] dark:border-[#2EA68F] text-[#0B1524] dark:text-[#EDF1F5] font-semibold'
+                  : 'border-transparent text-[#5F6875] dark:text-[#8F9CAE] hover:text-[#0B1524] dark:hover:text-[#EDF1F5]'
               }`}
             >
               {cat}
@@ -108,14 +108,14 @@ export const NotificationsPage: React.FC = () => {
           ))}
         </div>
 
-        <div className="flex items-center gap-0.5 p-0.5 bg-white border border-[#0B1524]/10 rounded-[4px] w-fit mb-1.5 shrink-0 h-7">
+        <div className="flex items-center gap-0.5 p-0.5 bg-white dark:bg-[#111A26] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[4px] w-fit mb-1.5 shrink-0 h-7">
           {(['all', 'unread'] as const).map((f) => (
             <button
               key={f}
               type="button"
               onClick={() => setFilter(f)}
               className={`h-full px-2.5 text-[11.5px] font-medium rounded-[3px] capitalize transition-colors ${
-                filter === f ? 'bg-[#0B1524] text-white' : 'text-[#475569] hover:text-[#0B1524]'
+                filter === f ? 'bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815]' : 'text-[#475569] dark:text-[#9DA9B9] hover:text-[#0B1524] dark:hover:text-[#EDF1F5]'
               }`}
             >
               {f}
@@ -141,7 +141,7 @@ export const NotificationsPage: React.FC = () => {
                   setFilter('all');
                   setCategoryFilter('All');
                 }}
-                className="h-8 px-3.5 text-[12px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#152338]"
+                className="h-8 px-3.5 text-[12px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px] hover:bg-[#152338]"
               >
                 Show All Notices
               </button>
@@ -149,13 +149,13 @@ export const NotificationsPage: React.FC = () => {
           }
         />
       ) : (
-        <div className="bg-white border border-[#0B1524]/8 rounded-[6px] divide-y divide-[#0B1524]/8 overflow-hidden">
+        <div className="bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] divide-y divide-[#0B1524]/8 dark:divide-slate-200/9 overflow-hidden">
           {visible.map((n) => (
             <div
               key={n.id}
               onClick={() => !n.read && markNotificationRead(n.id)}
               className={`p-4 sm:p-5 transition-colors cursor-pointer ${
-                n.read ? 'bg-white hover:bg-[#F8F8F6]' : 'bg-[#F4FAF8] hover:bg-[#EBF4F1]'
+                n.read ? 'bg-white dark:bg-[#111A26] hover:bg-[#F8F8F6] dark:hover:bg-[#162231]' : 'bg-[#F4FAF8] hover:bg-[#EBF4F1]'
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
@@ -163,30 +163,30 @@ export const NotificationsPage: React.FC = () => {
                   {!n.read && (
                     <span className="w-1.5 h-1.5 rounded-[2px] bg-[#0F6B5C] shrink-0" aria-label="Unread" />
                   )}
-                  <span className="font-semibold text-[#0F6B5C]">{n.category}</span>
+                  <span className="font-semibold text-[#0F6B5C] dark:text-[#4CC4AE]">{n.category}</span>
                   <span className="text-[#CBD5E1]" aria-hidden="true">
                     ·
                   </span>
-                  <span className="text-[#5F6B7A]">{n.district}</span>
+                  <span className="text-[#5F6875] dark:text-[#8F9CAE]">{n.district}</span>
                   {n.relatedParcelCode && (
                     <>
                       <span className="text-[#CBD5E1]" aria-hidden="true">
                         ·
                       </span>
-                      <span className="font-mono-num text-[#0B1524]">{n.relatedParcelCode}</span>
+                      <span className="font-mono-num text-[#0B1524] dark:text-[#EDF1F5]">{n.relatedParcelCode}</span>
                     </>
                   )}
                 </div>
-                <span className="font-mono-num text-[#64748B]">{n.date}</span>
+                <span className="font-mono-num text-[#64748B] dark:text-[#8C99AB]">{n.date}</span>
               </div>
               <h3
                 className={`text-[14.5px] mt-1.5 ${
-                  n.read ? 'font-medium text-[#334155]' : 'font-bold text-[#0B1524]'
+                  n.read ? 'font-medium text-[#334155] dark:text-[#C5D0DD]' : 'font-semibold text-[#0B1524] dark:text-[#EDF1F5]'
                 }`}
               >
                 {n.title}
               </h3>
-              <p className="text-[13px] text-[#475569] mt-1 leading-relaxed">{n.message}</p>
+              <p className="text-[13px] text-[#475569] dark:text-[#9DA9B9] mt-1 leading-relaxed">{n.message}</p>
             </div>
           ))}
         </div>
@@ -200,7 +200,7 @@ export const NotificationsPage: React.FC = () => {
       >
         <form onSubmit={handleCompose} className="space-y-4">
           <div>
-            <label className="block text-[12px] font-medium text-[#334155] mb-1">
+            <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">
               Notice Title
             </label>
             <input
@@ -208,13 +208,13 @@ export const NotificationsPage: React.FC = () => {
               value={form.title}
               onChange={(e) => setForm((s) => ({ ...s, title: e.target.value }))}
               placeholder="e.g. Public Hearing Date — Tehsil Mohanlalganj"
-              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               required
             />
           </div>
           <div className="grid grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">Category</label>
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">Category</label>
               <select
                 value={form.category}
                 onChange={(e) =>
@@ -223,7 +223,7 @@ export const NotificationsPage: React.FC = () => {
                     category: e.target.value as NotificationItem['category'],
                   }))
                 }
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               >
                 <option value="Statutory Notice">Statutory Notice</option>
                 <option value="Compensation">Compensation</option>
@@ -233,11 +233,11 @@ export const NotificationsPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">District</label>
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">District</label>
               <select
                 value={form.district}
                 onChange={(e) => setForm((s) => ({ ...s, district: e.target.value }))}
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               >
                 <option value="Lucknow">Lucknow</option>
                 <option value="Gorakhpur">Gorakhpur</option>
@@ -246,7 +246,7 @@ export const NotificationsPage: React.FC = () => {
             </div>
           </div>
           <div>
-            <label className="block text-[12px] font-medium text-[#334155] mb-1">
+            <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">
               Message Body
             </label>
             <textarea
@@ -254,7 +254,7 @@ export const NotificationsPage: React.FC = () => {
               value={form.message}
               onChange={(e) => setForm((s) => ({ ...s, message: e.target.value }))}
               placeholder="Write a clear plain-language notice for stakeholders."
-              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8] resize-none"
+              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E] resize-none"
               required
             />
           </div>
@@ -262,13 +262,13 @@ export const NotificationsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setComposeOpen(false)}
-              className="px-4 py-2 text-[13px] font-medium text-[#475569] hover:text-[#0B1524] rounded-md"
+              className="px-4 py-2 text-[13px] font-medium text-[#475569] dark:text-[#9DA9B9] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] rounded-[4px]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338]"
+              className="px-5 py-2 text-[13px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px] hover:bg-[#152338]"
             >
               Publish
             </button>

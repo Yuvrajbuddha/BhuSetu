@@ -87,7 +87,7 @@ export const GrievancesPage: React.FC = () => {
         sortValue: (g) => g.ticketNo,
         exportValue: (g) => g.ticketNo,
         render: (g) => (
-          <span className="font-mono-num text-[12px] font-medium text-[#0B1524] whitespace-nowrap">
+          <span className="font-mono-num text-[12px] font-medium text-[#0B1524] dark:text-[#EDF1F5] whitespace-nowrap">
             {g.ticketNo}
           </span>
         ),
@@ -100,8 +100,8 @@ export const GrievancesPage: React.FC = () => {
         exportValue: (g) => `${g.subject} (${g.claimantName})`,
         render: (g) => (
           <div className="min-w-[200px]">
-            <p className="font-medium text-[#0B1524] truncate max-w-[300px]">{g.subject}</p>
-            <p className="text-[11px] text-[#7A8594]">
+            <p className="font-medium text-[#0B1524] dark:text-[#EDF1F5] truncate max-w-[300px]">{g.subject}</p>
+            <p className="text-[11px] text-[#7A8594] dark:text-[#7D8A9E]">
               {g.claimantName} · {g.district}
             </p>
           </div>
@@ -114,7 +114,7 @@ export const GrievancesPage: React.FC = () => {
         sortValue: (g) => g.parcelCode,
         exportValue: (g) => g.parcelCode,
         render: (g) => (
-          <span className="font-mono-num text-[12px] text-[#526071] whitespace-nowrap">
+          <span className="font-mono-num text-[12px] text-[#526071] dark:text-[#97A3B4] whitespace-nowrap">
             {g.parcelCode}
           </span>
         ),
@@ -125,7 +125,7 @@ export const GrievancesPage: React.FC = () => {
         sortable: true,
         sortValue: (g) => g.category,
         exportValue: (g) => g.category,
-        render: (g) => <span className="text-[#526071] whitespace-nowrap">{g.category}</span>,
+        render: (g) => <span className="text-[#526071] dark:text-[#97A3B4] whitespace-nowrap">{g.category}</span>,
       },
       {
         id: 'priority',
@@ -154,7 +154,7 @@ export const GrievancesPage: React.FC = () => {
         defaultHidden: true,
         sortValue: (g) => g.assignedTo,
         exportValue: (g) => g.assignedTo,
-        render: (g) => <span className="text-[#526071] whitespace-nowrap">{g.assignedTo}</span>,
+        render: (g) => <span className="text-[#526071] dark:text-[#97A3B4] whitespace-nowrap">{g.assignedTo}</span>,
       },
       {
         id: 'status',
@@ -171,7 +171,7 @@ export const GrievancesPage: React.FC = () => {
         sortValue: (g) => g.submittedDate,
         exportValue: (g) => g.submittedDate,
         render: (g) => (
-          <span className="font-mono-num text-[11.5px] text-[#64748B] whitespace-nowrap">
+          <span className="font-mono-num text-[11.5px] text-[#64748B] dark:text-[#8C99AB] whitespace-nowrap">
             {g.submittedDate}
           </span>
         ),
@@ -285,7 +285,7 @@ export const GrievancesPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12.5px] font-semibold bg-[#0B1524] text-white rounded-[4px] hover:bg-[#162336] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 h-8 px-3.5 text-[12.5px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px] hover:bg-[#162336] transition-colors whitespace-nowrap shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
             Submit Grievance
@@ -294,7 +294,7 @@ export const GrievancesPage: React.FC = () => {
       />
 
       {/* Underline Status Tabs */}
-      <div className="flex items-center gap-4 overflow-x-auto border-b border-[#0B1524]/8">
+      <div className="flex items-center gap-4 overflow-x-auto border-b border-[#0B1524]/8 dark:border-slate-200/9">
         {(['All', 'Open', 'In Review', 'Hearing Scheduled', 'Resolved'] as const).map((s) => (
           <button
             key={s}
@@ -302,8 +302,8 @@ export const GrievancesPage: React.FC = () => {
             onClick={() => setStatusFilter(s)}
             className={`pb-2.5 text-[12.5px] font-medium border-b-2 whitespace-nowrap transition-colors ${
               statusFilter === s
-                ? 'border-[#0F6B5C] text-[#0B1524]'
-                : 'border-transparent text-[#64748B] hover:text-[#0B1524]'
+                ? 'border-[#0F6B5C] dark:border-[#2EA68F] text-[#0B1524] dark:text-[#EDF1F5]'
+                : 'border-transparent text-[#64748B] dark:text-[#8C99AB] hover:text-[#0B1524] dark:hover:text-[#EDF1F5]'
             }`}
           >
             {s}
@@ -324,7 +324,7 @@ export const GrievancesPage: React.FC = () => {
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
             aria-label="Filter by priority"
-            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] border border-[#0B1524]/8 rounded-[4px] text-[#0B1524] focus:outline-none focus:border-[#0F6B5C]"
+            className="h-8 px-2.5 text-[12px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] focus:outline-none focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
           >
             <option value="All">All Priorities</option>
             <option value="High">High</option>
@@ -356,32 +356,32 @@ export const GrievancesPage: React.FC = () => {
       >
         {selected && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between pb-4 border-b border-[#0B1524]/8">
+            <div className="flex items-center justify-between pb-4 border-b border-[#0B1524]/8 dark:border-slate-200/9">
               <StatusBadge label={selected.status} color={GRIEVANCE_COLOR[selected.status].dot} />
-              <span className="text-[12px] text-[#64748B]">Priority: {selected.priority}</span>
+              <span className="text-[12px] text-[#64748B] dark:text-[#8C99AB]">Priority: {selected.priority}</span>
             </div>
 
             <div>
-              <h3 className="font-display text-[17px] font-bold text-[#0B1524]">
+              <h3 className="font-display text-[17px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">
                 {selected.subject}
               </h3>
-              <p className="text-[13px] leading-[1.65] text-[#526071] mt-2">
+              <p className="text-[13px] leading-[1.65] text-[#526071] dark:text-[#97A3B4] mt-2">
                 {selected.description}
               </p>
-              <p className="text-[12.5px] text-[#64748B] mt-3">
-                Claimant: <strong className="text-[#0B1524]">{selected.claimantName}</strong> ·
-                Assigned: <strong className="text-[#0B1524]">{selected.assignedTo}</strong>
+              <p className="text-[12.5px] text-[#64748B] dark:text-[#8C99AB] mt-3">
+                Claimant: <strong className="text-[#0B1524] dark:text-[#EDF1F5]">{selected.claimantName}</strong> ·
+                Assigned: <strong className="text-[#0B1524] dark:text-[#EDF1F5]">{selected.assignedTo}</strong>
               </p>
             </div>
 
-            <div className="pt-4 border-t border-[#0B1524]/8">
-              <p className="text-[12px] font-semibold text-[#64748B] mb-3">Case Timeline</p>
+            <div className="pt-4 border-t border-[#0B1524]/8 dark:border-slate-200/9">
+              <p className="text-[12px] font-semibold text-[#64748B] dark:text-[#8C99AB] mb-3">Case Timeline</p>
               <ol className="space-y-4">
                 {selected.timeline.map((ev, idx) => (
-                  <li key={idx} className="relative pl-4 border-l border-[#0B1524]/15">
+                  <li key={idx} className="relative pl-4 border-l border-[#0B1524]/15 dark:border-slate-200/16">
                     <span className="w-1.5 h-1.5 rounded-[2px] bg-[#0F6B5C] absolute -left-[3.5px] top-1.5" />
-                    <p className="text-[13px] text-[#0B1524]">{ev.text}</p>
-                    <p className="font-mono-num text-[11px] text-[#64748B] mt-0.5">
+                    <p className="text-[13px] text-[#0B1524] dark:text-[#EDF1F5]">{ev.text}</p>
+                    <p className="font-mono-num text-[11px] text-[#64748B] dark:text-[#8C99AB] mt-0.5">
                       {ev.actor} · {ev.date}
                     </p>
                   </li>
@@ -390,8 +390,8 @@ export const GrievancesPage: React.FC = () => {
             </div>
 
             {canManage && (
-              <div className="pt-4 border-t border-[#0B1524]/8 space-y-3">
-                <label className="block text-[12px] font-medium text-[#334155]">
+              <div className="pt-4 border-t border-[#0B1524]/8 dark:border-slate-200/9 space-y-3">
+                <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD]">
                   Add Hearing or Resolution Note
                 </label>
                 <textarea
@@ -399,20 +399,20 @@ export const GrievancesPage: React.FC = () => {
                   value={officerNote}
                   onChange={(e) => setOfficerNote(e.target.value)}
                   placeholder="Enter inspection finding, hearing date, or closure note."
-                  className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8] resize-none"
+                  className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E] resize-none"
                 />
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => applyStatusUpdate('In Review')}
-                    className="h-8 px-3 text-[12px] font-medium border border-[#0B1524]/15 rounded-[4px] hover:bg-[#F1F1EE]"
+                    className="h-8 px-3 text-[12px] font-medium border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] hover:bg-[#F1F1EE] dark:hover:bg-[#1E2E42]"
                   >
                     Mark In Review
                   </button>
                   <button
                     type="button"
                     onClick={() => applyStatusUpdate('Hearing Scheduled')}
-                    className="h-8 px-3 text-[12px] font-medium border border-[#1E40AF]/25 text-[#1E3A8A] bg-[#EFF6FF] rounded-[4px]"
+                    className="h-8 px-3 text-[12px] font-medium border border-[#1E40AF]/25 text-[#1E3A8A] bg-[#EFF6FF] dark:bg-[#142238] rounded-[4px]"
                   >
                     Schedule Hearing
                   </button>
@@ -440,11 +440,11 @@ export const GrievancesPage: React.FC = () => {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">Parcel ID</label>
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">Parcel ID</label>
               <select
                 value={form.parcelCode}
                 onChange={(e) => setForm((s) => ({ ...s, parcelCode: e.target.value }))}
-                className="w-full px-3 py-2 text-[13px] font-mono-num border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] font-mono-num border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               >
                 {parcels.map((p) => (
                   <option key={p.id} value={p.parcelCode}>
@@ -454,7 +454,7 @@ export const GrievancesPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">
                 Claimant Name
               </label>
               <input
@@ -462,20 +462,20 @@ export const GrievancesPage: React.FC = () => {
                 value={form.claimantName}
                 onChange={(e) => setForm((s) => ({ ...s, claimantName: e.target.value }))}
                 placeholder={currentProfile.name}
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">Category</label>
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">Category</label>
               <select
                 value={form.category}
                 onChange={(e) =>
                   setForm((s) => ({ ...s, category: e.target.value as GrievanceItem['category'] }))
                 }
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               >
                 <option value="Valuation Dispute">Valuation Dispute</option>
                 <option value="Boundary Mismatch">Boundary Mismatch</option>
@@ -485,13 +485,13 @@ export const GrievancesPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-[12px] font-medium text-[#334155] mb-1">Priority</label>
+              <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">Priority</label>
               <select
                 value={form.priority}
                 onChange={(e) =>
                   setForm((s) => ({ ...s, priority: e.target.value as GrievanceItem['priority'] }))
                 }
-                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+                className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               >
                 <option value="Standard">Standard</option>
                 <option value="Medium">Medium</option>
@@ -501,18 +501,18 @@ export const GrievancesPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-[12px] font-medium text-[#334155] mb-1">Subject</label>
+            <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">Subject</label>
             <input
               type="text"
               value={form.subject}
               onChange={(e) => setForm((s) => ({ ...s, subject: e.target.value }))}
               placeholder="Brief summary of the concern"
-              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8]"
+              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E]"
               required
             />
           </div>
           <div>
-            <label className="block text-[12px] font-medium text-[#334155] mb-1">
+            <label className="block text-[12px] font-medium text-[#334155] dark:text-[#C5D0DD] mb-1">
               Detailed Description
             </label>
             <textarea
@@ -520,7 +520,7 @@ export const GrievancesPage: React.FC = () => {
               value={form.description}
               onChange={(e) => setForm((s) => ({ ...s, description: e.target.value }))}
               placeholder="Include relevant survey or Khasra context."
-              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 rounded-md bg-[#FAFAF8] resize-none"
+              className="w-full px-3 py-2 text-[13px] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] bg-[#FAFAF8] dark:bg-[#141F2E] resize-none"
               required
             />
           </div>
@@ -528,13 +528,13 @@ export const GrievancesPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setCreateOpen(false)}
-              className="px-4 py-2 text-[13px] font-medium text-[#475569] hover:text-[#0B1524] rounded-md"
+              className="px-4 py-2 text-[13px] font-medium text-[#475569] dark:text-[#9DA9B9] hover:text-[#0B1524] dark:hover:text-[#EDF1F5] rounded-[4px]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-[13px] font-semibold bg-[#0B1524] text-white rounded-md hover:bg-[#152338]"
+              className="px-5 py-2 text-[13px] font-semibold bg-[#0B1524] dark:bg-[#2EA68F] text-white dark:text-[#071815] rounded-[4px] hover:bg-[#152338]"
             >
               Register Grievance
             </button>

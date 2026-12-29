@@ -18,10 +18,10 @@ const CardPanel: React.FC<{
   subtitle?: string;
   children: React.ReactNode;
 }> = ({ title, subtitle, children }) => (
-  <section className="bg-white border border-[#0B1524]/8 rounded-[6px] overflow-hidden">
-    <div className="px-5 py-3.5 border-b border-[#0B1524]/8 bg-[#F8F8F6]">
-      <h2 className="font-display text-[14.5px] font-bold text-[#0B1524]">{title}</h2>
-      {subtitle && <p className="text-[12px] text-[#5A6577] mt-0.5">{subtitle}</p>}
+  <section className="bg-white dark:bg-[#111A26] border border-[#0B1524]/8 dark:border-slate-200/9 rounded-[6px] overflow-hidden">
+    <div className="px-5 py-3.5 border-b border-[#0B1524]/8 dark:border-slate-200/9 bg-[#F8F8F6] dark:bg-[#0C1219]">
+      <h2 className="font-display text-[14.5px] font-semibold text-[#0B1524] dark:text-[#EDF1F5]">{title}</h2>
+      {subtitle && <p className="text-[12px] text-[#5F6875] dark:text-[#8F9CAE] mt-0.5">{subtitle}</p>}
     </div>
     <div className="p-5">{children}</div>
   </section>
@@ -121,7 +121,7 @@ export const ProfilePage: React.FC = () => {
           <button
             type="button"
             onClick={handleLogout}
-            className="h-8 px-3 rounded-[4px] bg-white border border-[#0B1524]/12 hover:border-[#B91C1C]/40 hover:text-[#B91C1C] text-[#0B1524] text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+            className="h-8 px-3 rounded-[4px] bg-white dark:bg-[#111A26] border border-[#0B1524]/12 dark:border-slate-200/14 hover:border-[#B91C1C]/40 hover:text-[#B91C1C] dark:hover:text-[#F87171] text-[#0B1524] dark:text-[#EDF1F5] text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
           >
             <LogOut className="w-3.5 h-3.5" />
             Sign Out
@@ -138,13 +138,13 @@ export const ProfilePage: React.FC = () => {
           >
             <form onSubmit={handleSave} className="space-y-4">
               {error && (
-                <div className="p-3 rounded-md bg-[#FEF2F2] border border-[#DC2626]/20 text-[12.5px] text-[#B91C1C] flex items-center gap-2">
+                <div className="p-3 rounded-[4px] bg-[#FEF2F2] dark:bg-[#2A161A] border border-[#DC2626]/20 text-[12.5px] text-[#B91C1C] dark:text-[#F87171] flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{error}</span>
                 </div>
               )}
               {savedMsg && (
-                <div className="p-3 rounded-md bg-[#EFF5F3] border border-[#0F6B5C]/25 text-[12.5px] text-[#0B5448] flex items-center gap-2">
+                <div className="p-3 rounded-[4px] bg-[#EFF5F3] dark:bg-[#132926] border border-[#0F6B5C]/25 text-[12.5px] text-[#0B5448] dark:text-[#5CD0BA] flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>{savedMsg}</span>
                 </div>
@@ -152,32 +152,32 @@ export const ProfilePage: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[12px] font-semibold text-[#5A6577] mb-1">
+                  <label className="block text-[12px] font-semibold text-[#5F6875] dark:text-[#8F9CAE] mb-1">
                     Email address (read-only)
                   </label>
                   <input
                     type="text"
                     readOnly
                     value={user.email}
-                    className="w-full h-9 px-3 text-[13px] font-mono-num bg-[#F5F5F2] border border-[#0B1524]/10 rounded-md text-[#5A6577] cursor-not-allowed"
+                    className="w-full h-9 px-3 text-[13px] font-mono-num bg-[#F4F4F1] dark:bg-[#162231] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[4px] text-[#5F6875] dark:text-[#8F9CAE] cursor-not-allowed"
                   />
                 </div>
                 <div>
-                  <label className="block text-[12px] font-semibold text-[#5A6577] mb-1">
+                  <label className="block text-[12px] font-semibold text-[#5F6875] dark:text-[#8F9CAE] mb-1">
                     Assigned role (server-locked)
                   </label>
                   <input
                     type="text"
                     readOnly
                     value={portal?.title ?? user.role}
-                    className="w-full h-9 px-3 text-[13px] font-semibold bg-[#F5F5F2] border border-[#0B1524]/10 rounded-md text-[#0B1524] cursor-not-allowed"
+                    className="w-full h-9 px-3 text-[13px] font-semibold bg-[#F4F4F1] dark:bg-[#162231] border border-[#0B1524]/9 dark:border-slate-200/10 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] cursor-not-allowed"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="prof-name" className="block text-[12px] font-semibold text-[#0B1524] mb-1">
+                  <label htmlFor="prof-name" className="block text-[12px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mb-1">
                     Full name
                   </label>
                   <input
@@ -185,12 +185,12 @@ export const ProfilePage: React.FC = () => {
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full h-9 px-3 text-[13px] bg-white border border-[#0B1524]/15 rounded-md text-[#0B1524] focus:border-[#0F6B5C]"
+                    className="w-full h-9 px-3 text-[13px] bg-white dark:bg-[#111A26] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
                     required
                   />
                 </div>
                 <div>
-                  <label htmlFor="prof-designation" className="block text-[12px] font-semibold text-[#0B1524] mb-1">
+                  <label htmlFor="prof-designation" className="block text-[12px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mb-1">
                     Designation
                   </label>
                   <input
@@ -198,14 +198,14 @@ export const ProfilePage: React.FC = () => {
                     type="text"
                     value={designation}
                     onChange={(e) => setDesignation(e.target.value)}
-                    className="w-full h-9 px-3 text-[13px] bg-white border border-[#0B1524]/15 rounded-md text-[#0B1524] focus:border-[#0F6B5C]"
+                    className="w-full h-9 px-3 text-[13px] bg-white dark:bg-[#111A26] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="prof-department" className="block text-[12px] font-semibold text-[#0B1524] mb-1">
+                  <label htmlFor="prof-department" className="block text-[12px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mb-1">
                     Department / Agency
                   </label>
                   <input
@@ -213,11 +213,11 @@ export const ProfilePage: React.FC = () => {
                     type="text"
                     value={department}
                     onChange={(e) => setDepartment(e.target.value)}
-                    className="w-full h-9 px-3 text-[13px] bg-white border border-[#0B1524]/15 rounded-md text-[#0B1524] focus:border-[#0F6B5C]"
+                    className="w-full h-9 px-3 text-[13px] bg-white dark:bg-[#111A26] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
                   />
                 </div>
                 <div>
-                  <label htmlFor="prof-jurisdiction" className="block text-[12px] font-semibold text-[#0B1524] mb-1">
+                  <label htmlFor="prof-jurisdiction" className="block text-[12px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mb-1">
                     Jurisdiction
                   </label>
                   <input
@@ -225,13 +225,13 @@ export const ProfilePage: React.FC = () => {
                     type="text"
                     value={jurisdiction}
                     onChange={(e) => setJurisdiction(e.target.value)}
-                    className="w-full h-9 px-3 text-[13px] bg-white border border-[#0B1524]/15 rounded-md text-[#0B1524] focus:border-[#0F6B5C]"
+                    className="w-full h-9 px-3 text-[13px] bg-white dark:bg-[#111A26] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
                   />
                 </div>
               </div>
 
               <div className="max-w-xs">
-                <label htmlFor="prof-phone" className="block text-[12px] font-semibold text-[#0B1524] mb-1">
+                <label htmlFor="prof-phone" className="block text-[12px] font-semibold text-[#0B1524] dark:text-[#EDF1F5] mb-1">
                   Contact phone
                 </label>
                 <input
@@ -240,7 +240,7 @@ export const ProfilePage: React.FC = () => {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+91 98XXXXXXXX"
-                  className="w-full h-9 px-3 text-[13px] font-mono-num bg-white border border-[#0B1524]/15 rounded-md text-[#0B1524] focus:border-[#0F6B5C]"
+                  className="w-full h-9 px-3 text-[13px] font-mono-num bg-white dark:bg-[#111A26] border border-[#0B1524]/15 dark:border-slate-200/16 rounded-[4px] text-[#0B1524] dark:text-[#EDF1F5] focus:border-[#0F6B5C] dark:focus:border-[#2EA68F]"
                 />
               </div>
 
@@ -248,7 +248,7 @@ export const ProfilePage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="h-8 px-3.5 rounded-[4px] bg-[#0B1524] hover:bg-[#162338] disabled:opacity-60 text-white text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors"
+                  className="h-8 px-3.5 rounded-[4px] bg-[#0B1524] dark:bg-[#2EA68F] hover:bg-[#162338] dark:hover:bg-[#3AB7A1] disabled:opacity-60 text-white dark:text-[#071815] text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors"
                 >
                   <UserCheck className="w-3.5 h-3.5" />
                   {saving ? 'Saving...' : 'Save Profile Changes'}
@@ -265,28 +265,28 @@ export const ProfilePage: React.FC = () => {
             subtitle="Signed bearer token held only in browser memory."
           >
             <div className="space-y-3 text-[12.5px]">
-              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#0B1524]/8">
-                <span className="text-[#64748B]">Auth mode</span>
-                <span className="inline-flex items-center gap-1 font-semibold text-[#0F6B5C]">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#0B1524]/8 dark:border-slate-200/9">
+                <span className="text-[#64748B] dark:text-[#8C99AB]">Auth mode</span>
+                <span className="inline-flex items-center gap-1 font-semibold text-[#0F6B5C] dark:text-[#4CC4AE]">
                   <KeyRound className="w-3.5 h-3.5" />
                   {user.authMode === 'demo' ? 'Demo Session' : 'Password Credential'}
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#0B1524]/8">
-                <span className="text-[#64748B]">Session ID</span>
-                <span className="font-mono-num text-[11.5px] font-medium text-[#0B1524]">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#0B1524]/8 dark:border-slate-200/9">
+                <span className="text-[#64748B] dark:text-[#8C99AB]">Session ID</span>
+                <span className="font-mono-num text-[11.5px] font-medium text-[#0B1524] dark:text-[#EDF1F5]">
                   {sessionId ? sessionId.slice(0, 12) + '…' : '—'}
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#0B1524]/8">
-                <span className="text-[#64748B]">Expires</span>
-                <span className="font-mono-num text-[11.5px] text-[#0B1524]">{expiryDisplay}</span>
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#0B1524]/8 dark:border-slate-200/9">
+                <span className="text-[#64748B] dark:text-[#8C99AB]">Expires</span>
+                <span className="font-mono-num text-[11.5px] text-[#0B1524] dark:text-[#EDF1F5]">{expiryDisplay}</span>
               </div>
               <button
                 type="button"
                 onClick={handleRefresh}
                 disabled={refreshing}
-                className="w-full h-8 px-3 rounded-[4px] bg-[#F4F4F1] hover:bg-[#EAEAE5] border border-[#0B1524]/10 text-[#0B1524] text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+                className="w-full h-8 px-3 rounded-[4px] bg-[#F4F4F1] dark:bg-[#162231] hover:bg-[#EAEAE5] border border-[#0B1524]/9 dark:border-slate-200/10 text-[#0B1524] dark:text-[#EDF1F5] text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
                 {refreshing ? 'Verifying...' : 'Verify Session Token'}
@@ -300,14 +300,14 @@ export const ProfilePage: React.FC = () => {
           >
             <div className="flex flex-wrap gap-1.5">
               {permissions.length === 0 ? (
-                <p className="text-[12px] text-[#64748B]">No scopes assigned.</p>
+                <p className="text-[12px] text-[#64748B] dark:text-[#8C99AB]">No scopes assigned.</p>
               ) : (
                 permissions.map((perm) => (
                   <span
                     key={perm}
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded-[4px] bg-[#FAF9F6] border border-[#0B1524]/10 font-mono-num text-[11px] font-medium text-[#0B1524]"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-[4px] bg-[#F8F8F6] dark:bg-[#0C1219] border border-[#0B1524]/9 dark:border-slate-200/10 font-mono-num text-[11px] font-medium text-[#0B1524] dark:text-[#EDF1F5]"
                   >
-                    <ShieldCheck className="w-3 h-3 text-[#0F6B5C]" />
+                    <ShieldCheck className="w-3 h-3 text-[#0F6B5C] dark:text-[#4CC4AE]" />
                     {perm}
                   </span>
                 ))
